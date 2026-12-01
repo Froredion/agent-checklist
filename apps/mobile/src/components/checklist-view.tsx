@@ -18,6 +18,7 @@ import { UndoBar } from '@/components/undo-bar';
 import { relativeTime } from '@/lib/alerts';
 import {
   byProject,
+  cachedChecklist,
   CHECKED_DAYS,
   clearChecklist,
   doneSuggestion,
@@ -131,6 +132,9 @@ export function ChecklistView({
   // On focus, and again whenever the alerts reload (refreshKey), since new alerts may have filed a session somewhere new.
   useFocusEffect(
     useCallback(() => {
+      // Back from an item's page: what was done there shows at once, not after the slow reload below.
+      const cached = cachedChecklist();
+      if (cached && !draggingNow.current) setItems(withoutHidden(cached));
       load();
       // refreshKey isn't read; changing it is what asks for the reload.
       // eslint-disable-next-line react-hooks/exhaustive-deps

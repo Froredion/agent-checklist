@@ -216,6 +216,28 @@ const CASES = {
     await sleep(1500);
     return expectFirst(page, userId, AZ[3]);
   },
+
+  // Not a drag, but how the checklist loads: an item marked done on its page still showed open back on the list until
+  // the list's reload (my_checklist, seconds on a real account) came back. Slowed here so that gap can't hide.
+  async markDoneShowsOnReturn(page) {
+    const title = `${AZ[0]} task 1`;
+    await page.getByText(title, { exact: true }).click();
+    await page.getByText('Mark done', { exact: true }).waitFor({ timeout: 30_000 });
+    await sleep(1500);
+    await page.route('**/rpc/my_checklist*', async (route) => {
+      await sleep(5000);
+      await route.continue().catch(() => {});
+    });
+    await page.getByText('Mark done', { exact: true }).click();
+    await page.getByText('Reopen', { exact: true }).waitFor({ timeout: 10_000 });
+    await sleep(500);
+    await page.goBack();
+    await header(page, AZ[0]).waitFor({ timeout: 10_000 });
+    await sleep(800);
+    const done = await page.getByText(/^Removed (in|within)/).count();
+    if (done !== 1) return `back on the list, ${done} items show as done before the reload, not 1`;
+    return null;
+  },
 };
 
 async function expectFirst(page, userId, project) {

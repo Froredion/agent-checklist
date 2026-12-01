@@ -97,6 +97,18 @@ function withPendingChecks(list: ChecklistItem[], started: number): ChecklistIte
 let lastChecklist: ChecklistItem[] | null = null;
 const lastItemAlerts = new Map<string, AlertEvent[]>();
 
+/** The checklist as last loaded, with every change made here since laid over it (checks, renames, notes, tags), or
+ * null before the first load. The list shows this the moment it's back on screen: its own reload builds the whole
+ * checklist and takes seconds, and until then it showed what it had before an item's page changed it. */
+export function cachedChecklist(): ChecklistItem[] | null {
+  return lastChecklist;
+}
+
+/** Lays a change this app just saved over the cached checklist. */
+function patchCached(id: string, patch: Partial<ChecklistItem>) {
+  if (lastChecklist) lastChecklist = lastChecklist.map((i) => (i.id === id ? { ...i, ...patch } : i));
+}
+
 /** The item as the last checklist load had it, or null if it hasn't been loaded. */
 export function cachedItem(id: string): ChecklistItem | null {
   return lastChecklist?.find((i) => i.id === id) ?? null;
@@ -136,7 +148,9 @@ export const ITEM_TITLE_MAX = 120;
 /** Renames the item; the computer's AI won't change a title the person set. Returns the title as stored. */
 export async function renameItem(id: string, title: string): Promise<{ title: string } | { error: string }> {
   const { data, error } = await supabase.rpc('rename_checklist_item', { p_item_id: id, p_title: title });
-  return error ? { error: error.message } : { title: data as string };
+  if (error) return { error: error.message };
+  patchCached(id, { title: data as string });
+  return { title: data as string };
 }
 
 /** The AI's "looks done" for an open item, or null. Not while a session on it is running: that work isn't done yet, and
@@ -149,6 +163,7 @@ export function doneSuggestion(item: ChecklistItem): { reason: string | null } |
 /** The person disagrees with "looks done": the hint goes until the AI says so again after a later turn. */
 export async function dismissSuggestion(id: string): Promise<string | null> {
   const { error } = await supabase.rpc('dismiss_checklist_suggestion', { p_item_id: id });
+  if (!error) patchCached(id, { done_suggested_at: null });
   return error?.message ?? null;
 }
 
@@ -165,7 +180,9 @@ export const ITEM_NOTE_MAX = 1000;
 /** Sets the item's note, or clears it when empty. Returns the note as stored, or an error message. */
 export async function setItemNote(id: string, note: string): Promise<{ note: string | null } | { error: string }> {
   const { data, error } = await supabase.rpc('set_checklist_item_note', { p_item_id: id, p_note: note });
-  return error ? { error: error.message } : { note: (data as string | null) ?? null };
+  if (error) return { error: error.message };
+  patchCached(id, { note: (data as string | null) ?? null });
+  return { note: (data as string | null) ?? null };
 }
 
 /** Tags on an item: what it's waiting for. The person and the computer's AI both set them; the person's choice always
@@ -184,7 +201,9 @@ export async function setItemTag(
   on: boolean,
 ): Promise<{ tags: NonNullable<ChecklistItem['tags']> } | { error: string }> {
   const { data, error } = await supabase.rpc('set_checklist_item_tag', { p_item_id: id, p_tag: tag, p_on: on });
-  return error ? { error: error.message } : { tags: (data ?? {}) as NonNullable<ChecklistItem['tags']> };
+  if (error) return { error: error.message };
+  patchCached(id, { tags: (data ?? {}) as NonNullable<ChecklistItem['tags']> });
+  return { tags: (data ?? {}) as NonNullable<ChecklistItem['tags']> };
 }
 
 /** The line or two under an item's title: its description, else what its newest alert said. */
