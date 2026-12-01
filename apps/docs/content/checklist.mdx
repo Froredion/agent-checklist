@@ -1,0 +1,153 @@
+---
+title: The checklist
+description: Agent Ping keeps a checklist of what your sessions are working on, one list per project, sorted by the AI tool on your own computer.
+---
+
+import { Callout } from "nextra/components";
+
+# The checklist
+
+When you run many sessions at once, it's easy to lose track of what each one is for. The checklist is the first thing
+the Agent Ping app shows: one list per project of what your sessions are working on. Each item is one feature, fix or
+piece of work, with every session that worked on it.
+
+## How items get there
+
+The AI puts work on the checklist by itself (you can also add items, below). When a coding agent session sends
+its first alert, the coding agent on the computer it ran on (the session's own, or another one there) reads the session's conversation, what you asked and
+what it answered, and decides:
+
+- if it works on the same thing as an open item of its project (the folder it ran in), or something so close you'd check
+  them off together, it joins that item, so two sessions on one task share an item;
+- if it's a real piece of work that isn't on the list yet, it gets a new item, with a short title and a sentence or two on
+  what the work is;
+- if it isn't a piece of work to track, like a question, a quick lookup or a one-off chore, it stays off the list. It's
+  looked at again if the session alerts half an hour or more later, in case it turned into real work.
+
+When another session joins an item, the item's description is brought up to date. At the same time, items that turn out
+to be the same work, worded differently, are combined into the oldest one. Checked items are never combined.
+
+The sorting is done on the computer the session ran on, with the coding agent you already use there (Claude Code, Codex, Gemini CLI, opencode or Cursor), under your
+own account and on your default model. It takes a few seconds, after the alert has gone out. The conversation is read
+there and never sent to Agent Ping; Agent Ping needs no API key for it and sends nothing to an AI company itself.
+
+<Callout>
+  A computer with an older version of Agent Ping, or with neither Claude Code nor Codex, puts nothing on the checklist.
+  Update it with `agentping update`.
+</Callout>
+
+## Adding items yourself
+
+When the AI didn't put something on the list (it took the session for a quick question, the sort failed, or the session
+hasn't sent an alert yet), add it from the computer:
+
+```sh
+agentping checklist list                     # open items of this project (the folder's name); --all for every project
+agentping checklist add "Add dark mode to settings" --description "A switch in Settings; follows the system by default."
+```
+
+Run inside a Claude Code, Codex, Gemini CLI or opencode session, `add` also puts that session on the item, so its alerts show there. The
+easiest way is to ask the session itself, for example "add this to the Agent Ping checklist": `agentping checklist --help`
+tells it what to do, and it checks the list first so it joins an existing item rather than adding the same work twice.
+
+- An open item of the project with the same title is reused, not duplicated.
+- A session that's already on another item stays there; add `--move` if it has moved on to the new work.
+- `--project NAME` puts the item in another project, and `--no-session` adds the item without the session. A session
+  Agent Ping already knows always stays in its own project.
+- `--json` prints the result for scripts.
+
+Like the AI, this can't mark anything done. That's only you, in the app.
+
+## Marking items done
+
+Only you mark items done, in the app: tap the circle on the list, or **Mark done** on the item's page. No session,
+computer or AI can. Open items are listed oldest first; done ones move to the bottom and are removed 4 days after you
+mark them. Changed your mind? Tap **Reopen** within those 4 days.
+
+The AI can suggest, though. After a session finishes a turn, the coding agent on its computer reads the session
+again and says whether its item looks done. If it does, the item's circle turns green and the row says **Looks done**;
+the item's page shows the AI's reason, with **Mark done** and **Still working**. It stays a suggestion until you tap one of
+them. A later turn that leaves work open, or an alert that needs you or failed, takes the suggestion away.
+
+While a session on an item is in the middle of a turn, the row says **● Running for 12m** and the item's page shows
+which of its sessions are working. A running item never shows **Looks done**: the work isn't finished yet, and the AI
+looks again when the turn ends. Running comes from `agentping watch` on each computer (Claude Code's own "busy" status,
+the session's log for Codex, the hooks for Gemini CLI, opencode and Cursor), so it needs the watcher running there; a computer that sleeps or loses its connection
+stops showing as running within a few minutes. A session that hasn't sent its first alert isn't on the checklist yet,
+so it can't show there.
+
+Don't want to wait? Tap **Remove** on a done item (or **Remove now** on its page), or **Remove N done items** under
+the list to take every done item off at once.
+
+## Renaming items
+
+Tap an item's title on its page, or **Rename** under it, type a new one and press Return (Escape leaves it as it was).
+A title you set is yours: the AI on your computer won't change it, even when it combines that item with another.
+
+## When a session moves on
+
+Sessions often finish one piece of work, then you ask for something else in the same conversation. After each finished
+turn, the AI on the computer also checks whether the session is still on its item's work. If it has moved on, the session
+goes to the item that covers the new work, or a new item, from that turn on. The item it left keeps the session's earlier
+alerts, lists the session as **moved on**, and may get **Looks done**. A follow-up, fix or quick question about the same
+work keeps the session where it is. This also works after you check the first item off.
+
+## Tags
+
+Three tags under **Mark done** on an item's page say what it's waiting for:
+
+- **⏳ Waiting to verify**: it's built, but you still have to try it yourself.
+- **🚀 Needs a release**: the code is done but hasn't shipped (a release, a deploy, a store submission).
+- **🙋 Waiting on someone**: it's blocked on someone else, like a store review, a teammate or a customer.
+
+Tap one to turn it on or off; the list shows the ones that are on next to each item. The coding agent on your
+computer sets them too, each time it sorts a session or reviews a finished turn, and a tag it set says **AI** until you
+touch it. Your choice always wins: the AI never takes off a tag you put on, or puts back one you took off.
+
+## Notes
+
+Each item has a **Note** field on its page for anything you want to remember about it: what's left, what you're waiting
+for, how to test it. The first lines show under the item's title on the list. Only you write it. The coding agent
+on your computer reads it when it sorts sessions and when it judges whether the item looks done, so a note like "test on
+Windows first" keeps an item from looking done until a session has done that. When items are combined, their notes are
+kept.
+
+Tap an item to see every alert from its sessions, newest first. Tap an alert to open it, as from the alert list.
+Archive alerts there as on the alert list (swipe or hold on a phone, hover on a computer), or all of the item's open
+ones at once with **Archive N open alerts**. Archived ones stay on the page, marked, and can be restored.
+
+Projects are listed alphabetically. To put the ones you care about most at the top, drag a project by its
+name: on a phone, hold it for a moment, then drag; on a computer, just drag. Your order is the same on your phone and
+computer; new projects show up below the ones you placed.
+
+Items inside a project can be ordered the same way: drag an open item by the ⠿ handle at its left (hold it first on a
+phone). Your first three in each project get a **#1**, **#2** and **#3** badge in gold, silver and bronze. You can also
+pick **#1**, **#2**, **#3** or **None** on an item's page. New items the AI adds go below the ones you ordered, a done
+item keeps its place if you reopen it, and **Clear item priorities** under the list goes back to oldest first.
+
+To start over, tap **Clear checklist** at the bottom of the list. Every item goes, checked or not; your alerts stay.
+Each session is sorted again the next time it alerts.
+
+The switch at the top of the app goes to the alert list, which works as before.
+
+## Turning the sorting off
+
+On a computer where you'd rather the AI didn't read your sessions' names:
+
+```sh
+agentping config set checklist-ai off
+```
+
+That computer's sessions then stay off the checklist. `agentping config set checklist-ai on` turns it back on.
+
+## Session names
+
+The same AI call also gives each session a short name for what it's working on, like "Stripe seat checkout", instead
+of its first prompt. Alerts use it from then on (earlier alerts from the session are renamed too), and it's set as the
+session's title in Claude Code (`/resume` and the Claude desktop app's sidebar) and in Codex. As a session moves on to
+other work, it's named again. A name you gave a session yourself, with `/rename` or in the app, is never replaced.
+
+```sh
+agentping config set rename-sessions off   # names on alerts only; leave Claude Code's and Codex's titles alone
+agentping config set session-names off     # no AI names at all
+```

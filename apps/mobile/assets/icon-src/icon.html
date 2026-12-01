@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Source for the app icon, adaptive icon, notification icon and splash image: the Agent Ping rings (apps/web/public/favicon.svg).
+     render.sh opens this once per variant (?v=...) and saves a 1024x1024 PNG to ../. -->
+<html><head><meta charset="utf-8"><style>
+html, body { margin: 0; width: 1024px; height: 1024px; overflow: hidden; background: transparent; }
+svg { display: block; }
+</style></head><body><script>
+const v = new URLSearchParams(location.search).get('v');
+const green = '#3ddc84';
+// Rings at a given scale around the centre; opacity steps match the favicon.
+const rings = (r, w, color) => `
+  <circle cx="512" cy="512" r="${r[0]}" fill="none" stroke="${color}" stroke-width="${w}" opacity=".35"/>
+  <circle cx="512" cy="512" r="${r[1]}" fill="none" stroke="${color}" stroke-width="${w}" opacity=".7"/>
+  <circle cx="512" cy="512" r="${r[2]}" fill="${color}"/>`;
+const glow = `<defs><radialGradient id="g" cx="50%" cy="38%" r="75%">
+  <stop offset="0" stop-color="#1b3a27"/><stop offset=".65" stop-color="#0f1411"/></radialGradient></defs>`;
+const big = [288, 176, 80], mid = [190, 116, 53];
+const art = {
+  // iOS light: full bleed, no transparency (iOS rounds the corners itself).
+  'ios-light': `${glow}<rect width="1024" height="1024" fill="url(#g)"/>${rings(big, 48, green)}`,
+  // iOS dark and tinted: transparent background; iOS draws its own dark backdrop or tint.
+  'ios-dark': rings(big, 48, green),
+  'ios-tinted': rings(big, 48, '#ffffff'),
+  // Android adaptive icon: the launcher masks to ~66% of the canvas, so the mark sits smaller.
+  'android-foreground': rings(mid, 32, green),
+  'android-monochrome': rings(mid, 32, '#ffffff'),
+  // Android notification small icon: only its alpha is drawn, at 24dp, so the mark fills the canvas.
+  'android-notification': rings([460, 282, 128], 76, '#ffffff'),
+  // Splash: the icon shape itself, so it reads on both the light and the dark splash background.
+  'splash': `${glow}<rect width="1024" height="1024" rx="230" fill="url(#g)"/>${rings(big, 48, green)}`,
+}[v];
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${art}</svg>`;
+</script></body></html>

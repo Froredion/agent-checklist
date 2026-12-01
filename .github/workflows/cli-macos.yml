@@ -1,0 +1,50 @@
+# Checks `agentping desktop-app` on a real Mac that gets thrown away: a download not signed by us is refused, the published
+# release is accepted, and uninstalling leaves no session data. The Go tests use throwaway homes; macos-app-data.sh runs the
+# real app and a real web view, which wouldn't be safe on a computer someone uses. No secrets: it only reads what's published.
+# macOS minutes cost ten times Linux's on a private repo, hence the narrow paths.
+name: CLI on macOS
+
+on:
+  push:
+    branches: [main]
+    paths: ["cli/desktopapp*.go", "cli/update.go", "cli/test/macos-*", ".github/workflows/cli-macos.yml"]
+  pull_request:
+    paths: ["cli/desktopapp*.go", "cli/update.go", "cli/test/macos-*", ".github/workflows/cli-macos.yml"]
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      # The darwin build embeds it. Only the macOS notifier uses it, and nothing here shows a notification.
+      - name: Build the notifier
+        env:
+          MACSIGN: adhoc
+        run: cli/macnotify/build.sh
+
+      - name: Download the published CLI and app
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/agentping-release" "https://agent-ping.com/dl/agentping-darwin-$(go env GOARCH)"
+          curl -fsSL -o "$RUNNER_TEMP/agent-ping-desktop-macos.zip" https://agent-ping.com/dl/agent-ping-desktop-macos.zip
+
+      - name: Vet and tests, in throwaway homes
+        working-directory: cli
+        env:
+          AGENTPING_TEST_SIGNED_BINARY: ${{ runner.temp }}/agentping-release
+          AGENTPING_TEST_SIGNED_APP: ${{ runner.temp }}/agent-ping-desktop-macos.zip
+        run: |
+          go vet ./...
+          go test -v -run 'Desktop|MacApp|Signature|Unsigned' .
+
+      - name: The real app and a real web view
+        working-directory: cli
+        run: |
+          go build -o "$RUNNER_TEMP/agentping" .
+          ./test/macos-app-data.sh "$RUNNER_TEMP/agentping" "$RUNNER_TEMP/agent-ping-desktop-macos.zip"

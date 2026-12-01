@@ -1,0 +1,25 @@
+{
+  "name": "agent-ping-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "postbuild": "pagefind --site out --output-path out/_pagefind",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "next": "^16.4.5",
+    "nextra": "^4.6.1",
+    "nextra-theme-docs": "^4.6.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0",
+    "wrangler": "^4.158.0"
+  },
+  "overrides": {
+    "zod": "4.1.12"
+  }
+}

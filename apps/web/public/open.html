@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open session · Agent Ping</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Alert emails link here for sessions that open in an app (the Claude desktop app, or a viewer the user set up
+     with `agentping config set session-link`): mail apps drop links that aren't http(s), so the email points at
+     /open#<app link> and this page hands it to the app. The link is in the fragment, which the browser never sends
+     to a server. Anyone can make a link to this page, so only Claude's own "continue a session" link opens by itself;
+     any other app link is shown first and waits for a click. Web addresses and schemes that run code never open
+     (docs/PLAN.md §3). -->
+<style>
+:root { --bg: #fafaf9; --fg: #111412; --muted: #5d6660; --card: #ffffff; --line: #e4e7e4;
+  --accent: #16a34a; --accent-fg: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --card: #131915; --line: #232b25;
+    --accent: #3ddc84; --accent-fg: #06210f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; padding: 48px 16px;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: inherit;
+  margin-bottom: 28px; }
+.brand img { width: 28px; height: 28px; }
+.card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 28px; }
+h1 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 6px; }
+p { margin: 0 0 18px; color: var(--muted); }
+p:last-child { margin-bottom: 0; }
+.button { display: block; text-align: center; font-weight: 600; color: var(--accent-fg); background: var(--accent);
+  border-radius: 10px; padding: 13px; text-decoration: none; margin-bottom: 18px; }
+.target { font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; color: var(--fg);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 18px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+
+<main class="card">
+  <div id="ok" hidden>
+    <h1 id="title">Open this app link?</h1>
+    <p id="lead">This opens another app on your computer. Only continue if you were expecting this session link.</p>
+    <p id="target" class="target"></p>
+    <a id="open" class="button" href="#">Open session</a>
+    <p>This opens the session in an app on your computer, so it works on the computer the session runs on.</p>
+  </div>
+  <div id="bad" hidden>
+    <h1>Can't open this link</h1>
+    <p>This isn't a session link from an Agent Ping alert. Open the session from the alert email instead.</p>
+  </div>
+</main>
+
+<script>
+let link = "";
+try { link = decodeURIComponent(location.hash.slice(1)); } catch {}
+// The same rule the server and database apply to alert links, minus web addresses: those go straight there. Windows
+// handlers known for running code or fetching files are refused here too, since this page is on a domain people trust.
+const scheme = link.slice(0, link.indexOf(":"));
+const ok = link.length <= 500 && /^[a-z][a-z0-9+.-]{0,31}:\/\/[^\s\x00-\x1f\x7f"<>\\`]+$/.test(link)
+  && !["http", "https", "javascript", "vbscript", "data", "file", "blob", "about", "search", "jar", "shell"].includes(scheme)
+  && !scheme.startsWith("ms-") && !scheme.startsWith("search-");
+document.getElementById(ok ? "ok" : "bad").hidden = false;
+if (ok) {
+  document.getElementById("open").href = link;
+  // agentping's own links are claude://code/continue?... (sessionlink.go); other claude:// paths could prefill a prompt.
+  if (link.startsWith("claude://code/continue")) {
+    document.getElementById("title").textContent = "Opening Claude…";
+    document.getElementById("lead").textContent = "If your browser asks, allow it to open the app. Nothing happened?";
+    document.getElementById("target").hidden = true;
+    document.getElementById("open").textContent = "Open in Claude";
+    location.href = link;
+  } else {
+    document.getElementById("target").textContent = link;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# docs.agent-ping.com: the static Nextra export, on its own Worker so a docs deploy never touches apps/web or its dl/.
+# Deploy from this folder with `npm run deploy`.
+name = "agent-ping-docs"
+# Superbullet Studios. The signed-in login sees other accounts too, so wrangler is told which one.
+account_id = "d71c14ff15d909599f3d219aab6586c0"
+compatibility_date = "2025-10-01"
+routes = [{ pattern = "docs.agent-ping.com", custom_domain = true }]
+
+[assets]
+directory = "./out"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"

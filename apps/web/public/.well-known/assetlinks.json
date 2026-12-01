@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.agentping.app",
+      "sha256_cert_fingerprints": [
+        "82:FD:42:A1:A3:1C:20:17:C7:C2:7B:3F:3C:2B:34:EC:01:65:21:5A:4F:1B:B9:47:7C:58:20:22:71:FE:F1:89",
+        "83:40:4E:8A:E5:5F:7C:C1:6E:12:8B:52:70:75:0B:35:EE:BF:25:AB:36:29:D2:9B:F0:E3:2D:66:78:57:7D:F6"
+      ]
+    }
+  }
+]

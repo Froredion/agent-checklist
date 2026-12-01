@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing · Agent Ping</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Seats and organizations (docs/PLAN.md §10): buy seats through Stripe Checkout, hand them out, invite people.
+     The phone app has no purchase UI, so this page is where paying happens. -->
+<style>
+:root { --bg: #fafaf9; --fg: #111412; --muted: #5d6660; --card: #ffffff; --line: #e4e7e4;
+  --accent: #16a34a; --accent-fg: #ffffff; --red: #b91c1c; --red-soft: #fee2e2; --ok-soft: #dcfce7;
+  --warn: #92580a; --warn-soft: #fdf0d5; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --card: #131915; --line: #232b25;
+    --accent: #3ddc84; --accent-fg: #06210f; --red: #f87171; --red-soft: #3b1414; --ok-soft: #12321f;
+    --warn: #f0b95a; --warn-soft: #35270f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; padding: 48px 16px;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: inherit;
+  margin-bottom: 28px; }
+.brand img { width: 28px; height: 28px; }
+main { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+h1 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 6px; }
+h2 { font-size: 18px; letter-spacing: -0.01em; margin: 0; }
+h3 { font-size: 14px; margin: 20px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+p { margin: 0 0 14px; color: var(--muted); }
+label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+input, select { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input[type=checkbox] { width: 18px; height: 18px; flex: none; margin: 0 10px 0 0; padding: 0; border: 0;
+  border-radius: 4px; background: none; accent-color: var(--accent); cursor: pointer; }
+input[type=checkbox]:focus { outline: none; }
+input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: 600 15px/1 inherit; font-family: inherit; color: var(--accent-fg); background: var(--accent);
+  border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+button.wide { width: 100%; }
+button.quiet { background: none; color: var(--fg); border: 1px solid var(--line); padding: 8px 12px; font-size: 14px; }
+button.danger { color: var(--red); }
+button:disabled { opacity: .6; cursor: default; }
+.link { background: none; color: var(--muted); font-weight: 400; font-size: 14px; padding: 0; text-decoration: underline; }
+.error { background: var(--red-soft); color: var(--red); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.ok { background: var(--ok-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.warn { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 10px 0 0; }
+/* Stay in view wherever the button that caused them is: a long member list scrolls the top of the page away. */
+#error, #notice { position: sticky; top: 12px; z-index: 5; box-shadow: 0 2px 12px rgba(0, 0, 0, .15); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.tags { display: flex; align-items: center; gap: 10px; flex: none; }
+.badge { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 9px; white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.row .who { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.row .who small { display: block; color: var(--muted); font-size: 13px; }
+.row .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.inline { display: flex; gap: 10px; align-items: flex-start; }
+.inline > * { margin-bottom: 0; }
+.inline input, .inline select { flex: 1; }
+.check { display: flex; align-items: center; font-weight: 400; margin: 10px 0 14px; }
+.muted { color: var(--muted); font-size: 14px; }
+@media (max-width: 480px) {
+  .buy { flex-wrap: wrap; }
+  .buy input, .buy select { flex: 1 1 100%; }
+  .buy button { width: 100%; }
+  .row .who { flex-basis: 100%; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+
+<main>
+  <div id="error" class="error" role="alert" hidden></div>
+  <div id="notice" class="ok" role="status" hidden></div>
+
+  <form id="email-step" class="card" hidden>
+    <h1>Billing</h1>
+    <p>Sign in to buy seats for yourself or your team. Each seat is $6 a month, or $60 a year.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <button class="wide" type="submit">Email me a code</button>
+  </form>
+
+  <form id="otp-step" class="card" hidden>
+    <h1>Check your email</h1>
+    <p>Enter the code we sent to <strong id="sent-to"></strong>.</p>
+    <label for="otp">Code</label>
+    <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required>
+    <button class="wide" type="submit">Sign in</button>
+  </form>
+
+  <section id="dash" hidden>
+    <div class="card">
+      <div class="head"><h1>Billing</h1><button type="button" class="link" id="sign-out">Sign out</button></div>
+      <p id="signed-in" class="muted"></p>
+      <p id="plan" style="margin:0"></p>
+    </div>
+    <div id="orgs" style="display:flex;flex-direction:column;gap:16px;margin-top:16px"></div>
+    <form id="new-org" class="card" style="margin-top:16px">
+      <h2>New organization</h2>
+      <p style="margin-top:6px">For a team: buy seats once, then invite people and hand them out.</p>
+      <div class="inline">
+        <input id="org-name" maxlength="80" placeholder="Acme Inc." required aria-label="Organization name">
+        <button type="submit">Create</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script src="/config.js"></script>
+<script src="/account.js"></script>
+<script>
+const { account, resume, forget, sendCode, verifyCode, rpc, api } = window.Account;
+const $ = (id) => document.getElementById(id);
+const PRICE = { month: 6, year: 60 };
+const STATUS = { incomplete: "Waiting for payment", comped: "Free seats from us" };
+const GRACE_DAYS = 7;   // has_seat keeps a past_due org's seats working this long past the period end
+let waitingFor = null;  // the org just back from checkout, until Stripe's webhook has landed
+
+function fail(message) { $("error").textContent = message; $("error").hidden = !message; }
+function tell(message) { $("notice").textContent = message; $("notice").hidden = !message; }
+function show(id) { ["email-step", "otp-step", "dash"].forEach((s) => ($(s).hidden = s !== id)); }
+
+// Tiny DOM builder; every value goes in as text, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k === "text") node.textContent = v;
+    else if (v !== false && v !== undefined) node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+async function act(button, work) {
+  fail("");
+  tell("");
+  button.disabled = true;
+  try { await work(); } catch (err) { fail(err.message); } finally { button.disabled = false; }
+}
+
+function onSubmit(form, handler) {
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    act(form.querySelector("button[type=submit]"), handler);
+  });
+}
+
+onSubmit($("email-step"), async () => {
+  await sendCode($("email").value.trim());
+  $("sent-to").textContent = $("email").value.trim();
+  show("otp-step");
+  $("otp").focus();
+});
+onSubmit($("otp-step"), async () => {
+  await verifyCode($("email").value.trim(), $("otp").value.trim());
+  await render();
+});
+onSubmit($("new-org"), async () => {
+  await rpc("create_org", { p_name: $("org-name").value });
+  $("org-name").value = "";
+  await render();
+});
+$("sign-out").addEventListener("click", () => { forget(); fail(""); show("email-step"); });
+
+async function render() {
+  const billing = await rpc("my_billing");
+  show("dash");
+  $("signed-in").textContent = `Signed in as ${account.email}`;
+  const left = Math.max(0, billing.free_limit - billing.free_used);
+  // "Dec 1": the first of next month (UTC), when the free alerts start again.
+  const resetDay = (b) => b.free_resets_at
+    ? new Date(b.free_resets_at).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
+    : "next month";
+  $("plan").textContent = billing.has_seat
+    ? billing.email_on
+      ? "You have a paid seat: unlimited alerts by push and email."
+      : "You have a paid seat: unlimited alerts by push. For email too, turn on “Also email me” in the app's Settings."
+    : left > 0
+      ? `You're on Free: ${left.toLocaleString()} of ${billing.free_limit.toLocaleString()} alerts left this month, by push, `
+        + "on 1 computer and 1 phone. A seat lifts every limit and adds email."
+      : `You've used this month's free alerts, so new alerts aren't sent until ${resetDay(billing)}. `
+        + "Buy a seat, or ask your team's admin for one.";
+  const list = $("orgs");
+  const teamSeat = billing.orgs.find((o) => !o.personal && o.has_seat && o.paid);
+  list.replaceChildren(...billing.orgs.map((org) => orgCard(org, teamSeat)));
+  for (const org of billing.orgs) {
+    if (!org.personal && (org.role === "owner" || org.role === "admin")) loadMembers(org);
+  }
+}
+
+function statusLine(org, admin) {
+  const fixIt = admin ? "Update the card" : "An admin needs to update the card";
+  const failed = org.status === "past_due" || org.status === "unpaid";
+  if (org.paid) {
+    const end = org.current_period_end ? new Date(new Date(org.current_period_end).getTime() + GRACE_DAYS * 86400000) : null;
+    const by = end ? ` by ${end.toLocaleDateString(undefined, { month: "long", day: "numeric" })}` : "";
+    return `${org.seats_used} of ${org.seats} seat${org.seats === 1 ? "" : "s"} in use · $${PRICE[org.interval ?? "month"] * org.seats} a ${org.interval ?? "month"}` +
+      (failed ? `. Payment failed: ${fixIt.toLowerCase()}${by}, or seats stop working.` : STATUS[org.status] ? ` · ${STATUS[org.status]}` : "");
+  }
+  if (failed) return `Payment failed, so seats have stopped working. ${fixIt}.`;
+  if (org.status === "canceled") return admin ? "Canceled, so seats were taken back. If you buy again, hand them out again below."
+                                              : "Canceled, so there are no seats right now.";
+  return STATUS[org.status] ?? "No seats yet";
+}
+
+function portalButton(org) {
+  const portal = el("button", { type: "button", class: "quiet", text: "Card, invoices and cancelling",
+    onclick: () => act(portal, async () => { location.href = (await api("/v1/billing/portal", { org_id: org.id })).url; }) });
+  return portal;
+}
+
+function orgCard(org, teamSeat) {
+  const admin = org.role === "owner" || org.role === "admin";
+  const covered = org.personal && teamSeat;    // a seat from a team already covers this person
+  const rename = admin && !org.personal ? el("button", { type: "button", class: "link", text: "Rename",
+    onclick: () => act(rename, async () => {
+      const name = prompt("New name for this organization", org.name);
+      if (!name || name === org.name) return;
+      await rpc("rename_org", { p_org_id: org.id, p_name: name });
+      await render();
+    }) }) : null;
+  const card = el("div", { class: "card", id: `org-${org.id}` },
+    el("div", { class: "head" },
+      el("h2", { text: org.personal ? "Just me" : org.name }),
+      el("div", { class: "tags" }, rename, el("span", { class: "badge", text: org.personal ? "Personal" : org.role }))));
+
+  const status = covered && !org.paid ? `You have a seat from ${teamSeat.name}, so you don't need one here.` : statusLine(org, admin);
+  card.append(el("p", { text: status, style: "margin:4px 0 14px" }));
+
+  if (!admin) {
+    card.append(el("p", { text: org.has_seat ? "You have a seat from this organization."
+                                            : "You're a member without a seat. Ask an admin for one." }));
+    const leave = el("button", { type: "button", class: "quiet danger", text: "Leave",
+      onclick: () => act(leave, async () => {
+        if (!confirm(`Leave ${org.name}?${org.has_seat ? " You'll lose your seat from it." : ""}`)) return;
+        await rpc("remove_member", { p_org_id: org.id, p_user_id: me() });
+        await render();
+      }) });
+    card.append(leave);
+    return card;
+  }
+
+  if (covered && org.paid && org.status !== "comped") {
+    card.append(el("p", { class: "warn", style: "margin:0 0 14px",
+      text: `You also have a seat from ${teamSeat.name}, so you're paying for two. If you don't need this one, cancel it below.` }));
+  }
+  if (!org.paid) {
+    if (!covered) card.append(buyForm(org));
+    if (org.status === "past_due" || org.status === "unpaid") card.append(portalButton(org));
+  } else if (org.status !== "comped") {
+    card.append(seatsForm(org));
+  }
+  if (!org.personal) card.append(el("div", { id: `members-${org.id}` }, el("p", { class: "muted", text: "Loading members…" })));
+  return card;
+}
+
+function buyForm(org) {
+  if (waitingFor === org.id) return el("p", { class: "muted", text: "Confirming your payment with Stripe…" });
+  const seats = el("input", { type: "number", min: "1", max: "1000", value: org.personal ? "1" : "5",
+                              "aria-label": "Seats", required: true, ...(org.personal ? { hidden: true } : {}) });
+  const interval = el("select", { "aria-label": "Billing period" },
+    el("option", { value: "month", text: "$6 a seat, monthly" }),
+    el("option", { value: "year", text: "$60 a seat, yearly (2 months free)" }));
+  const buy = el("button", { type: "submit", text: org.personal ? "Buy a seat" : "Buy seats" });
+  const includeMe = org.personal ? null : el("input", { type: "checkbox", checked: true });
+  const form = el("form", {},
+    org.personal ? null : el("label", { text: "Seats" }),
+    el("div", { class: "inline buy" }, seats, interval, buy),
+    org.personal ? null : el("label", { class: "check" }, includeMe, "Include me: give me one of these seats"));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    act(buy, async () => {
+      const { url } = await api("/v1/billing/checkout", { org_id: org.id, seats: Number(seats.value), interval: interval.value,
+                                                          include_me: includeMe?.checked === true });
+      location.href = url;
+    });
+  });
+  return form;
+}
+
+function seatsForm(org) {
+  const seats = el("input", { type: "number", min: String(Math.max(1, org.seats_used)), max: "1000",
+                              value: String(org.seats), "aria-label": "Seats", required: true });
+  const save = el("button", { type: "submit", text: "Change seats" });
+  const period = org.interval ?? "month";
+  const price = PRICE[period];
+  const NOTE = "Added seats are charged now for the rest of the period; removed ones are credited.";
+  // What a new number costs, as it's typed and again before charging.
+  const change = (n) => {
+    const moved = Math.abs(n - org.seats);
+    return `${n} seat${n === 1 ? "" : "s"}: $${price * n} a ${period}, ${n > org.seats ? "up" : "down"} from $${price * org.seats}. ` +
+      (n > org.seats ? `The ${moved} added seat${moved === 1 ? " is" : "s are"} charged today for the rest of this period.`
+                     : `The ${moved} removed seat${moved === 1 ? " is" : "s are"} credited.`);
+  };
+  const note = el("p", { class: "muted", style: "margin:10px 0 0", text: NOTE });
+  seats.addEventListener("input", () => {
+    const n = Number(seats.value);
+    note.textContent = !Number.isInteger(n) || n < 1 || n === org.seats ? NOTE
+      : n < org.seats_used ? `${org.seats_used} seats are handed out. Take some back before going down to ${n}.`
+      : change(n);
+  });
+  const form = el("form", {},
+    org.personal ? null : el("label", { text: "Seats" }),
+    org.personal ? null : el("div", { class: "inline", style: "margin-bottom:12px" }, seats, save),
+    portalButton(org),
+    org.personal ? null : note);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    act(save, async () => {
+      const n = Number(seats.value);
+      if (n === org.seats) return;
+      if (!confirm(`${change(n)}\n\nGo ahead?`)) return;
+      await api("/v1/orgs/seats", { org_id: org.id, seats: n });
+      tell("Seats updated.");
+      await render();
+    });
+  });
+  return form;
+}
+
+async function loadMembers(org) {
+  const box = $(`members-${org.id}`);
+  let data;
+  try { data = await rpc("org_members_list", { p_org_id: org.id }); } catch (err) { box.replaceChildren(el("p", { class: "error", text: err.message })); return; }
+  const rows = data.members.map((m) => {
+    const mine = m.user_id === me();
+    const seat = el("button", { type: "button", class: "quiet",
+      text: m.has_seat ? (mine ? "Give up seat" : "Take back seat") : "Give seat",
+      disabled: !org.paid && !m.has_seat,
+      onclick: () => act(seat, async () => {
+        if (m.has_seat && !confirm(`${mine ? "Give up your seat?" : `Take the seat back from ${m.email}?`} ` +
+            `${mine ? "You" : "They"} go back to free alerts. The seat stays on your bill until you lower the number of seats.`)) return;
+        await rpc("set_member_seat", { p_org_id: org.id, p_user_id: m.user_id, p_on: !m.has_seat });
+        await render();
+      }) });
+    const role = org.role === "owner" && m.role !== "owner" ? el("button", { type: "button", class: "quiet",
+      text: m.role === "admin" ? "Make member" : "Make admin",
+      onclick: () => act(role, async () => {
+        await rpc("set_member_role", { p_org_id: org.id, p_user_id: m.user_id, p_role: m.role === "admin" ? "member" : "admin" });
+        await render();
+      }) }) : null;
+    const remove = m.role === "owner" ? null : el("button", { type: "button", class: "quiet danger", text: "Remove",
+      onclick: () => act(remove, async () => {
+        if (!confirm(`Remove ${m.email} from ${org.name}?`)) return;
+        await rpc("remove_member", { p_org_id: org.id, p_user_id: m.user_id });
+        await render();
+      }) });
+    return el("div", { class: "row" },
+      el("div", { class: "who" }, m.email, el("small", { text: `${m.role}${m.has_seat ? " · has a seat" : ""}` })),
+      el("div", { class: "acts" }, seat, role, remove));
+  });
+  // Seats go to whoever joins first, so count the invites that promise one against the seats still free.
+  const free = org.paid ? Math.max(0, org.seats - org.seats_used) : 0;
+  const promised = data.invites.filter((i) => i.with_seat).length;
+  const short = promised - free;
+  const warning = short <= 0 ? null : el("p", { class: "warn", text: !org.paid
+    ? "No seats are bought yet, so people who join now won't get one until you buy seats."
+    : `${promised} invite${promised === 1 ? "" : "s"} for ${free} free seat${free === 1 ? "" : "s"}: ${short} ${short === 1 ? "person" : "people"} will join without a seat unless you add seats.` });
+  let seatsLeft = free;
+  const invites = data.invites.map((i) => {
+    const holds = i.with_seat && seatsLeft > 0;
+    if (holds) seatsLeft--;
+    const cancel = el("button", { type: "button", class: "quiet", text: "Cancel",
+      onclick: () => act(cancel, async () => { await rpc("cancel_org_invite", { p_invite_id: i.id }); await loadMembers(org); }) });
+    return el("div", { class: "row" },
+      el("div", { class: "who" }, i.email, el("small", { text: holds ? "Invited with a seat" : i.with_seat ? "Invited · no seat free for them yet" : "Invited" })),
+      el("div", { class: "acts" }, cancel));
+  });
+
+  const email = el("input", { type: "email", placeholder: "name@company.com", required: true, "aria-label": "Email to invite" });
+  const withSeat = el("input", { type: "checkbox", checked: true });
+  const send = el("button", { type: "submit", text: "Invite" });
+  const form = el("form", {},
+    el("div", { class: "inline" }, email, send),
+    el("label", { class: "check" }, withSeat, "Give them a seat when they join, if one is free"));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    act(send, async () => {
+      const sent = await api("/v1/orgs/invites", { org_id: org.id, email: email.value.trim(), with_seat: withSeat.checked });
+      if (sent.emailed) tell(`Invite sent to ${email.value.trim()}.${withSeat.checked && sent.seat_held === false ? " No seat is free for them yet." : ""}`);
+      else fail(`The invite to ${email.value.trim()} is saved, but its email didn't go out. Cancel it and try again.`);
+      email.value = "";
+      await loadMembers(org);
+    });
+  });
+
+  const roles = org.role === "owner" ? el("p", { class: "muted", style: "margin:0 0 8px", text: "Admins can invite people and hand out seats." }) : null;
+  box.replaceChildren(...[el("h3", { text: "Members" }), roles, ...rows, ...invites, warning, el("h3", { text: "Invite" }), form].filter(Boolean));
+}
+
+// The signed-in user's id, from their access token.
+function me() {
+  try { return JSON.parse(atob(account.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub; } catch { return null; }
+}
+
+const params = new URLSearchParams(location.search);
+resume().then(async (ok) => {
+  if (!ok) { show("email-step"); return; }
+  if (params.get("paid")) {
+    waitingFor = params.get("org");
+    history.replaceState(null, "", location.pathname);   // a reload shouldn't look like coming back from checkout again
+    tell("Thanks! Confirming your payment…");
+  }
+  try { await render(); } catch (err) { fail(err.message); show("email-step"); }
+  if (waitingFor) waitForSeats();
+});
+
+// Stripe's webhook lands just after the redirect back. Until then the page looks unpaid, so don't offer to buy again.
+async function waitForSeats() {
+  const id = waitingFor;
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const org = (await rpc("my_billing").catch(() => null))?.orgs.find((o) => o.id === id);
+    if (org?.paid) {
+      waitingFor = null;
+      tell(org.personal ? "You have your seat." : "Your seats are ready. Invite people below, or hand out seats to members.");
+      await render();
+      return;
+    }
+  }
+  waitingFor = null;
+  tell("Stripe hasn't confirmed your payment yet. Reload this page in a minute. There's no need to pay again.");
+  await render();
+}
+</script>
+</body>
+</html>

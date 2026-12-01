@@ -1,0 +1,21 @@
+# agent-ping.com: the landing page and /activate, served as Worker static assets (Cloudflare's successor to Pages).
+# Deploy from this folder with `npx wrangler deploy`.
+name = "agent-ping-web"
+# Superbullet Studios. The signed-in login sees other accounts too, so wrangler is told which one.
+account_id = "d71c14ff15d909599f3d219aab6586c0"
+compatibility_date = "2025-10-01"
+# Only /video/* (byte ranges for Safari) and /agent-ping.apk (from R2) run worker.js; every other path is plain static assets.
+main = "worker.js"
+routes = [{ pattern = "agent-ping.com", custom_domain = true }]
+
+# activate.html is served at /activate, and so on.
+[assets]
+directory = "./public"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+binding = "ASSETS"
+run_worker_first = ["/video/*", "/agent-ping.apk"]
+
+[[r2_buckets]]
+binding = "DOWNLOADS"
+bucket_name = "agent-ping-downloads"

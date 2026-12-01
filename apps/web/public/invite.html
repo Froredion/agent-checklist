@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join your team · Agent Ping</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- An org invite (docs/PLAN.md §10). The secret rides in the fragment (#…), so it never reaches a server log. -->
+<style>
+:root { --bg: #fafaf9; --fg: #111412; --muted: #5d6660; --card: #ffffff; --line: #e4e7e4;
+  --accent: #16a34a; --accent-fg: #ffffff; --red: #b91c1c; --red-soft: #fee2e2; --ok-soft: #dcfce7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --card: #131915; --line: #232b25;
+    --accent: #3ddc84; --accent-fg: #06210f; --red: #f87171; --red-soft: #3b1414; --ok-soft: #12321f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; padding: 48px 16px;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: inherit;
+  margin-bottom: 28px; }
+.brand img { width: 28px; height: 28px; }
+.card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 28px; }
+h1 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 6px; }
+p { margin: 0 0 18px; color: var(--muted); }
+label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+input { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 11px 12px; margin-bottom: 16px; }
+input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+button { width: 100%; font: 600 16px/1 inherit; font-family: inherit; color: var(--accent-fg); background: var(--accent);
+  border: 0; border-radius: 10px; padding: 13px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+.link { background: none; color: var(--muted); font-weight: 400; font-size: 14px; padding: 10px 0 0; text-decoration: underline; }
+.error { background: var(--red-soft); color: var(--red); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+  margin: 0 0 16px; }
+code { display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; margin-bottom: 14px; }
+.done .tick { width: 52px; height: 52px; border-radius: 50%; background: var(--ok-soft); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 12px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+
+<main class="card">
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <div id="expired" hidden>
+    <h1>This invite has expired</h1>
+    <p>It was already used, cancelled, or is over 14 days old. Ask whoever invited you for a new one.</p>
+  </div>
+
+  <form id="email-step" hidden>
+    <h1>Join <span class="org"></span></h1>
+    <p id="what"></p>
+    <label for="email">Your email <span style="font-weight:400;color:var(--muted)">(the one the invite went to)</span></label>
+    <input id="email" type="email" autocomplete="email" required>
+    <button type="submit">Email me a code</button>
+  </form>
+
+  <form id="otp-step" hidden>
+    <h1>Check your email</h1>
+    <p>Enter the code we sent to <strong id="sent-to"></strong>.</p>
+    <label for="otp">Code</label>
+    <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required>
+    <button type="submit">Sign in and join</button>
+  </form>
+
+  <form id="accept-step" hidden>
+    <h1>Join <span class="org"></span></h1>
+    <p>Signed in as <strong id="signed-in-as"></strong>.</p>
+    <button type="submit">Join</button>
+    <button type="button" class="link" id="other">Use a different email</button>
+  </form>
+
+  <div id="done" class="done" hidden>
+    <div class="tick">✓</div>
+    <h1>You're in <span class="org"></span></h1>
+    <p id="seat"></p>
+    <p style="margin-bottom:8px">Set up a computer (macOS or Linux):</p>
+    <code>curl -fsSL https://agent-ping.com/install.sh | sh</code>
+    <p style="margin-bottom:8px">Windows (PowerShell):</p>
+    <code>irm https://agent-ping.com/install.ps1 | iex</code>
+    <p style="margin:0">Then get the Agent Ping app on your phone and sign in with the same email.</p>
+  </div>
+</main>
+
+<script src="/config.js"></script>
+<script src="/account.js"></script>
+<script>
+const { account, resume, forget, sendCode, verifyCode, rpc, anonRpc } = window.Account;
+const $ = (id) => document.getElementById(id);
+const secret = location.hash.slice(1);
+const steps = ["expired", "email-step", "otp-step", "accept-step", "done"];
+
+function show(step) { steps.forEach((s) => ($(s).hidden = s !== step)); }
+function fail(message) { $("error").textContent = message; $("error").hidden = !message; }
+function onSubmit(id, handler) {
+  $(id).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    fail("");
+    e.target.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    try { await handler(); } catch (err) { fail(err.message); }
+    finally { e.target.querySelectorAll("button").forEach((b) => (b.disabled = false)); }
+  });
+}
+
+async function accept() {
+  const joined = await rpc("accept_org_invite", { p_secret: secret });
+  document.querySelectorAll(".org").forEach((n) => (n.textContent = joined.org_name));
+  $("seat").textContent = joined.has_seat
+    ? "Your seat is ready: alerts come to your phone and, if you switch it on, by email."
+    : joined.free_access
+      ? "You already have free access from Agent Ping, so you didn't use one of this team's seats."
+      : "You joined without a seat for now. An admin can give you one.";
+  history.replaceState(null, "", location.pathname);   // the secret is spent; keep it out of the address bar
+  show("done");
+}
+
+onSubmit("email-step", async () => {
+  await sendCode($("email").value.trim());
+  $("sent-to").textContent = $("email").value.trim();
+  show("otp-step");
+  $("otp").focus();
+});
+onSubmit("otp-step", async () => {
+  await verifyCode($("email").value.trim(), $("otp").value.trim());
+  await accept();
+});
+onSubmit("accept-step", accept);
+$("other").addEventListener("click", () => { forget(); fail(""); show("email-step"); });
+
+(async () => {
+  const info = secret ? await anonRpc("org_invite_info", { p_secret: secret }).catch(() => null) : null;
+  if (info?.status !== "open") return show("expired");
+  document.querySelectorAll(".org").forEach((n) => (n.textContent = info.org_name));
+  $("what").textContent = info.with_seat
+    ? "A paid seat is waiting for you. Sign in to get alerts when your coding agent sessions finish or need you."
+    : "Sign in to join. No seat is free right now, but an admin can give you one.";
+  if (await resume()) {
+    $("signed-in-as").textContent = account.email;
+    show("accept-step");
+  } else {
+    show("email-step");
+  }
+})();
+</script>
+</body>
+</html>

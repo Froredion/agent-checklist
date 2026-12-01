@@ -1,0 +1,186 @@
+---
+title: Chat from your phone
+description: Reply to your coding agent from your phone, and make Agent Ping alerts open the session, however you connect.
+---
+
+import { Callout, Steps } from "nextra/components";
+
+# Chat from your phone
+
+Agent Ping tells you a session finished or needs you. To reply from your phone, you also need a way to reach that
+session, and there are several. Pick the one you use, or want to:
+
+| How you connect | Alerts link to | Setup in Agent Ping |
+| --- | --- | --- |
+| [Claude Code Remote Control](#claude-code-remote-control) | That session | None |
+| [Codex in the ChatGPT app](#codex-in-the-chatgpt-app) | Nothing yet, so open the app yourself | None |
+| [A web UI you host](#a-web-ui-you-host) | That session, if its URLs can use the session's ID | One command |
+| [A phone app or wrapper](#a-phone-app-or-wrapper) | Whatever address it gives you | One command, or none if it passes its own |
+| [SSH or one fixed page](#ssh-or-one-fixed-page) | The same address every time | One command |
+
+Alerts reach you whichever you choose. The link only decides what **Open session** does.
+
+<Callout type="info">
+  We've tested Remote Control and a self-hosted web UI with real sessions. The other tools here come from their own
+  documentation, so check their docs if something differs.
+</Callout>
+
+## Claude Code Remote Control
+
+Remote Control gives a session a `claude.ai/code` address that opens on your phone. Agent Ping adds it to the session's
+alerts by itself. The session keeps running on your computer, so the computer has to stay awake and online, and the
+`claude` process has to keep running.
+
+You need a Claude Pro, Max, Ultra, Team or Enterprise plan, signed in with `/login`. API keys don't work, and neither do
+Bedrock, Google Cloud, Microsoft Foundry or an LLM gateway. On Team and Enterprise, an Owner has to turn it on in the
+[admin settings](https://claude.ai/admin-settings/claude-code).
+
+<Steps>
+
+### Turn it on
+
+In your project folder:
+
+```bash
+claude --remote-control "My project"
+```
+
+In a new folder, Claude Code asks you to trust it first. When it's ready, it shows `/remote-control is active` and the
+session's address. Already in a session? Run `/remote-control` there and choose **Enable Remote Control**.
+
+To have it on for every session, open `/config` and set **Enable Remote Control for all sessions** to `true`.
+
+### Send yourself a test
+
+Ask the session anything and let it finish. Every finished turn sends an alert, however short.
+
+### Open it on your phone
+
+Tap the alert, then **Open session**. Alert emails have the same button. You can also find the session in the **Code**
+tab of the Claude app, or at `claude.ai/code`. Replies you type there run on your computer.
+
+</Steps>
+
+If you turn Remote Control on partway through a session, alerts have the link from the next turn on. If the alerts still
+have no link, look for `/rc active` at the bottom of the session. Close the terminal and Remote Control stops with it, so
+over SSH, run it inside `tmux` or `screen`.
+
+While it's connected, Anthropic stores the session's transcript on its servers. Your files and commands stay on your
+computer. The [Remote Control docs](https://code.claude.com/docs/en/remote-control) have the rest, including server mode
+for starting new sessions from your phone.
+
+## Codex in the ChatGPT app
+
+Codex can be controlled from the ChatGPT app on your phone, while the work runs on your computer. Set it up from the
+ChatGPT desktop app: **Settings** > **Connections** > **Control this Mac or PC**, then scan the QR code with your phone.
+You can't set it up from the Codex CLI or the IDE extension. See
+[OpenAI's guide](https://developers.openai.com/codex/remote-connections).
+
+OpenAI doesn't document an address for a single Codex thread, so these alerts have no link. When one arrives, open
+**Codex** in the ChatGPT app. OpenAI's guide also doesn't say whether a session started in the Codex CLI appears there,
+so try it before you count on it.
+
+## A web UI you host
+
+Tools like [CloudCLI](https://github.com/siteboon/claudecodeui), [CCMobile](https://github.com/musingfox/cc-mobile) and
+your own panel serve your sessions as a web page. Tell Agent Ping how to build a session's address:
+
+```bash
+agentping config set session-link "https://viewer.example/s/{session_id}"
+```
+
+Agent Ping fills in `{session_id}`, `{project}` and `{tool}`.
+
+`{session_id}` is Claude Code's or Codex's own ID for the session, so the viewer has to find a session by that ID, even
+if its own URLs use a different one. If it can't, [link to one page](#ssh-or-one-fixed-page) instead. Keep the viewer
+behind a sign-in, since it can run commands on your computer.
+
+## A phone app or wrapper
+
+Apps like [Happy](https://github.com/slopus/happy) start your agent for you and have their own client. If yours has a link
+that opens a session, set it the same way, with its scheme:
+
+```bash
+agentping config set session-link "myapp://session/{session_id}"
+```
+
+If it only has a link to the app itself, leave out `{session_id}`. If it has none, alerts still arrive with no link.
+
+### Passing a link from your own tool
+
+If you build a viewer or wrapper, you don't need anyone to change their settings. Set `AGENTPING_SESSION_LINK` in the
+environment of the agent you start, and its alerts use that:
+
+```bash
+AGENTPING_SESSION_LINK="https://viewer.example/s/{session_id}" claude
+```
+
+It takes the same placeholders, and it can be different for every session. `agentping run` takes one directly:
+
+```bash
+agentping run --link "https://viewer.example/jobs/42" -- npm run build
+```
+
+## SSH or one fixed page
+
+With SSH and `tmux`, or a single page behind a tunnel, there's no address for each session. A link can still save you a
+step, by opening the one place you go:
+
+```bash
+agentping config set session-link "https://box.example/terminal"
+```
+
+Every alert from that computer then opens the same page. Your phone needs an app that can open the address, so
+`ssh://you@your-computer` only works if one is installed.
+
+## Open links in an app on your computer
+
+An alert's link is a web address, so it opens on your phone and from email. On a computer, a click on an alert's
+notification, or **Open session** in the Agent Ping desktop app, opens that address in your browser. If you have a
+desktop app that shows the same pages and takes links of its own, send them there instead:
+
+```bash
+agentping config set open-in-app "https://viewer.example" "viewer://"
+```
+
+On that computer, `https://viewer.example/s/123` then opens as `viewer://s/123`. Your phone and email keep the web
+address. Run it on each computer that has the app, and undo it with:
+
+```bash
+agentping config unset open-in-app "https://viewer.example"
+```
+
+This only changes links that would have opened in the browser. A session running in a terminal on the same computer
+still comes forward in its terminal.
+
+## More than one setup on a computer
+
+To use a different link for each tool, add `--tool` with `claude`, `codex` or `cmd` (for `agentping run`):
+
+```bash
+agentping config set session-link --tool codex "https://viewer.example/codex/{session_id}"
+```
+
+When more than one applies, the first of these wins:
+
+1. A link passed with `AGENTPING_SESSION_LINK` or `agentping run --link`
+2. The session's own Remote Control or Claude Code cloud address
+3. The link for that tool, set with `--tool`
+4. The link for the computer
+5. The Claude desktop app's own link, which only opens on that computer
+
+Most alerts come from your agent's hooks. When `agentping watch` catches one they missed, it can't see the session's
+environment, so a link passed for that session doesn't apply to that alert.
+
+Run `agentping config` to see what's set, and remove a link with:
+
+```bash
+agentping config unset session-link
+```
+
+Add `--tool codex` to remove just that tool's.
+
+<Callout type="warning">
+  A link is stored with the alert and sent to your phone and email. Don't put a password or access token in it. If your
+  viewer's address includes a token, link to its sign-in page instead.
+</Callout>

@@ -1,0 +1,20 @@
+# Every page: nothing may frame them (/activate approves computers, /billing spends money), and types are as stated.
+# Script sources aren't limited because these pages use inline scripts.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+
+# Installers are read by people (curl ... | less) and by iex, so serve them as text.
+/install.sh
+  Content-Type: text/plain; charset=utf-8
+/install.ps1
+  Content-Type: text/plain; charset=utf-8
+# iOS reads this to open /activate in the app. It has no extension, so nothing would give it the right type.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+# Downloads change with every release under the same names.
+/dl/*
+  Cache-Control: no-cache

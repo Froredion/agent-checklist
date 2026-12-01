@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a computer · Agent Ping</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Where the app's "add a computer" link lands (docs/PLAN.md §5). The code is in the URL's # so it never reaches a
+     server log; this page only shows it. Only the command spends it, so link previews in chat apps can't use it up. -->
+<style>
+:root { --bg: #fafaf9; --fg: #111412; --muted: #5d6660; --card: #ffffff; --line: #e4e7e4; --code: #f3f4f2;
+  --accent: #16a34a; --accent-fg: #ffffff; --warn: #92400e; --warn-soft: #fef3c7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --card: #131915; --line: #232b25; --code: #0b0f0c;
+    --accent: #3ddc84; --accent-fg: #06210f; --warn: #fcd34d; --warn-soft: #33270b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; padding: 48px 16px;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: inherit;
+  margin-bottom: 28px; }
+.brand img { width: 28px; height: 28px; }
+.card { width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 28px; }
+h1 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 6px; }
+p { margin: 0 0 16px; color: var(--muted); }
+.notice { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+  margin: 0 0 16px; }
+.tabs { display: flex; gap: 2px; background: var(--line); border-radius: 9px; padding: 2px; margin-bottom: 12px; }
+.tabs button { flex: 1; font: 600 13px/1 inherit; font-family: inherit; color: var(--muted); background: none; border: 0;
+  border-radius: 7px; padding: 8px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--card); color: var(--fg); }
+pre { margin: 0 0 12px; background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+  overflow-x: auto; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+#copy { width: 100%; font: 600 16px/1 inherit; font-family: inherit; color: var(--accent-fg); background: var(--accent);
+  border: 0; border-radius: 10px; padding: 13px; cursor: pointer; margin-bottom: 16px; }
+.small { font-size: 14px; margin: 0; }
+.small + .small { margin-top: 8px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+
+<main class="card">
+  <div id="on-phone" class="notice" hidden>This goes on the computer you want to add, not your phone. Send yourself this
+    link, or open it there.</div>
+  <h1>Add this computer</h1>
+  <p id="where"></p>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-unix">macOS &amp; Linux</button>
+    <button type="button" role="tab" id="tab-windows">Windows</button>
+  </div>
+  <pre><code id="command"></code></pre>
+  <button type="button" id="copy">Copy command</button>
+  <p class="small" id="what"></p>
+  <p class="small">The command installs the small <code>agentping</code> tool and adds it to the coding agents you have: Claude Code, Codex, Gemini CLI, opencode and Cursor.
+    <a href="/install.sh" id="read">Read the script first</a> if you like.</p>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const hash = location.hash.slice(1).trim().toUpperCase();
+const code = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(hash) ? hash : "";
+
+const commands = {
+  unix: `curl -fsSL https://agent-ping.com/install.sh | sh${code ? ` -s -- ${code}` : ""}`,
+  windows: `${code ? `$env:AGENTPING_PAIR='${code}'; ` : ""}irm https://agent-ping.com/install.ps1 | iex`,
+};
+const where = {
+  unix: "Open Terminal, paste this and press Return.",
+  windows: "Open PowerShell, paste this and press Enter.",
+};
+
+function pick(platform) {
+  $("command").textContent = commands[platform];
+  $("where").textContent = where[platform];
+  $("read").href = platform === "windows" ? "/install.ps1" : "/install.sh";
+  for (const p of ["unix", "windows"]) $(`tab-${p}`).setAttribute("aria-selected", String(p === platform));
+  $("copy").textContent = "Copy command";
+}
+$("tab-unix").addEventListener("click", () => pick("unix"));
+$("tab-windows").addEventListener("click", () => pick("windows"));
+pick(/Win/i.test(navigator.userAgent) ? "windows" : "unix");
+
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("command").textContent);
+    $("copy").textContent = "Copied. Now paste it in the terminal";
+  } catch {
+    // No clipboard here: select the text, so the usual copy works.
+    getSelection().selectAllChildren($("command"));
+  }
+});
+
+$("what").textContent = code
+  ? "It connects this computer to the account that made this link, and names that account for you to confirm first. Only run it if the link came from your own Agent Ping app. The link works once and lasts about an hour."
+  : "It asks you to approve this computer from the Agent Ping app.";
+$("on-phone").hidden = !/iPhone|iPad|Android/i.test(navigator.userAgent);
+</script>
+</body>
+</html>

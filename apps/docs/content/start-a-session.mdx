@@ -1,0 +1,171 @@
+---
+title: Start a session from your phone
+description: Start a Claude Code session on one of your computers from the Agent Ping app, then follow it in the Claude app.
+---
+
+import { Callout, Steps, Tabs } from "nextra/components";
+
+# Start a session from your phone
+
+Away from your desk with an idea? Pick a computer and a folder in the Agent Ping app, type a prompt, and Claude Code
+starts working on it there. The session runs with [Remote Control](/remote-link#claude-code-remote-control) on, so you can
+follow it and reply in the Claude app or at `claude.ai/code`. Its alerts reach you like any other session's.
+
+It's off on every computer until you turn it on, at that computer.
+
+## What you need
+
+- Agent Ping installed on the computer ([Get started](/)), with `agentping watch` running. The installer sets that up;
+  it's what picks up your prompt.
+- Claude Code installed and signed in there, on a plan that has Remote Control: Pro, Max, Ultra, Team or Enterprise.
+  API keys, Bedrock, Google Cloud and Microsoft Foundry don't work.
+- The computer awake and online when you send the prompt.
+
+## Set it up
+
+<Steps>
+
+### Turn it on
+
+<Tabs items={["Desktop app", "Terminal"]}>
+  <Tabs.Tab>
+    Open **Settings** in the Agent Ping desktop app and find **Control of this computer**. Switch on **Start sessions
+    from your phone** and confirm.
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```bash
+    agentping config set remote-prompts on
+    ```
+
+    It explains what this allows and asks you to answer `y`.
+  </Tabs.Tab>
+</Tabs>
+
+### Add the folders it may use
+
+Sessions only start in folders you list. Add each project you want to reach:
+
+<Tabs items={["Desktop app", "Terminal"]}>
+  <Tabs.Tab>
+    In the same section, click **Add a folder…** and pick it. Click a folder to remove it.
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```bash
+    agentping config add remote-folder ~/code/my-app
+    ```
+
+    With no path, it adds the folder you're in. Remove one with `agentping config remove remote-folder PATH`.
+  </Tabs.Tab>
+</Tabs>
+
+### Folders are trusted for you
+
+Claude Code asks whether to trust a folder the first time it opens there, and nobody is at the computer to answer for a
+session you start from your phone. So adding a folder also tells Claude Code to trust it, the same as answering yes
+there yourself. Only list folders whose contents you trust: a project's own Claude Code settings (hooks, MCP servers)
+run in sessions started there.
+
+</Steps>
+
+## Start a session
+
+<Steps>
+
+### Tap New session
+
+On the alert list, tap **+ New session**. It shows once one of your computers has this turned on. You can also start one
+from **Settings** > **Computers** > **Start a session**, or with **Start a session on it** on a computer's own page.
+
+### Pick the computer and folder
+
+The app starts on the computer and folder you used last. Tap either to change it. The last five folders you used on that
+computer come first, then the rest from A to Z, and a long list has a search box.
+
+### Type the prompt and tap Start session
+
+The app shows **Starting on** your computer, then **Started**, usually within a few seconds. Tap **Open session** to
+follow it in the Claude app or at `claude.ai/code`, and reply there.
+
+</Steps>
+
+The session runs in Claude Code with the folder's own settings, including its permission rules, so it stops to ask
+before anything those rules don't allow. You get a "needs you" alert when it does, and a "finished" alert at the end of
+every turn.
+
+Prompts work from the desktop app too, so you can start a session on another of your computers from the one in front of
+you.
+
+## Computer use
+
+Sessions started this way can see the screen and use the mouse and keyboard, through the
+[computer-use-mcp](https://github.com/Froredion/computer-use-mcp) server that turning this on installs. Only these
+sessions get it, not the ones you start yourself. It needs Node.js; without it, sessions start without computer use.
+
+To give these sessions no computer use:
+
+```bash
+agentping config set remote-computer-use off
+```
+
+<Tabs items={["macOS", "Windows"]}>
+  <Tabs.Tab>
+    macOS has to allow **Accessibility** and **Screen Recording** for `agentping`. Do it before you leave, since the
+    question would otherwise wait on a screen nobody is looking at: in the desktop app's **Control of this computer**,
+    click each row that says **Off** and switch `agentping` on in System Settings. Each row turns **On** once it's
+    allowed.
+  </Tabs.Tab>
+  <Tabs.Tab>
+    Windows keeps sessions out of windows that run as administrator, such as installers and Task Manager. To let them in,
+    switch on **Run as administrator** in the desktop app's **Control of this computer**, or run:
+
+    ```bash
+    agentping config set run-as-admin on
+    ```
+
+    Windows asks you to confirm once. From then on, `agentping watch` and every session it starts run as administrator.
+    Turn it off with `agentping config set run-as-admin off`.
+  </Tabs.Tab>
+</Tabs>
+
+## Who can start a session
+
+<Callout type="warning">
+  Anyone who can sign in to your Agent Ping account can start sessions on a computer that has this on, with your files,
+  your Claude account and, unless you turn it off, control of the screen. Keep this off on computers where that's too
+  much, and keep your account's email secure.
+</Callout>
+
+What limits it:
+
+- It's off unless someone at the computer turns it on. The phone and the website can't.
+- Sessions only start in the folders you listed. The computer checks the folder again before starting.
+- The server forgets a prompt's text as soon as your computer picks it up.
+- A prompt your computer hasn't picked up within 10 minutes is dropped, so a computer that wakes up later doesn't run
+  old prompts.
+- An account can send 60 prompts an hour.
+
+To turn it off:
+
+```bash
+agentping config set remote-prompts off
+```
+
+or switch off **Start sessions from your phone** in the desktop app. Sessions already running keep going.
+
+## If a session doesn't start
+
+The app shows why. The usual reasons:
+
+| The app says | What to do |
+| --- | --- |
+| None of your computers takes prompts yet | Turn it on at the computer, as above. |
+| No folders yet | Add a folder at the computer. |
+| *Computer* hasn't started it | The computer is asleep, offline, or `agentping watch` isn't running. Run `agentping doctor` there. |
+| Claude Code asks whether to trust this folder | Agent Ping couldn't answer for you (Claude Code has never run on this computer, or its settings file couldn't be changed). Open `claude` in that folder once at the computer and answer yes. |
+| Claude Code isn't signed in on this computer | Run `claude` there and sign in with `/login`. |
+| Remote Control isn't available for this Claude account | Use a plan that has Remote Control, or ask your Team or Enterprise Owner to turn it on. |
+| Claude Code isn't installed on this computer | Install it, then check that `claude` runs in a new terminal. |
+
+Run `agentping config` at the computer to see whether it's on, which folders are listed, and whether computer use is on.
+
+A session that shows nothing new for 12 hours is ended.

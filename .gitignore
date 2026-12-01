@@ -1,0 +1,21 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.DS_Store
+cli/macnotify/dist/*.zip
+.dev.vars.*
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+*service-account*.json
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Internal release and operations notes (Claude Code loads it next to CLAUDE.md)
+CLAUDE.local.md

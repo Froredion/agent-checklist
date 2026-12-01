@@ -1,0 +1,46 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://nkbqqgubuvsstrejcqyj.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_pglPmnWfzp5ZFO6pPEI5Qg_4CFeLXCy"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "autoIncrement": true
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://nkbqqgubuvsstrejcqyj.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_pglPmnWfzp5ZFO6pPEI5Qg_4CFeLXCy"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./play-service-account.json",
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    },
+    "closed": {
+      "android": {
+        "serviceAccountKeyPath": "./play-service-account.json",
+        "track": "alpha",
+        "releaseStatus": "draft"
+      }
+    }
+  }
+}

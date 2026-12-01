@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · Agent Ping</title>
+<meta name="description" content="Help with Agent Ping.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Linked from the iOS app's Settings and from App Store Connect. -->
+<style>
+:root { --bg: #fafaf9; --fg: #111412; --muted: #5d6660; --line: #e4e7e4; --accent: #16a34a; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --line: #232b25; --accent: #3ddc84; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); padding: 48px 16px;
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 680px; margin: 0 auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: inherit;
+  margin-bottom: 28px; }
+.brand img { width: 28px; height: 28px; }
+h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 32px 0 8px; }
+p, li { color: var(--muted); }
+strong { color: var(--fg); }
+a { color: var(--accent); }
+.updated { margin-top: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+<h1>Support</h1>
+<p>Email <a href="mailto:support@agent-ping.com">support@agent-ping.com</a> and we'll get back to you, usually within
+a day.</p>
+
+<h2>Getting started</h2>
+<ol>
+  <li>Install the app and sign in with your email.</li>
+  <li>On your computer, run <code>curl -fsSL https://agent-ping.com/install.sh | sh</code> (macOS, Linux) or
+    <code>irm https://agent-ping.com/install.ps1 | iex</code> (Windows PowerShell).</li>
+  <li>Approve the computer from the notification on your phone, or at <a href="/activate">agent-ping.com/activate</a>.</li>
+  <li>Run <code>agentping test</code> to send a test alert.</li>
+</ol>
+
+<h2>Common questions</h2>
+<p><strong>I don't get notifications.</strong> Check that notifications are allowed for Agent Ping in iOS Settings, and
+that Settings in the app says "Alerts on". Run <code>agentping doctor</code> on the computer.</p>
+<p><strong>How do I delete my account?</strong> In the app, Settings → Delete account. See <a href="/privacy">Privacy</a>
+for what's deleted.</p>
+</main>
+</body>
+</html>

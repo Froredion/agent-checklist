@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Agent Ping</title>
+<meta name="description" content="What Agent Ping collects, why, and how to delete it.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Linked from the iOS app's Settings and from App Store Connect. -->
+<style>
+:root { --bg: #fafaf9; --fg: #111412; --muted: #5d6660; --line: #e4e7e4; --accent: #16a34a; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --line: #232b25; --accent: #3ddc84; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); padding: 48px 16px;
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 680px; margin: 0 auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: inherit;
+  margin-bottom: 28px; }
+.brand img { width: 28px; height: 28px; }
+h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 32px 0 8px; }
+p, li { color: var(--muted); }
+strong { color: var(--fg); }
+a { color: var(--accent); }
+.updated { margin-top: 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+<h1>Privacy</h1>
+<p class="updated">Last updated November 4, 2026</p>
+
+<p>Agent Ping tells you when a coding session on your computer (Claude Code, Codex, Gemini CLI, opencode, Cursor or another command) finishes, needs
+you, or fails. This page lists what it collects to do that. We don't sell data, show ads, or track you across other
+apps or websites.</p>
+
+<h2>What we collect</h2>
+<ul>
+  <li><strong>Your email address</strong>, to sign you in with a one-time code and to send alerts by email.</li>
+  <li><strong>Your computers</strong>: the name you give each one (its hostname by default), its operating system, when
+    it last checked in, and an anonymous hardware fingerprint so signing in again reuses the same computer.</li>
+  <li><strong>Alerts</strong>: the tool, whether the session finished, needs you or failed, the session's title or
+    the start of its first prompt, the project folder name, what it's waiting on (the question it asks, or up to 200
+    characters of the command it wants to run), which app and tab it ran in, a link back to the session, and any note you
+    add. The CLI removes common secrets from that text before sending it, but can't catch everything. We don't collect
+    your code or full conversations. To send neither the title nor what it's waiting on, run
+    <code>agentping config set alert-details off</code>.</li>
+  <li><strong>Which sessions are working</strong>: while a session on your computer is in the middle of a turn, the
+    computer sends its id and when the turn started, so the checklist can show it running. Only the latest report is
+    kept, and it stops counting after a few minutes.</li>
+  <li><strong>Your phone</strong>: a push notification token and the phone's name, so alerts reach it.</li>
+</ul>
+
+<h2>How long we keep it</h2>
+<p>Alerts are deleted after 24 hours on the free plan and 30 days on Pro. Alerts you archive are deleted 7 days after
+you archive them. Checklist items are deleted 4 days after you check them off, or as soon as you remove them. Account details stay until you delete
+your account.</p>
+
+<h2>Who processes it</h2>
+<p>Agent Ping runs on <strong>Supabase</strong> (database and sign-in, hosted in the EU) and <strong>Cloudflare</strong>
+(servers and email). Push notifications go through <strong>Expo</strong> and <strong>Apple</strong> or
+<strong>Google</strong>. They process data only to provide those services.</p>
+<p>To sort your sessions into the checklist, the Agent Ping program on your computer asks the AI coding tool you already
+use there (Claude Code, Codex, Gemini CLI, opencode or Cursor), under your own account with it: it reads a new session's name, short summary and
+conversation (what you asked and what the assistant answered, without tool output, from the session's log on that computer)
+and that project's open checklist items. The conversation is read on your computer and never sent to Agent Ping. Agent Ping itself sends nothing to an AI company. Turn it off with
+<code>agentping config set checklist-ai off</code>. The same tool also names each session from its conversation; the name
+goes on that session's alerts and, for Claude Code and Codex, into the tool's own list of sessions. Turn that off with
+<code>agentping config set session-names off</code>.</p>
+
+<h2>Deleting your data</h2>
+<p>In the app, open <strong>Settings → Delete account</strong>. This deletes your account, disconnects your computers
+and deletes your alerts and settings at once. You can also remove a single computer in Settings, or email us to
+delete your account.</p>
+
+<h2>Contact</h2>
+<p>Questions or requests: <a href="mailto:support@agent-ping.com">support@agent-ping.com</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+name = "pingback-api"
+# Superbullet Studios. The signed-in login sees other accounts too, so wrangler is told which one.
+account_id = "d71c14ff15d909599f3d219aab6586c0"
+main = "src/index.ts"
+compatibility_date = "2025-10-01"
+
+# Cloudflare Email Service; agent-ping.com is onboarded for sending.
+[[send_email]]
+name = "EMAIL"
+remote = true
+
+# One UserHub per user: holds alerts for rules.hold_s so ones the user handles meanwhile aren't sent (src/hub.ts).
+[[durable_objects.bindings]]
+name = "USER_HUB"
+class_name = "UserHub"
+
+# One IpLimiter per IP address: 10 requests a minute on the routes open to anyone (src/limiter.ts).
+[[durable_objects.bindings]]
+name = "IP_LIMITER"
+class_name = "IpLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["UserHub"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["IpLimiter"]
+
+# Rate limits on the apps' Supabase requests (src/proxy.ts). Counted per Cloudflare location, which is enough to keep
+# one account or address from running up Supabase's quotas. 1001 and 1002 were used before; don't reuse them.
+[[ratelimits]]
+name = "PROXY_USER_LIMIT"
+namespace_id = "1003"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "PROXY_IP_LIMIT"
+namespace_id = "1004"
+simple = { limit = 30, period = 60 }
+
+# Sends that fail (Email Service or Expo down) are tried again from this queue with backoff (src/retry.ts).
+# Created with `npx wrangler queues create pingback-deliver-retry`.
+[[queues.producers]]
+binding = "RETRY"
+queue = "pingback-deliver-retry"
+
+[[queues.consumers]]
+queue = "pingback-deliver-retry"
+max_batch_size = 10
+max_batch_timeout = 1
+max_retries = 3
+
+# Hourly purge of expired and long-archived events and expired device codes (the scheduled handler in src/index.ts).
+[triggers]
+crons = ["17 * * * *"]
+
+# Also needs the SUPABASE_SECRET_KEY, SUPABASE_APP_KEY (src/proxy.ts) and UNSUBSCRIBE_SECRET secrets; until they're set, the routes answer 503.
+[vars]
+EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
+EMAIL_FROM = "Agent Ping <alerts@agent-ping.com>"
+APP_URL = "https://agent-ping.com"
+SUPABASE_URL = "https://nkbqqgubuvsstrejcqyj.supabase.co"
+# Agent Ping Stripe account (live). The keys are the STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET secrets.
+STRIPE_PRICE_MONTH = "price_1UYJk1EK7jmNZxRjHWpKuPUr"   # $6 per seat per month
+STRIPE_PRICE_YEAR = "price_1UYJkREK7jmNZxRjeT8eodGu"    # $60 per seat per year

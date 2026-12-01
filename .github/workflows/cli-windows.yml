@@ -1,0 +1,139 @@
+# Tests the CLI's Windows notifications on a real Windows runner: unit tests, registering Agent Ping as a toast
+# sender, a real toast shown and removed through Windows, and a click simulated by opening the
+# agentping-pingback:// link, which must run `agentping focus` through conhost --headless. Nobody can click a toast
+# or watch a window come forward here; that part still needs a PC. No secrets: nothing leaves the runner. It also checks
+# the updater against the real signed downloads from agent-ping.com.
+name: CLI on Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["cli/**", ".github/workflows/cli-windows.yml"]
+  pull_request:
+    paths: ["cli/**", ".github/workflows/cli-windows.yml"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Throwaway config dir
+        run: '"AGENTPING_HOME=$env:RUNNER_TEMP\agentping-home" >> $env:GITHUB_ENV'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      - name: Vet and unit tests
+        working-directory: cli
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          go vet ./...
+          go test -v -run 'Toast|Focus|SessionWindow|Desktop' ./...
+          go test ./...
+          $env:GOARCH = "arm64"; go build -o NUL .
+
+      # go test covers an update end to end with unsigned builds, and that an unsigned download is refused. These two
+      # need what only a release has: the update check must accept our real signature, and the desktop app's real
+      # version has to read as x.y.z, or it would never equal the version in latest.json.
+      - name: The published CLI passes the signature check
+        working-directory: cli
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $signed = "$env:RUNNER_TEMP\published-agentping.exe"
+          Invoke-WebRequest -UseBasicParsing https://agent-ping.com/dl/agentping-windows-amd64.exe -OutFile $signed
+          $env:AGENTPING_TEST_SIGNED_BINARY = $signed
+          go test -v -run TestSignatureAcceptsARelease .
+
+      - name: The published desktop app's version reads as x.y.z
+        working-directory: cli
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          go build -o "$env:RUNNER_TEMP\agentping-app-check.exe" .
+          & "$env:RUNNER_TEMP\agentping-app-check.exe" desktop-app install --no-open
+          $status = & "$env:RUNNER_TEMP\agentping-app-check.exe" desktop-app status
+          $status
+          if (-not ($status -match '^version:\s+installed \d+\.\d+\.\d+(,|$)')) {
+            Write-Error "the desktop app's version isn't x.y.z"; exit 1
+          }
+
+      - name: Register Agent Ping
+        working-directory: cli
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          go build -o "$env:RUNNER_TEMP\agentping.exe" .
+          & "$env:RUNNER_TEMP\agentping.exe" config set desktop-notifications on
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ItemProperty "HKCU:\Software\Classes\AppUserModelId\AgentPing.Pingback" | Format-List DisplayName, IconUri
+          (Get-ItemProperty "HKCU:\Software\Classes\agentping-pingback\shell\open\command").'(default)'
+
+      - name: Show and remove a real toast
+        working-directory: cli
+        env:
+          AGENTPING_TOAST_TEST: "1"
+        run: go test -v -run 'TestToastForReal|TestToastThroughTheRealStart' .
+
+      # What a click does: Windows opens the toast's link with the registered handler.
+      - name: Click handler through the agentping-pingback link
+        run: |
+          $toasts = Join-Path $env:AGENTPING_HOME "toasts"
+          $showing = Join-Path $env:AGENTPING_HOME "showing"
+          New-Item -ItemType Directory -Force $toasts, $showing | Out-Null
+          Set-Content (Join-Path $toasts "c0ffee.json") '{"id":"agentping-click"}'
+          Set-Content (Join-Path $showing "agentping-click.json") '{}'
+          Start-Process "agentping-pingback://focus/c0ffee"
+          $clicked = Join-Path $showing "agentping-click.clicked"
+          for ($i = 0; $i -lt 20 -and -not (Test-Path $clicked); $i++) { Start-Sleep -Milliseconds 500 }
+          if (-not (Test-Path $clicked)) { Write-Error "agentping focus didn't run from the link"; exit 1 }
+          Write-Host "agentping focus ran from the link"
+
+      # run-as-admin: the runner is already elevated, so no UAC prompt; what's checked is that schtasks takes our task,
+      # that the watcher comes up through it and outlives the task's own process, and that off puts the Run key back.
+      # Whether the watcher is really elevated on a PC where UAC holds the rights back can only be seen on a PC.
+      - name: Run as administrator through a scheduled task
+        run: |
+          function Answers {
+            try {
+              $c = New-Object Net.Sockets.TcpClient("127.0.0.1", 47621); $s = $c.GetStream()
+              $w = New-Object IO.StreamWriter($s); $w.WriteLine("version"); $w.Flush()
+              $line = (New-Object IO.StreamReader($s)).ReadLine(); $c.Close(); return $line -like "agentping watch *"
+            } catch { return $false }
+          }
+          function Wait-Answer { for ($i = 0; $i -lt 30 -and -not (Answers); $i++) { Start-Sleep -Milliseconds 500 }; Answers }
+          $run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+          $exe = Join-Path $env:LOCALAPPDATA "agentping-admin-test\agentping.exe"
+          New-Item -ItemType Directory -Force (Split-Path $exe) | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\agentping.exe" $exe
+          Remove-Item Env:AGENTPING_HOME   # a test home refuses services, and this is a throwaway machine
+          & $exe watch --stop
+
+          & $exe config set run-as-admin on
+          if ($LASTEXITCODE) { Write-Error "run-as-admin on failed"; exit 1 }
+          $xml = schtasks /query /tn AgentPingWatch /xml | Out-String
+          if ($xml -notmatch "HighestAvailable" -or $xml -notmatch "PT0S" -or $xml -notmatch [regex]::Escape($exe)) {
+            Write-Error "the task isn't what we registered:`n$xml"; exit 1
+          }
+          if (Get-ItemProperty $run -Name AgentPingWatch -ErrorAction SilentlyContinue) { Write-Error "Run value left behind"; exit 1 }
+          if (-not (Wait-Answer)) { Write-Error "the watcher didn't come up through the task"; exit 1 }
+          Start-Sleep 10   # the task's own process (watch --detach) has exited; the watcher must not go with it
+          if (-not (Answers)) { Write-Error "the watcher ended with the task"; exit 1 }
+          if (-not ((& $exe config) -match "run-as-admin\s+on")) { Write-Error "config doesn't show run-as-admin on"; exit 1 }
+
+          & $exe watch --stop; Start-Sleep 1
+          & $exe watch --detach   # goes through the task
+          if (-not (Wait-Answer)) { Write-Error "watch --detach didn't start it through the task"; exit 1 }
+
+          & $exe config set run-as-admin off
+          if ($LASTEXITCODE) { Write-Error "run-as-admin off failed"; exit 1 }
+          schtasks /query /tn AgentPingWatch 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) { Write-Error "the task is still there"; exit 1 }
+          if (-not (Get-ItemProperty $run -Name AgentPingWatch -ErrorAction SilentlyContinue)) { Write-Error "Run value not restored"; exit 1 }
+          if (-not (Wait-Answer)) { Write-Error "the watcher didn't come back without the task"; exit 1 }
+          & $exe watch --uninstall
+          $global:LASTEXITCODE = 0
+          Write-Host "run-as-admin: task registered, watcher started through it and outlived it, removed cleanly"

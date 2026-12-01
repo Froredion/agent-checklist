@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect a machine · Agent Ping</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- The CLI's device-code login (docs/PLAN.md §5) sends people here: sign in with an emailed code, then approve. -->
+<style>
+:root { --bg: #fafaf9; --fg: #111412; --muted: #5d6660; --card: #ffffff; --line: #e4e7e4;
+  --accent: #16a34a; --accent-fg: #ffffff; --red: #b91c1c; --red-soft: #fee2e2; --ok-soft: #dcfce7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --card: #131915; --line: #232b25;
+    --accent: #3ddc84; --accent-fg: #06210f; --red: #f87171; --red-soft: #3b1414; --ok-soft: #12321f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; padding: 48px 16px;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: inherit;
+  margin-bottom: 28px; }
+.brand img { width: 28px; height: 28px; }
+.card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 28px; }
+h1 { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 6px; }
+p { margin: 0 0 18px; color: var(--muted); }
+label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+.hint { font-weight: 400; color: var(--muted); }
+input { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 11px 12px; margin-bottom: 16px; }
+input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+#code { font: 600 22px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-align: center;
+  text-transform: uppercase; }
+button { width: 100%; font: 600 16px/1 inherit; font-family: inherit; color: var(--accent-fg); background: var(--accent);
+  border: 0; border-radius: 10px; padding: 13px; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+.link { background: none; color: var(--muted); font-weight: 400; font-size: 14px; padding: 10px 0 0; text-decoration: underline; }
+.hint .link { padding: 0; font-size: inherit; }
+.error { background: var(--red-soft); color: var(--red); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+  margin: 0 0 16px; }
+.done { text-align: center; }
+.done .tick { width: 52px; height: 52px; border-radius: 50%; background: var(--ok-soft); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 12px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+
+<main class="card">
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <!-- 1. Sign in: email, then the code Supabase Auth emails. -->
+  <form id="email-step">
+    <h1>Connect a machine</h1>
+    <p>Sign in to send this machine's alerts to your account. New here? This creates your account.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <button type="submit">Email me a code</button>
+  </form>
+
+  <form id="otp-step" hidden>
+    <h1>Check your email</h1>
+    <p>Enter the code we sent to <strong id="sent-to"></strong>.</p>
+    <label for="otp">Code</label>
+    <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required>
+    <button type="submit">Sign in</button>
+    <button type="button" class="link" id="restart">Use a different email</button>
+  </form>
+
+  <!-- 2. Approve: the code must match the terminal, so a link someone else sent can't connect their machine. -->
+  <form id="approve-step" hidden>
+    <h1>Approve this machine</h1>
+    <p>Check that this code matches the one in your terminal. Only approve a machine you just ran
+      <code>agentping login</code> on yourself. If someone sent you this link, they may be trying to connect their
+      computer to your account: close this page.</p>
+    <label for="code">Code from your terminal</label>
+    <input id="code" autocomplete="off" spellcheck="false" maxlength="9" required>
+    <!-- What the server knows about the computer behind the code, shown before approving. -->
+    <p class="hint" id="asking" hidden></p>
+    <label for="machine">Machine name <span class="hint">(optional, defaults to its hostname)</span></label>
+    <input id="machine" maxlength="64" autocomplete="off">
+    <button type="submit">Approve</button>
+    <p class="hint" id="signed-in" hidden>Signed in as <strong id="signed-in-as"></strong> ·
+      <button type="button" class="link" id="sign-out">Not you?</button></p>
+  </form>
+
+  <div id="done" class="done" hidden>
+    <div class="tick">✓</div>
+    <h1>Connected</h1>
+    <p><strong id="machine-name"></strong> will now send alerts to your account. You can close this tab; your terminal
+      will finish on its own.</p>
+  </div>
+</main>
+
+<script src="/config.js"></script>
+<script>
+const { supabaseUrl } = window.AGENT_PING;
+const $ = (id) => document.getElementById(id);
+const steps = ["email-step", "otp-step", "approve-step", "done"];
+let accessToken = null;
+
+// The sign-in is remembered on this browser (its refresh token, like supabase-js keeps it), so connecting the next
+// machine is just Approve. Storage can be blocked or cleared; then it's the email code again.
+const SAVED = "agentping.activate.session";
+function remember(session) {
+  accessToken = session.access_token;
+  const email = session.user?.email ?? "";
+  try { localStorage.setItem(SAVED, JSON.stringify({ refresh_token: session.refresh_token, email })); } catch {}
+  $("signed-in-as").textContent = email;
+  $("signed-in").hidden = !email;
+}
+function forget() { accessToken = null; try { localStorage.removeItem(SAVED); } catch {} }
+async function resume() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVED) ?? "null"); } catch {}
+  if (!saved?.refresh_token) return false;
+  try {
+    remember(await call("/auth/v1/token?grant_type=refresh_token", { refresh_token: saved.refresh_token }));
+    return true;
+  } catch {
+    forget();
+    return false;
+  }
+}
+
+const ERRORS = {
+  invalid_or_expired_code: "That code doesn't match a waiting machine, or it expired. Run agentping login again for a new one.",
+  machine_limit_reached: "Without a seat an account gets 1 computer, and you have one connected already. Remove it under "
+    + "Computers in the app's Settings, or get a seat at agent-ping.com/billing.",
+  too_many_attempts: "Too many wrong codes. Wait ten minutes, then try again.",
+  otp_expired: "That sign-in code is wrong or has expired. Check the latest email, or send a new code.",
+  over_email_send_rate_limit: "Too many codes sent. Wait a minute, then try again.",
+};
+
+function show(step) { steps.forEach((s) => ($(s).hidden = s !== step)); }
+function fail(message) { $("error").textContent = message; $("error").hidden = !message; }
+
+async function call(path, body, token) {
+  const res = await fetch(supabaseUrl + path, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // Auth errors carry error_code; PostgREST errors carry message (our RPCs raise short codes) and hint.
+    const code = json.error_code ?? json.message;
+    throw new Error(ERRORS[code] ?? json.hint ?? json.msg ?? json.message ?? "Something went wrong. Try again.");
+  }
+  return json;
+}
+
+function busy(form, on) { form.querySelectorAll("button").forEach((b) => (b.disabled = on)); }
+
+function onSubmit(id, handler) {
+  $(id).addEventListener("submit", async (e) => {
+    e.preventDefault();
+    fail("");
+    busy(e.target, true);
+    try { await handler(); } catch (err) { fail(err.message); } finally { busy(e.target, false); }
+  });
+}
+
+onSubmit("email-step", async () => {
+  await call("/auth/v1/otp", { email: $("email").value.trim(), create_user: true });
+  $("sent-to").textContent = $("email").value.trim();
+  show("otp-step");
+  $("otp").focus();
+});
+
+onSubmit("otp-step", async () => {
+  remember(await call("/auth/v1/verify", { type: "email", email: $("email").value.trim(), token: $("otp").value.trim() }));
+  showApprove();
+});
+
+onSubmit("approve-step", async () => {
+  const result = await call("/rest/v1/rpc/approve_device_code",
+    { p_user_code: $("code").value.trim(), p_machine_name: $("machine").value.trim() }, accessToken);
+  $("machine-name").textContent = result.machine_name;
+  show("done");
+});
+
+function showApprove() {
+  show("approve-step");
+  $(params.get("code") ? "machine" : "code").focus();
+  describeAsking();
+}
+
+// Says which computer is asking: the name it gave, its platform, and where and when it asked. A server without the
+// lookup, or a failed one, leaves the page as it was.
+const PLATFORMS = { darwin: "Mac", windows: "Windows PC", linux: "Linux computer" };
+let asked = "";
+async function describeAsking() {
+  const code = $("code").value.trim();
+  const box = $("asking");
+  if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code) || !accessToken) { asked = ""; box.hidden = true; return; }
+  if (code === asked) return;
+  asked = code;
+  box.hidden = true;
+  let info;
+  try { info = await call("/rest/v1/rpc/device_code_info", { p_user_code: code }, accessToken); } catch { return; }
+  if (asked !== code) return;
+  if (!info) {
+    box.textContent = "No computer is waiting with that code. Check it against the terminal.";
+  } else {
+    const minutes = Math.round(info.age_s / 60);
+    const when = info.age_s < 60 ? "just now" : `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+    box.textContent = (PLATFORMS[info.platform] ?? "Computer")
+      + (info.hostname ? ` calling itself “${info.hostname}”` : "")
+      + `, asked ${when}` + (info.requested_from ? ` from ${info.requested_from}` : "")
+      + ". The name is whatever that computer says it is.";
+  }
+  box.hidden = false;
+}
+
+$("sign-out").addEventListener("click", () => { forget(); fail(""); show("email-step"); $("email").focus(); });
+
+$("restart").addEventListener("click", () => { fail(""); $("otp").value = ""; show("email-step"); });
+
+// XXXX-XXXX: add the dash as people type, so a code copied without it still works.
+$("code").addEventListener("input", (e) => {
+  const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  e.target.value = raw.length > 4 ? `${raw.slice(0, 4)}-${raw.slice(4)}` : raw;
+  describeAsking();
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get("code")) { $("code").value = params.get("code"); $("code").dispatchEvent(new Event("input")); }
+resume().then((ok) => ok && showApprove());
+</script>
+</body>
+</html>

@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Ping ad</title>
+<!--
+  1080x1920 ad, 21.5 s. ?hook= picks the first 5.8 s; the feature hooks (checklist-track, checklist-monday,
+  names-sidebar, names-alerts) also swap scene 3, its captions and the end line, so each is its own ad. Every frame is a pure function of time: window.render(t) sets the styles, so render.mjs can
+  screenshot frame by frame. Open the file in a browser to watch it play (?t=9.5 freezes on a moment, ?f=landscape is the 1920x1080 layout).
+-->
+<style>
+:root {
+  --bg: #0b0f0c; --fg: #eef2ee; --muted: #9aa59e; --line: #232b25; --card: #131915;
+  --accent: #3ddc84; --amber: #fbbf24; --red: #f87171;
+  --code-bg: #050806; --code-fg: #e6efe8; --code-dim: #6b7d70;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); color: var(--fg);
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, Inter, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+.glow { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(900px 700px at 80% 20%, rgba(61,220,132,.13), transparent 70%),
+              radial-gradient(700px 600px at 10% 90%, rgba(61,220,132,.09), transparent 70%); }
+.mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; }
+
+/* Captions: kept in the top third, clear of the platforms' UI at the bottom and right. */
+.cap { position: absolute; left: 70px; right: 140px; top: 230px; font-size: 82px; line-height: 1.05; font-weight: 760;
+  letter-spacing: -0.035em; }
+.cap em { font-style: normal; color: var(--accent); } .cap .am { color: var(--amber); } .cap .rd { color: var(--red); }
+
+/* Countdown clock */
+.timer { position: absolute; left: 70px; top: 560px; display: flex; align-items: center; gap: 26px; }
+.timer .digits { font-size: 150px; font-weight: 700; letter-spacing: -4px; line-height: 1; font-variant-numeric: tabular-nums; }
+.timer .lbl { font-size: 34px; font-weight: 650; padding: 10px 22px; border-radius: 999px; background: rgba(251,191,36,.14); color: var(--amber); }
+
+/* Terminal */
+.term { position: absolute; left: 60px; width: 960px; top: 800px; background: var(--code-bg); border-radius: 30px; overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,.08); box-shadow: 0 60px 120px -40px rgba(0,0,0,.8); transform-origin: 50% 70%; }
+.term .bar { display: flex; align-items: center; gap: 14px; padding: 22px 26px; background: rgba(255,255,255,.04); }
+.term .bar i { width: 20px; height: 20px; border-radius: 50%; background: #ff5f57; } .term .bar i:nth-child(2) { background: #febc2e; }
+.term .bar i:nth-child(3) { background: #28c840; }
+.term .bar span { flex: 1; text-align: center; color: var(--code-dim); font-size: 24px; margin-right: 80px; }
+.term .body { padding: 30px 36px 40px; font-size: 32px; line-height: 1.6; color: var(--code-fg); min-height: 620px; }
+.term .ln { white-space: pre; }
+.g { color: var(--accent); } .d { color: var(--code-dim); } .y { color: var(--amber); }
+.ask { margin-top: 22px; border: 3px solid var(--amber); border-radius: 18px; padding: 22px 28px; transform-origin: 30% 50%; }
+.ask .t { color: var(--amber); font-weight: 700; }
+.ask .sel { background: rgba(251,191,36,.16); border-radius: 8px; margin: 0 -10px; padding: 0 10px; }
+.caret { display: inline-block; width: 18px; height: 34px; background: var(--code-fg); vertical-align: -6px; margin-left: 4px; }
+
+/* Big statements */
+.big { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; }
+.big h1 { font-size: 170px; letter-spacing: -0.05em; margin: 0; font-weight: 800; line-height: 1; }
+.logo { display: flex; flex-direction: column; align-items: center; gap: 40px; }
+.logo img { width: 300px; height: 300px; border-radius: 68px; box-shadow: 0 40px 100px -20px rgba(61,220,132,.45); }
+.logo b { font-size: 110px; letter-spacing: -0.045em; font-weight: 780; }
+
+/* iPhone lock screen (same look as the landing page) */
+.iphone { position: absolute; left: 50%; top: 640px; width: 760px; margin-left: -380px; aspect-ratio: 393 / 852; border-radius: 132px;
+  padding: 24px; background: linear-gradient(145deg, #8b8f93 0%, #3d4044 12%, #1b1d1f 30%, #2a2c2f 60%, #6f7377 88%, #45484c 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.18), inset 0 0 0 9px #121314, 0 80px 140px -40px rgba(0,0,0,.8); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 110px; overflow: hidden; background: #000; color: #fff;
+  display: flex; flex-direction: column; isolation: isolate; }
+.wallpaper { position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(120% 60% at 15% 0%, #2f8f5a 0%, transparent 55%), radial-gradient(90% 55% at 100% 35%, #0f6e66 0%, transparent 60%),
+    radial-gradient(110% 60% at 30% 100%, #1d4f8a 0%, transparent 60%), radial-gradient(70% 40% at 90% 95%, #6b3fa0 0%, transparent 60%),
+    linear-gradient(180deg, #0b2a1a, #071423); }
+.island { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); width: 236px; height: 70px; border-radius: 40px; background: #000; }
+.status { display: flex; justify-content: space-between; padding: 40px 70px 0 78px; height: 104px; font-size: 34px; font-weight: 600; }
+.date { text-align: center; font-size: 40px; font-weight: 500; margin-top: 40px; opacity: .92; }
+.clock { text-align: center; font-size: 196px; line-height: 1; font-weight: 600; letter-spacing: -5px; margin-top: 4px; }
+.stack { position: absolute; left: 20px; right: 20px; top: 470px; display: flex; flex-direction: column; gap: 18px; }
+.notif { display: flex; gap: 22px; align-items: flex-start; padding: 24px 28px 26px 24px; border-radius: 48px;
+  background: rgba(40,44,42,.62); backdrop-filter: blur(30px) saturate(1.8); font-size: 30px; line-height: 1.3; }
+.notif img { width: 80px; height: 80px; border-radius: 20px; flex: none; margin-top: 2px; }
+.notif .b { flex: 1; min-width: 0; }
+.notif .h { display: flex; justify-content: space-between; gap: 12px; }
+.notif strong { font-weight: 650; }
+.notif time { color: rgba(255,255,255,.6); font-size: 27px; }
+.notif p { margin: 2px 0 0; color: rgba(255,255,255,.92); }
+.notif p span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Works with */
+.chips { position: absolute; left: 70px; right: 70px; top: 700px; display: flex; flex-direction: column; gap: 26px; }
+.chip { display: flex; align-items: center; gap: 26px; font-size: 54px; font-weight: 680; letter-spacing: -0.02em; padding: 34px 40px;
+  border-radius: 34px; background: var(--card); border: 2px solid var(--line); }
+.chip .ck { width: 64px; height: 64px; border-radius: 50%; background: rgba(61,220,132,.16); color: var(--accent); display: flex;
+  align-items: center; justify-content: center; flex: none; }
+.chip svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chip small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 36px; }
+.install { top: 1240px; }
+.install .body { min-height: 0; font-size: 30px; }
+
+/* End card */
+.end .logo img { width: 260px; height: 260px; border-radius: 60px; }
+.end .tag { font-size: 64px; font-weight: 700; letter-spacing: -0.03em; color: var(--muted); margin-top: 6px; line-height: 1.15; }
+.end .pill { margin-top: 70px; display: inline-flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 650; color: var(--accent);
+  background: rgba(61,220,132,.13); padding: 16px 34px 16px 26px; border-radius: 999px; }
+.end .pill i { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); }
+.end .url { margin-top: 36px; font-size: 62px; font-weight: 750; letter-spacing: -0.02em; background: var(--fg); color: var(--bg);
+  padding: 26px 60px; border-radius: 999px; }
+/* Landscape (1920x1080, ?f=landscape): captions on the left, the terminal or phone on the right. */
+.landscape, .landscape body { width: 1920px; height: 1080px; }
+.landscape .cap { left: 120px; right: auto; width: 780px; top: 250px; font-size: 84px; }
+.landscape .timer { left: 120px; top: 600px; }
+.landscape .term { left: 980px; width: 860px; top: 170px; }
+.landscape .term .body { min-height: 600px; font-size: 30px; }
+.landscape .iphone { zoom: .68; left: 1694px; top: 220px; margin-left: 0; }
+.landscape .chips { left: 980px; right: 80px; top: 150px; gap: 22px; }
+.landscape .chip { font-size: 50px; padding: 28px 36px; }
+.landscape .install { top: 620px; }
+.landscape .install .body { font-size: 28px; min-height: 0; }
+.landscape .end > * { zoom: .78; }
+.landscape .oslbl { top: 580px; }
+#h-agents .vis { top: 640px; height: 880px; }
+.landscape #h-agents .vis { top: 150px; height: 780px; }
+
+/* Hooks other than "stuck" draw inside .vis: under the captions in portrait, on the right in landscape. */
+.hook { position: absolute; inset: 0; }
+.vis { position: absolute; left: 60px; top: 800px; width: 960px; height: 760px; }
+.landscape .vis { left: 980px; top: 170px; width: 860px; height: 760px; }
+.vis .term, .landscape .vis .term { left: 0; top: 0; width: 100%; transform-origin: 0 0; }
+.vis .term .body, .landscape .vis .term .body { min-height: 0; }
+.card { position: absolute; display: flex; align-items: center; gap: 26px; padding: 30px 40px; border-radius: 34px;
+  background: var(--card); border: 2px solid var(--line); font-size: 54px; font-weight: 700; letter-spacing: -0.02em; }
+.card .em { font-size: 84px; line-height: 1; }
+.card small { display: block; font-size: 32px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
+.qs { position: absolute; left: 0; right: 0; top: 600px; display: flex; gap: 22px; }
+.q { font-size: 50px; font-weight: 750; padding: 22px 36px; border-radius: 999px; border: 3px solid; letter-spacing: -0.02em; }
+.q.g { color: var(--accent); background: rgba(61,220,132,.1); } .q.y { color: var(--amber); background: rgba(251,191,36,.1); }
+.q.r { color: var(--red); background: rgba(248,113,113,.1); }
+.tiles { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 20px; }
+.tile { position: relative; background: var(--code-bg); border: 2px solid rgba(255,255,255,.08); border-radius: 24px; overflow: hidden; }
+.tile:last-child { grid-column: span 2; }
+.tile .bar { display: flex; align-items: center; gap: 10px; padding: 16px 20px; background: rgba(255,255,255,.04); font-size: 24px; color: var(--code-dim); }
+.tile .bar i { width: 14px; height: 14px; border-radius: 50%; background: #3a423c; }
+.tile .bar b { margin-left: 8px; font-weight: 600; color: var(--code-fg); }
+.tile .tb { padding: 16px 22px; font-size: 26px; line-height: 1.55; color: var(--code-fg); white-space: pre; }
+.tile.stuck { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(251,191,36,.18); }
+.tile .wait { position: absolute; right: 18px; top: 12px; font-size: 22px; font-weight: 700; color: var(--amber);
+  background: rgba(251,191,36,.14); padding: 4px 12px; border-radius: 999px; }
+/* Desktop mock for the focus hook and its scene 3: a design app, the agent's terminal, banners top right. */
+.desk { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 10; border-radius: 26px; overflow: hidden;
+  border: 12px solid #1b1d1f; box-shadow: 0 60px 120px -40px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06);
+  background: radial-gradient(80% 70% at 20% 10%, #2f6f8a, transparent 60%), radial-gradient(70% 60% at 90% 90%, #6b3fa0, transparent 60%),
+    linear-gradient(160deg, #173a4a, #1a1530); }
+.desk .menu { height: 34px; display: flex; align-items: center; gap: 22px; padding: 0 18px; font-size: 17px; font-weight: 600;
+  background: rgba(10,12,14,.5); backdrop-filter: blur(20px); color: #fff; }
+.desk .menu span:last-child { margin-left: auto; }
+.desk .win { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6);
+  border: 1px solid rgba(255,255,255,.1); }
+.desk .wbar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 16px; }
+.desk .wbar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .desk .wbar i:nth-child(2) { background: #febc2e; }
+.desk .wbar i:nth-child(3) { background: #28c840; }
+.desk .wbar span { flex: 1; text-align: center; margin-right: 50px; opacity: .7; }
+.desk .design { background: #f4f4f2; color: #1d1f1e; }
+.desk .design .wbar { background: #e9e9e6; }
+.desk .design .canvas { position: absolute; inset: 34px 0 0 20%; background: #e4e5e1; }
+.desk .design .side { position: absolute; left: 0; top: 34px; bottom: 0; width: 20%; background: #fbfbfa; border-right: 1px solid #ddd;
+  padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.desk .design .side i { height: 10px; border-radius: 5px; background: #d8dad6; } .desk .design .side i.on { background: #8ec5ff; }
+.desk .art { position: absolute; left: 12%; top: 10%; width: 46%; height: 80%; background: #fff; border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.08); padding: 6% 7%; display: flex; flex-direction: column; gap: 8%; }
+.desk .art b { display: block; height: 14%; width: 80%; border-radius: 6px; background: #1d1f1e; }
+.desk .art i { display: block; height: 6%; border-radius: 4px; background: #c9ccc7; }
+.desk .art u { display: block; height: 16%; width: 52%; border-radius: 999px; background: #16a34a; }
+.desk .sel { position: absolute; border: 3px solid #3b82f6; border-radius: 4px; }
+.desk .termw { left: 16%; top: 18%; width: 72%; height: 70%; background: var(--code-bg); color: var(--code-fg); }
+.desk .termw .wbar { background: rgba(255,255,255,.05); color: var(--code-dim); }
+.desk .termw pre { margin: 0; padding: 16px 20px; font-size: 20px; line-height: 1.6; }
+.desk .banners { position: absolute; right: 2%; top: 9%; width: 58%; display: flex; flex-direction: column; gap: 12px; z-index: 5; }
+.banner { display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px; border-radius: 20px; color: #fff; font-size: 21px;
+  line-height: 1.3; background: rgba(38,40,44,.78); backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.12); box-shadow: 0 20px 40px -14px rgba(0,0,0,.55); }
+.banner img { width: 46px; height: 46px; border-radius: 11px; flex: none; }
+.banner .b { flex: 1; min-width: 0; } .banner strong { display: flex; justify-content: space-between; font-weight: 650; }
+.banner strong time { font-weight: 400; opacity: .6; font-size: 18px; }
+.banner p { margin: 2px 0 0; opacity: .88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk .front { left: 3%; top: 10%; width: 80%; height: 84%; }
+.desk .study { background: #fffdf6; color: #222; } .desk .study .wbar { background: #f1eee4; }
+.desk .page { position: absolute; inset: 34px 0 0; padding: 5% 9%; display: flex; flex-direction: column; gap: 4.2%; }
+.desk .page b { height: 7%; width: 55%; border-radius: 6px; background: #2b2b2b; }
+.desk .page i { height: 3.4%; border-radius: 3px; background: #cfcbbf; } .desk .page i.hl { background: #fde047; }
+.desk .page em { height: 18%; width: 40%; border-radius: 10px; background: #dbeafe; }
+.desk .youtube { background: #0f0f0f; color: #ddd; } .desk .youtube .wbar { background: #1c1c1c; }
+.desk .player { position: absolute; inset: 34px 0 0; display: flex; flex-direction: column; }
+.desk .scene { flex: 1; background: radial-gradient(40% 50% at 50% 50%, #f59e0b 0, #7c2d12 30%, #0b0b12 62%), #0b0b12; }
+.desk .ctrl { height: 15%; display: flex; align-items: center; gap: 16px; padding: 0 18px; font-size: 17px; }
+.desk .vplay { width: 0; height: 0; border-left: 16px solid #fff; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+.desk .track { flex: 1; height: 6px; border-radius: 3px; background: #444; } .desk .vprog { height: 100%; border-radius: 3px; background: #fff; }
+.gnotif { position: absolute; left: 0; right: 0; top: 390px; font-size: 36px; background: rgba(40,44,42,.92); color: #fff; }
+.gnotif img { width: 92px; height: 92px; }
+.gopen { display: inline-block; margin-top: 18px; padding: 12px 28px; border-radius: 999px; background: var(--accent); color: #04130a; font-weight: 700; font-size: 32px; }
+.greply { position: absolute; left: 0; right: 0; top: 640px; display: flex; align-items: center; padding: 22px 30px; border-radius: 999px;
+  background: var(--card); border: 2px solid var(--line); font-size: 40px; font-weight: 600; }
+.greply b { margin-left: auto; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #04130a; display: grid; place-items: center; }
+.oslbl { position: absolute; left: 0; top: 640px; display: flex; gap: 14px; font-size: 34px; font-weight: 650; color: var(--muted); }
+.oslbl span { padding: 10px 22px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); }
+.ln.bad { color: var(--red); background: rgba(248,113,113,.14); border-radius: 8px; margin: 0 -10px; padding: 0 10px; }
+.perm { margin-top: 22px; color: var(--red); font-size: .8em; }
+
+/* Feature ads (checklist, session names). Eight session tiles. */
+.tiles.eight { grid-template-rows: repeat(4, 1fr); gap: 16px; }
+.tiles.eight .tile:last-child { grid-column: auto; }
+.tiles.eight .tb { font-size: 25px; line-height: 1.5; padding: 12px 20px; }
+.tiles.eight .bar { padding: 12px 18px; }
+.tile.lost { border-color: var(--red); }
+/* A session list, like a tool's sidebar. */
+.vis .sidew { height: 100%; }
+.sidew .bar { position: relative; z-index: 2; background: #0e120f; }
+.bnotif .nm { display: inline-block; padding: 0 12px; margin-left: -12px; }
+.app .arow .rt b { font-size: 34px; white-space: normal; } .app .arow .rt small { font-size: 23px; }
+.slist { position: relative; }
+.srow { display: flex; align-items: center; gap: 22px; padding: 0 30px; height: 84px; font-size: 34px; white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,.05); color: var(--code-fg); }
+.srow .sdot { width: 16px; height: 16px; border-radius: 50%; background: #3a423c; flex: none; }
+.srow.run .sdot { background: var(--accent); box-shadow: 0 0 0 6px rgba(61,220,132,.18); }
+.srow .sname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.srow .stool { font-size: 24px; font-weight: 600; color: var(--code-dim); padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.05); }
+.srow .you { font-size: 24px; font-weight: 700; color: var(--accent); padding: 6px 14px; border-radius: 999px; background: rgba(61,220,132,.14); }
+.srow.hl { background: rgba(251,191,36,.14); }
+/* Notifications as big cards, without the phone. */
+.nstack { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 22px; }
+.bnotif { font-size: 36px; background: rgba(40,44,42,.92); color: #fff; border: 3px solid transparent; }
+.bnotif img { width: 92px; height: 92px; }
+.nm { transition: none; border-radius: 8px; }
+/* The app's checklist screen (dark theme, apps/mobile/src/lib/theme.ts). */
+.app { position: absolute; inset: 0; background: #000; color: #F2F2F7; display: flex; flex-direction: column; }
+.app .nav { display: flex; justify-content: space-between; align-items: center; padding: 6px 40px 0; font-size: 30px; }
+.app .nav b { font-size: 34px; font-weight: 650; }
+.app .seg { margin: 24px 34px 0; background: #1C1C1E; border-radius: 18px; display: flex; padding: 6px; font-size: 29px; font-weight: 650; }
+.app .seg span { flex: 1; text-align: center; padding: 12px; border-radius: 14px; color: #9A9AA2; }
+.app .seg span.on { background: #3A3A3C; color: #F2F2F7; }
+.app .list { padding: 0 30px; }
+.app .ph { display: flex; justify-content: space-between; margin: 34px 16px 12px; font-size: 25px; color: #9A9AA2; letter-spacing: .04em; }
+.app .grp { background: #1C1C1E; border-radius: 26px; overflow: hidden; }
+.app .rw { overflow: hidden; max-height: 0; }
+.app .rw + .rw .row { border-top: 1px solid #2C2C2E; }
+.app .row { position: relative; display: flex; gap: 22px; align-items: center; padding: 22px 26px; overflow: hidden; }
+.app .ck { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #6B6B73; flex: none; display: grid; place-items: center; color: #06210F; }
+.app .ck svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.app .ck.on { background: #3DDC84; border-color: #3DDC84; } .app .ck.on svg { opacity: 1; }
+.app .rt { flex: 1; min-width: 0; }
+.app .rt b { display: block; font-size: 31px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .rt b.struck { text-decoration: line-through; color: #9A9AA2; }
+.app .rt small { display: block; font-size: 24px; color: #9A9AA2; margin-top: 4px; white-space: nowrap; }
+.app .run { color: #3DDC84; font-weight: 600; }
+.app .why { font-size: 23px; color: #FFB547; margin-top: 6px; overflow: hidden; max-height: 0; white-space: nowrap; }
+.app .tagl { font-size: 24px; color: #F2F2F7; overflow: hidden; max-height: 0; white-space: nowrap; }
+.app .tagl span { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 999px; background: #2C2C2E; }
+.app .chev { color: #6B6B73; font-size: 40px; }
+.app .ldone { font-size: 22px; font-weight: 750; color: #2B1A00; background: #FFB547; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+.app .fly { position: absolute; right: 20px; top: 50%; margin-top: -24px; font-size: 22px; padding: 10px 18px; border-radius: 999px;
+  background: #2C2C2E; color: #F2F2F7; border: 2px solid #3DDC84; white-space: nowrap; opacity: 0; }
+.landscape #s3x .iphone { zoom: .85; left: 1220px; top: 120px; }
+.tap { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: rgba(255,255,255,.35); opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<!-- Scene 1: the hook (0 - 5.8 s), one of several, picked with ?hook= -->
+<div class="hook" id="h-stuck">
+  <div class="cap" id="c1">You gave your agent a <em>20-minute</em> task.</div>
+  <div class="cap" id="c2">It got stuck on a question at <span class="am">minute&nbsp;2</span>.</div>
+  <div class="cap" id="c3">You found out at <span class="rd">minute&nbsp;20</span>.</div>
+  <div class="timer" id="timer"><div class="digits mono" id="digits">00:00</div><div class="lbl" id="tlbl">waiting on you</div></div>
+  <div class="term" id="term">
+    <div class="bar"><i></i><i></i><i></i><span>claude — billing</span></div>
+    <div class="body mono">
+      <div class="ln"><span class="g">&gt;</span> <span id="typed"></span><span class="caret" id="caret1"></span></div>
+      <div class="ln" id="l1"><span class="g">●</span> Read 23 files</div>
+      <div class="ln" id="l2"><span class="g">●</span> Update src/billing/invoice.ts</div>
+      <div class="ln" id="l3"><span class="y" id="spin">✻</span> <span class="d">Working…</span></div>
+      <div class="ask" id="ask">
+        <div class="ln t">Bash command</div>
+        <div class="ln">  npm install stripe</div>
+        <div class="ln d">Do you want to proceed?</div>
+        <div class="ln sel"><span class="y">❯</span> 1. Yes</div>
+        <div class="ln">  2. No</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hook" id="h-babysit">
+  <div class="cap" id="b1">Still watching Claude Code <span class="am">think</span>?</div>
+  <div class="cap" id="b2">You keep checking back.</div>
+  <div class="cap" id="b3">That's not working. That's <span class="rd">babysitting</span>.</div>
+  <div class="timer" id="bcount"><div class="digits mono" id="bdigits">0×</div><div class="lbl" id="blbl">checked</div></div>
+  <div class="vis">
+    <div class="term" id="bterm">
+      <div class="bar"><i></i><i></i><i></i><span>claude — web</span></div>
+      <div class="body mono">
+        <div class="ln"><span class="g">&gt;</span> <span id="btyped"></span></div>
+        <div class="ln"><span class="g">●</span> Read 41 files</div>
+        <div class="ln"><span class="g">●</span> Update src/router/routes.ts</div>
+        <div class="ln"><span class="y" id="bspin">✻</span> <span class="d">Thinking… (<span id="belapsed">3m 10s</span> · esc to interrupt)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hook" id="h-walk">
+  <div class="cap" id="w1">Start a <em>big</em> task.</div>
+  <div class="cap" id="w2">Go get a coffee.</div>
+  <div class="cap" id="w3">Then wonder the whole time <span class="rd">how it's going</span>.</div>
+  <div class="timer" id="wclock"><div class="digits mono" id="wdigits">12:40</div><div class="lbl" id="wlbl">away from your desk</div></div>
+  <div class="vis">
+    <div class="term" id="wterm">
+      <div class="bar"><i></i><i></i><i></i><span>claude — mobile</span></div>
+      <div class="body mono">
+        <div class="ln"><span class="g">&gt;</span> <span id="wtyped"></span><span class="caret" id="wcaret"></span></div>
+        <div class="ln" id="wl1"><span class="g">●</span> Read 112 files</div>
+        <div class="ln" id="wl2"><span class="y" id="wspin">✻</span> <span class="d">Working…</span></div>
+      </div>
+    </div>
+    <div class="card" id="wcard" style="left: 0; top: 300px"><span class="em">☕</span><div>Coffee line<small>3 people ahead of you</small></div></div>
+    <div class="qs"><span class="q g" id="q1">Done?</span><span class="q y" id="q2">Stuck?</span><span class="q r" id="q3">Failed?</span></div>
+  </div>
+</div>
+
+<div class="hook" id="h-agents">
+  <div class="cap" id="a1">Running <em>5 agents</em> at once?</div>
+  <div class="cap" id="a2">One's been stuck for <span class="am">12 minutes</span>.</div>
+  <div class="cap" id="a3">Which tab <span class="rd">was it</span>?</div>
+  <div class="vis">
+    <div class="tiles" id="tiles"></div>
+  </div>
+</div>
+
+<div class="hook" id="h-focus">
+  <div class="cap" id="f1"></div>
+  <div class="cap" id="f2">You keep <span class="am">alt-tabbing</span> to check on it.</div>
+  <div class="cap" id="f3"></div>
+  <div class="timer" id="fcount"><div class="digits mono" id="fdigits">0×</div><div class="lbl" id="flbl">switched</div></div>
+  <div class="vis"><div class="desk" id="fdesk"></div></div>
+</div>
+
+<div class="hook" id="h-gym">
+  <div class="cap" id="g1">Start a <em>big</em> task.</div>
+  <div class="cap" id="g2">Then go hit the <em>gym</em>.</div>
+  <div class="cap" id="g3">Reply <em>between sets</em>.</div>
+  <div class="timer" id="gclock"><div class="digits mono" id="gdigits">1:30</div><div class="lbl" id="glbl">rest</div></div>
+  <div class="vis">
+    <div class="term" id="gterm">
+      <div class="bar"><i></i><i></i><i></i><span>claude — api</span></div>
+      <div class="body mono">
+        <div class="ln"><span class="g">&gt;</span> <span id="gtyped"></span><span class="caret" id="gcaret"></span></div>
+        <div class="ln" id="gl1"><span class="g">●</span> Read 230 files</div>
+        <div class="ln" id="gl2"><span class="y" id="gspin">✻</span> <span class="d">Working…</span></div>
+      </div>
+    </div>
+    <div class="card" id="gcard" style="left: 0; top: 200px"><span class="em">🏋️</span><div>Set 3 of 4<small>Bench press · 80 kg</small></div></div>
+    <div class="notif gnotif" id="gnotif"><img src="../public/app-icon.png" alt=""><div class="b"><div class="h"><strong>⏳ MacBook-Pro needs you</strong><time>now</time></div>
+      <p><span>api · Run the database migration?</span></p><div class="gopen" id="gopen">Open session</div></div></div>
+    <div class="greply" id="greply"><span id="gtyped2"></span><span class="caret" id="gcaret2"></span><b>↑</b></div>
+  </div>
+</div>
+
+<div class="hook" id="h-yolo">
+  <div class="cap" id="y1">Tired of <span class="am">approving</span> every command?</div>
+  <div class="cap" id="y2">So you turned permissions <span class="rd">off</span>.</div>
+  <div class="cap" id="y3">What could <span class="rd">go wrong</span>?</div>
+  <div class="timer" id="ycount"><div class="digits mono" id="ydigits">0</div><div class="lbl" id="ylbl">auto-approved</div></div>
+  <div class="vis">
+    <div class="term" id="yterm">
+      <div class="bar"><i></i><i></i><i></i><span>claude — billing</span></div>
+      <div class="body mono">
+        <div class="ln"><span class="g">$</span> <span id="ytyped"></span><span class="caret" id="ycaret"></span></div>
+        <div class="ln" id="yl0"><span class="g">&gt;</span> Reset the test database</div>
+        <div class="ln" id="yl1"><span class="g">●</span> Read .env.production</div>
+        <div class="ln" id="yl2"><span class="g">●</span> Bash(export DB=$PROD_DB_URL)</div>
+        <div class="ln" id="yl3"><span class="g">●</span> Bash(npm run db:reset)</div>
+        <div class="ln bad" id="yl4">● Bash(psql -c "DROP DATABASE prod")</div>
+        <div class="ln perm" id="yperm">⏵⏵ bypass permissions on</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feature ads: the checklist (track, monday) and session names (sidebar, alerts). Their scene 3 draws into #s3x. -->
+<div class="hook" id="h-checklist-track">
+  <div class="cap" id="ct1"><em>8 sessions.</em> 3 projects.</div>
+  <div class="cap" id="ct2">Which ones are <span class="am">actually done</span>?</div>
+  <div class="cap" id="ct3"><span class="rd">No idea.</span></div>
+  <div class="vis"><div class="tiles eight" id="cttiles"></div></div>
+</div>
+
+<div class="hook" id="h-checklist-monday">
+  <div class="cap" id="cm1">Friday: <em>9 sessions</em> running.</div>
+  <div class="cap" id="cm2">Monday: <span class="am">what was I doing?</span></div>
+  <div class="cap" id="cm3">Time to reopen <span class="rd">all 40 chats</span>.</div>
+  <div class="timer" id="cmday"><div class="digits mono" id="cmdigits">FRI</div><div class="lbl" id="cmlbl">6:12 PM</div></div>
+  <div class="vis"><div class="term sidew" id="cmside"></div></div>
+</div>
+
+<div class="hook" id="h-names-sidebar">
+  <div class="cap" id="ns1">Your agent's sessions:</div>
+  <div class="cap" id="ns2"><span class="am">continue</span>, continue, fix&nbsp;it…</div>
+  <div class="cap" id="ns3">Which one was <span class="rd">the login bug</span>?</div>
+  <div class="vis"><div class="term sidew" id="nsside"></div></div>
+</div>
+
+<div class="hook" id="h-names-alerts">
+  <div class="cap" id="na1"><em>3 agents</em> just pinged you.</div>
+  <div class="cap" id="na2"><span class="am">continue</span>. <span class="am">yes</span>. <span class="am">ok do&nbsp;it</span>.</div>
+  <div class="cap" id="na3">Which one <span class="rd">needs you</span>?</div>
+  <div class="vis"><div class="nstack" id="nastack"></div></div>
+</div>
+
+<!-- Scene 2: the turn -->
+<div class="big" id="never"><h1>Never<br>again.</h1></div>
+<div class="big" id="brand"><div class="logo"><img src="../../mobile/assets/ios-light.png" alt=""><b>Agent Ping</b></div></div>
+
+<!-- Scene 3: the phone -->
+<div id="s3">
+  <div class="cap" id="c4">Get a ping the second it <span class="am">needs you</span>.</div>
+  <div class="cap" id="c5">When it's <em>done</em>.</div>
+  <div class="cap" id="c6">When it <span class="rd">breaks</span>.</div>
+  <div class="vis" id="deskvis"><div class="desk" id="sdesk"></div>
+    <div class="oslbl" id="oslbl"><span>macOS</span><span>Windows</span><span>Linux</span></div></div>
+  <div id="s3x"></div>
+  <div class="iphone" id="phone">
+    <div class="screen">
+      <div class="wallpaper"></div><div class="island"></div>
+      <div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="date">Thursday, November 5</div>
+      <div class="clock">9:41</div>
+      <div class="stack">
+        <div class="notif" id="n3"><img src="../public/app-icon.png" alt=""><div class="b"><div class="h"><strong>❌ Work VM failed</strong><time>now</time></div>
+          <p><span>billing · Command · 4m 05s</span><span>npm run test:e2e</span></p></div></div>
+        <div class="notif" id="n2"><img src="../public/app-icon.png" alt=""><div class="b"><div class="h"><strong>✅ MacBook-Pro finished</strong><time>now</time></div>
+          <p><span>billing · Claude Code · 18m 42s</span><span>Refactor billing and add tests</span></p></div></div>
+        <div class="notif" id="n1"><img src="../public/app-icon.png" alt=""><div class="b"><div class="h"><strong>⏳ MacBook-Pro needs you</strong><time>now</time></div>
+          <p><span>billing · Claude Code in iTerm</span><span>Run npm install stripe?</span></p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scene 4: works with + install -->
+<div id="s4">
+  <div class="cap" id="c7">Works with the tools you <em>already use</em>.</div>
+  <div class="cap" id="c8">Set up in <em>one command</em>.</div>
+  <div class="chips">
+    <div class="chip" id="k1"><span class="ck"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Claude Code</div>
+    <div class="chip" id="k2"><span class="ck"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Codex</div>
+    <div class="chip" id="k3"><span class="ck"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Any command<small>agentping run</small></div>
+  </div>
+  <div class="term install" id="iterm">
+    <div class="bar"><i></i><i></i><i></i><span>Terminal</span></div>
+    <div class="body mono">
+      <div class="ln"><span class="g">$</span> <span id="typed2"></span><span class="caret" id="caret2"></span></div>
+      <div class="ln" id="ok1"><span class="g">✓</span> Signed in as you@work.dev</div>
+      <div class="ln" id="ok2"><span class="g">✓</span> Hooks installed. <span class="d">Go grab a coffee.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Scene 5: end card -->
+<div class="big end" id="end">
+  <div class="logo"><img src="../../mobile/assets/ios-light.png" alt=""><b>Agent Ping</b></div>
+  <div class="tag" id="endtag">Stop babysitting<br>your AI agents.</div>
+  <div class="pill"><i></i>Free · open source</div>
+  <div class="url">agent-ping.com</div>
+</div>
+
+<script>
+const DURATION = 21.5;
+const q = new URLSearchParams(location.search);
+if (q.get('f') === 'landscape') document.documentElement.classList.add('landscape');
+const HOOK = q.get('hook') || 'stuck';
+// music.wav from this point plays at 0: its drop after the breakdown (19.97 s) lands on "Never again." at 5.8 s.
+window.MUSIC_START = 14.17;
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = x => 1 - (1 - x) ** 3;
+const inCubic = x => x ** 3;
+const outBack = x => { const c = 1.70158; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const $ = id => document.getElementById(id);
+
+// Visible between a and b, fading/rising in over `ti` and out over `to`.
+function show(el, t, a, b, { ti = .3, to = .25, dy = 40, scale = 0 } = {}) {
+  const i = outCubic(p(t, a, a + ti)), o = 1 - p(t, b - to, b);
+  const v = Math.min(i, o);
+  el.style.opacity = v;
+  el.style.visibility = v <= 0 ? 'hidden' : 'visible';
+  const s = scale ? 1 + scale * (1 - i) : 1;
+  el.style.transform = `translateY(${(1 - i) * dy}px) scale(${s})`;
+  return v;
+}
+function typeInto(el, text, t, a, b) { el.textContent = text.slice(0, Math.round(text.length * p(t, a, b))); }
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// Each hook fills 0 - 5.8 s and hard-cuts into "Never again." Its cues are added to the shared ones below.
+// tick: [from, to, speeds up from, base interval]; click: short clicks (pops, checks); boom: low hits.
+const HOOKS = {
+  // An agent asks a question at minute 2; you find out at minute 20.
+  stuck: {
+    cues: { type: [[0.1, 0.7]], tick: [0.12, 4.2, 1.7, .25], boom: [4.2] },
+    render(t) {
+    show($('c1'), t, 0, 1.7, { ti: .2, to: .15 });
+    show($('c2'), t, 1.7, 4.2, { ti: .2, to: .15 });
+    show($('c3'), t, 4.2, 5.8, { ti: .2, to: .001 });
+    typeInto($('typed'), 'Refactor billing and add tests', t, 0.1, 0.7);
+    $('caret1').style.visibility = t < 0.8 ? 'visible' : 'hidden';
+    $('l1').style.opacity = t > 0.85 ? 1 : 0;
+    $('l2').style.opacity = t > 1.1 ? 1 : 0;
+    $('l3').style.opacity = t > 1.3 && t < 1.7 ? 1 : 0;
+    $('spin').textContent = '✻✳✢·'[Math.floor(t * 8) % 4];
+    const askIn = outBack(p(t, 1.7, 2.05));
+    $('ask').style.opacity = p(t, 1.7, 1.8);
+    $('ask').style.transform = `scale(${0.85 + 0.15 * askIn})`;
+
+    // The clock: 0 -> 2:00 while it works, then races to 20:00 while it waits.
+    const secs = t < 1.7 ? 120 * (t / 1.7) : 120 + 1080 * inCubic(p(t, 1.7, 4.2));
+    $('digits').textContent = mmss(secs);
+    const waiting = t >= 1.7, late = t >= 4.2;
+    $('digits').style.color = late ? 'var(--red)' : waiting ? 'var(--amber)' : 'var(--fg)';
+    $('tlbl').style.opacity = waiting ? 1 : 0;
+    $('tlbl').style.background = late ? 'rgba(248,113,113,.16)' : '';
+    $('tlbl').style.color = late ? 'var(--red)' : '';
+    const shake = late && t < 4.6 ? Math.sin(t * 90) * 14 * (1 - p(t, 4.2, 4.6)) : 0;
+    $('timer').style.transform = `translateX(${shake}px)`;
+    // Slow push-in on the terminal, then a punch on the question at minute 20.
+    const zoom = 1 + 0.04 * p(t, 0, 4.2) + 0.06 * outCubic(p(t, 4.2, 4.5));
+    $('term').style.transform = `scale(${zoom})`;
+    },
+  },
+
+  // You keep checking on a thinking agent: the count of checks climbs faster and faster.
+  babysit: {
+    cues: { type: [[0.1, 0.6]], click: checks(), boom: [4.2] },
+    render(t) {
+      show($('b1'), t, 0, 1.9, { ti: .2, to: .15 });
+      show($('b2'), t, 1.9, 4.2, { ti: .2, to: .15 });
+      show($('b3'), t, 4.2, 5.8, { ti: .2, to: .001 });
+      typeInto($('btyped'), 'Migrate to the new router', t, 0.1, 0.6);
+      $('bspin').textContent = '✻✳✢·'[Math.floor(t * 8) % 4];
+      const el = 190 + 640 * inCubic(p(t, 0, 4.2));
+      $('belapsed').textContent = `${Math.floor(el / 60)}m ${String(Math.floor(el % 60)).padStart(2, '0')}s`;
+      const n = checks().filter(c => c <= t).length, last = checks().filter(c => c <= t).pop() ?? -1;
+      $('bdigits').textContent = `${n}×`;
+      const late = t >= 4.2;
+      $('bdigits').style.color = late ? 'var(--red)' : n ? 'var(--amber)' : 'var(--fg)';
+      $('blbl').style.background = late ? 'rgba(248,113,113,.16)' : '';
+      $('blbl').style.color = late ? 'var(--red)' : '';
+      const shake = late && t < 4.6 ? Math.sin(t * 90) * 14 * (1 - p(t, 4.2, 4.6)) : 0;
+      $('bcount').style.transform = `translateX(${shake}px)`;
+      // Each check is a little bump of the window, as if you just switched back to it.
+      const bump = 1 - p(t, last, last + .12);
+      $('bterm').style.transform = `scale(${1 + 0.025 * bump + 0.05 * outCubic(p(t, 4.2, 4.5))})`;
+      $('bterm').style.borderColor = `rgba(251,191,36,${0.6 * bump})`;
+    },
+  },
+
+  // You walk away and spend the break wondering.
+  walk: {
+    cues: { type: [[0.1, 0.8]], tick: [1.8, 4.2, 99, .5], click: [4.3, 4.5, 4.7], boom: [4.2], whoosh: [[1.8, .6]] },
+    render(t) {
+      show($('w1'), t, 0, 1.8, { ti: .2, to: .15 });
+      show($('w2'), t, 1.8, 4.2, { ti: .2, to: .15 });
+      show($('w3'), t, 4.2, 5.8, { ti: .2, to: .001 });
+      typeInto($('wtyped'), 'Upgrade to React 19 and fix the tests', t, 0.1, 0.8);
+      $('wcaret').style.visibility = t < 0.9 ? 'visible' : 'hidden';
+      $('wl1').style.opacity = t > 1.0 ? 1 : 0;
+      $('wl2').style.opacity = t > 1.25 ? 1 : 0;
+      $('wspin').textContent = '✻✳✢·'[Math.floor(t * 8) % 4];
+      // The terminal shrinks back like the desk behind you; the clock runs on while you're out.
+      const away = outCubic(p(t, 1.8, 2.3));
+      $('wterm').style.transform = `scale(${1 - 0.42 * away})`;
+      $('wterm').style.opacity = 1 - 0.6 * away;
+      show($('wclock'), t, 1.8, 5.8, { ti: .25, to: .001, dy: 30 });
+      const mins = 40 + Math.floor(22 * p(t, 1.9, 4.2));
+      $('wdigits').textContent = mins < 60 ? `12:${mins}` : `1:${String(mins - 60).padStart(2, '0')}`;
+      $('wdigits').style.color = t >= 4.2 ? 'var(--red)' : 'var(--fg)';
+      show($('wcard'), t, 2.0, 5.8, { ti: .35, to: .001, dy: 60 });
+      [['q1', 4.3], ['q2', 4.5], ['q3', 4.7]].forEach(([id, at]) => {
+        const e = $(id), k = outBack(p(t, at, at + .3));
+        e.style.opacity = p(t, at, at + .1);
+        e.style.transform = `scale(${0.6 + 0.4 * k})`;
+      });
+    },
+  },
+
+  // Five agents running; one is stuck, and the tabs all look the same.
+  agents: {
+    cues: { click: [0.1, 0.25, 0.4, 0.55, 0.7], tick: [1.75, 4.2, 1.75, .25], boom: [4.2] },
+    render(t) {
+      show($('a1'), t, 0, 1.75, { ti: .2, to: .15 });
+      show($('a2'), t, 1.75, 4.2, { ti: .2, to: .15 });
+      show($('a3'), t, 4.2, 5.8, { ti: .2, to: .001 });
+      const tiles = $('tiles');
+      if (!tiles.children.length) tiles.innerHTML = AGENTS.map(([name, task]) =>
+        `<div class="tile"><div class="bar"><i></i><i></i><i></i><b>${name}</b></div><div class="tb mono"><span class="g">&gt;</span> ${task}\n<span class="y">✻</span> <span class="d">Working…</span></div><span class="wait"></span></div>`).join('');
+      const spin = '✻✳✢·'[Math.floor(t * 8) % 4], late = t >= 4.2;
+      [...tiles.children].forEach((e, i) => {
+        const k = outBack(p(t, 0.1 + 0.15 * i, 0.45 + 0.15 * i));
+        e.style.opacity = p(t, 0.1 + 0.15 * i, 0.2 + 0.15 * i);
+        e.style.transform = `scale(${0.7 + 0.3 * k})`;
+        const stuck = i === 2 && t >= 1.75 && !late;
+        e.classList.toggle('stuck', stuck);
+        // At 4.2 every tab turns into the same anonymous "claude" tab.
+        e.querySelector('b').textContent = late ? 'claude' : AGENTS[i][0];
+        e.querySelector('.tb').innerHTML = late ? `<span class="d">…</span>`
+          : stuck ? `<span class="y">Do you want to proceed?</span>\n<span class="y">❯</span> 1. Yes   2. No`
+          : `<span class="g">&gt;</span> ${AGENTS[i][1]}\n<span class="y">${spin}</span> <span class="d">Working…</span>`;
+        const w = e.querySelector('.wait');
+        w.style.display = stuck ? 'block' : 'none';
+        if (stuck) w.textContent = mmss(720 * inCubic(p(t, 1.75, 4.2))) + ' waiting';
+      });
+      const shake = late && t < 4.6 ? Math.sin(t * 90) * 14 * (1 - p(t, 4.2, 4.6)) : 0;
+      tiles.style.transform = `translateX(${shake}px) scale(${1 + 0.04 * outCubic(p(t, 4.2, 4.5))})`;
+    },
+  },
+};
+// Focus hooks: you're doing something else on the computer and keep alt-tabbing to the agent. They pay off on the
+// computer itself, so scene 3 shows desktop banners over the same app instead of the phone.
+const FOCUS = {
+  design: { cap: 'Designing while Claude <em>codes</em>?', end: 'There goes your <span class="rd">focus</span>.' },
+  study: { cap: 'Studying while Claude <em>codes</em>?', end: 'There goes your <span class="rd">focus</span>.' },
+  youtube: { cap: 'Watching YouTube while Claude <em>codes</em>?', end: 'So much for your <span class="rd">break</span>.' },
+};
+for (const [app, text] of Object.entries(FOCUS)) HOOKS[app] = {
+  scene3: 'desk', app,
+  cues: { click: checks(), boom: [4.2] },
+  render(t) {
+    if ($('f1').dataset.app !== app) { $('f1').innerHTML = text.cap; $('f3').innerHTML = text.end; $('f1').dataset.app = app; }
+    show($('f1'), t, 0, 1.9, { ti: .2, to: .15 });
+    show($('f2'), t, 1.9, 4.2, { ti: .2, to: .15 });
+    show($('f3'), t, 4.2, 5.8, { ti: .2, to: .001 });
+    const desk = $('fdesk');
+    if (!desk.children.length) desk.innerHTML = deskHTML(app);
+    // Every check flips the terminal to the front for a moment, then back to the app.
+    const sw = checks().filter(c => c <= t), last = sw.length ? sw[sw.length - 1] : -1;
+    const termFront = t - last < Math.min(0.25, 0.6 * gapAfter(last)) || t >= 4.2;
+    desk.querySelector('.termw').style.zIndex = termFront ? 3 : 1;
+    desk.querySelector('.front').style.zIndex = termFront ? 1 : 2;
+    desk.querySelector('.tspin').textContent = '✻✳✢·'[Math.floor(t * 8) % 4];
+    const bar = desk.querySelector('.vprog');
+    if (bar) bar.style.width = `${32 + 4 * t}%`;
+    show($('fcount'), t, 1.9, 5.8, { ti: .2, to: .001, dy: 20 });
+    $('fdigits').textContent = `${sw.length}×`;
+    const late = t >= 4.2;
+    $('fdigits').style.color = late ? 'var(--red)' : 'var(--amber)';
+    $('flbl').style.background = late ? 'rgba(248,113,113,.16)' : '';
+    $('flbl').style.color = late ? 'var(--red)' : '';
+    const shake = late && t < 4.6 ? Math.sin(t * 90) * 14 * (1 - p(t, 4.2, 4.6)) : 0;
+    $('fcount').style.transform = `translateX(${shake}px)`;
+    desk.style.transform = `scale(${1 + 0.04 * outCubic(p(t, 4.2, 4.5))})`;
+  },
+};
+
+// Gym: start a long task, leave, and answer it from your phone when it pings you mid-workout.
+HOOKS.gym = {
+  never: 'Keep<br>lifting.',
+  cues: { type: [[0.1, 0.8], [4.5, 5.1]], ding: [2.9], click: [4.3], boom: [4.2], whoosh: [[1.9, .6], [2.9, .5]] },
+  render(t) {
+    show($('g1'), t, 0, 1.9, { ti: .2, to: .15 });
+    show($('g2'), t, 1.9, 4.2, { ti: .2, to: .15 });
+    show($('g3'), t, 4.2, 5.8, { ti: .2, to: .001 });
+    typeInto($('gtyped'), 'Migrate the API to v2', t, 0.1, 0.8);
+    $('gcaret').style.visibility = t < 0.9 ? 'visible' : 'hidden';
+    $('gl1').style.opacity = t > 1.0 ? 1 : 0;
+    $('gl2').style.opacity = t > 1.25 ? 1 : 0;
+    $('gspin').textContent = '✻✳✢·'[Math.floor(t * 8) % 4];
+    const away = outCubic(p(t, 1.9, 2.4));
+    $('gterm').style.transform = `scale(${1 - 0.45 * away})`;
+    $('gterm').style.opacity = 1 - 0.65 * away;
+    show($('gcard'), t, 2.0, 5.8, { ti: .35, to: .001, dy: 60 });
+    show($('gclock'), t, 1.9, 5.8, { ti: .25, to: .001, dy: 30 });
+    const rest = Math.round(90 - 45 * p(t, 1.9, 4.2));
+    $('gdigits').textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`;
+    // The ping drops in mid-rest; at 4.2 you open the session and type the answer.
+    const n = $('gnotif'), k = outBack(p(t, 2.9, 3.25));
+    n.style.opacity = p(t, 2.9, 3.0);
+    n.style.transform = `translateY(${(1 - k) * -80}px) scale(${1 + 0.03 * outCubic(p(t, 4.2, 4.4)) * (1 - p(t, 4.4, 4.7))})`;
+    $('gopen').style.filter = t >= 4.3 && t < 4.5 ? 'brightness(.8)' : '';
+    show($('greply'), t, 4.35, 5.8, { ti: .25, to: .001, dy: 30 });
+    typeInto($('gtyped2'), 'Yes, run it', t, 4.5, 5.1);
+    $('gcaret2').style.visibility = t >= 4.35 && t < 5.3 ? 'visible' : 'hidden';
+  },
+};
+// Yolo: you skip permissions to stop approving things, and the agent runs whatever it likes. Pays off with the
+// "needs you" ping: approve from your phone and leave permissions on.
+const YOLO = [2.1, 2.8, 3.5, 4.2];
+HOOKS.yolo = {
+  never: 'Leave them<br>on.',
+  cues: { type: [[0.1, 0.9]], click: YOLO.slice(0, 3), boom: [4.2] },
+  render(t) {
+    show($('y1'), t, 0, 1.9, { ti: .2, to: .15 });
+    show($('y2'), t, 1.9, 4.2, { ti: .2, to: .15 });
+    show($('y3'), t, 4.2, 5.8, { ti: .2, to: .001 });
+    typeInto($('ytyped'), 'claude --dangerously-skip-permissions', t, 0.1, 0.9);
+    $('ycaret').style.visibility = t < 1.0 ? 'visible' : 'hidden';
+    $('yl0').style.opacity = t > 1.1 ? 1 : 0;
+    $('yperm').style.opacity = t > 1.1 ? 1 : 0;
+    YOLO.forEach((at, i) => $(`yl${i + 1}`).style.opacity = t >= at ? 1 : 0);
+    // The count of commands nobody looked at races up once permissions are off.
+    show($('ycount'), t, 1.9, 5.8, { ti: .2, to: .001, dy: 20 });
+    $('ydigits').textContent = Math.round(48 * inCubic(p(t, 1.9, 4.2)));
+    const late = t >= 4.2;
+    $('ydigits').style.color = late ? 'var(--red)' : 'var(--amber)';
+    $('ylbl').style.background = late ? 'rgba(248,113,113,.16)' : '';
+    $('ylbl').style.color = late ? 'var(--red)' : '';
+    const shake = late && t < 4.6 ? Math.sin(t * 90) * 14 * (1 - p(t, 4.2, 4.6)) : 0;
+    $('yterm').style.transform = `translateX(${shake}px) scale(${1 + 0.05 * outCubic(p(t, 4.2, 4.5))})`;
+    $('yterm').style.borderColor = late ? 'var(--red)' : '';
+  },
+};
+const gapAfter = c => { const a = checks(), i = a.indexOf(c); return i >= 0 && i < a.length - 1 ? a[i + 1] - c : 0.4; };
+// The app you're in, behind (or in front of) the agent's terminal.
+const APPS = {
+  design: ['Design', 'Landing page — v3', `<div class="side"><i></i><i class="on"></i><i></i><i style="width:70%"></i><i></i><i style="width:60%"></i></div>
+      <div class="canvas"><div class="art"><b></b><i></i><i style="width:85%"></i><i style="width:60%"></i><u></u></div>
+        <div class="sel" style="left:11%;top:58%;width:30%;height:16%"></div></div>`],
+  study: ['Notes', 'Biology — Chapter 7', `<div class="page"><b></b><i></i><i style="width:92%"></i><i class="hl" style="width:70%"></i><i></i>
+      <i style="width:80%"></i><em></em><i style="width:88%"></i><i class="hl" style="width:55%"></i><i style="width:75%"></i></div>`],
+  youtube: ['Browser', 'How black holes work — 38:12', `<div class="player"><div class="scene"></div><div class="ctrl"><span class="vplay"></span>
+      <div class="track"><div class="vprog"></div></div><span class="vtime">14:05 / 38:12</span></div></div>`],
+};
+function deskHTML(app) {
+  const [menu, title, body] = APPS[app];
+  return `<div class="menu"><span></span><span>${menu}</span><span style="font-weight:400">File</span><span style="font-weight:400">Edit</span><span style="font-weight:400">View</span><span>Thu 9:41 AM</span></div>
+    <div class="win termw"><div class="wbar"><i></i><i></i><i></i><span>claude — billing</span></div>
+      <pre class="mono"><span class="g">&gt;</span> Refactor billing and add tests\n<span class="g">●</span> Update src/billing/invoice.ts\n<span class="y tspin">✻</span> <span class="d">Working…</span></pre></div>
+    <div class="win front ${app}"><div class="wbar"><i></i><i></i><i></i><span>${title}</span></div>${body}</div>
+    <div class="banners"></div>`;
+}
+const BANNERS = [
+  ['⏳ Claude Code needs you', 'billing · Run npm install stripe?'],
+  ['✅ Claude Code finished', 'billing · 18m 42s · Refactor billing'],
+  ['❌ npm run test:e2e failed', 'billing · Command · 4m 05s'],
+];
+const AGENTS = [['api', 'Add rate limits'], ['web', 'Fix the login loop'], ['billing', 'Refactor invoices'],
+  ['docs', 'Rewrite the docs'], ['infra', 'Move the queue to SQS']];
+// Checks get closer together the longer it runs.
+function checks() { const c = []; for (let t = 0.7, d = 0.55; t < 4.15; t += d, d = Math.max(0.09, d * 0.8)) c.push(+t.toFixed(3)); return c; }
+
+// ---- Feature ads: the checklist and session names. Same 0 - 5.8 s hook, then their own scene 3 (s3) in #s3x,
+// their own scene 3 captions (caps), line after the hook (never) and end card line (tag). s3cues replace the shared
+// scene 3 sounds.
+const CHECK_SVG = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const SPIN = t => '✻✳✢·'[Math.floor(t * 8) % 4];
+const shakeAt = t => t >= 4.2 && t < 4.6 ? Math.sin(t * 90) * 14 * (1 - p(t, 4.2, 4.6)) : 0;
+function threeCaps(ids, t, a = 1.9) {
+  show($(ids[0]), t, 0, a, { ti: .2, to: .15 });
+  show($(ids[1]), t, a, 4.2, { ti: .2, to: .15 });
+  show($(ids[2]), t, 4.2, 5.8, { ti: .2, to: .001 });
+}
+function once(el, html) { if (!el.dataset.built) { el.innerHTML = html; el.dataset.built = 1; } }
+function sideHTML(title, rows) {
+  return `<div class="bar"><i></i><i></i><i></i><span class="stitle">${title}</span></div><div class="slist">` + rows.map(([name, tool, you]) =>
+    `<div class="srow"><span class="sdot"></span><span class="sname">${name}</span>${you ? '<span class="you">yours · kept</span>' : ''}${tool ? `<span class="stool">${tool}</span>` : ''}</div>`).join('') + '</div>';
+}
+// A checklist row or line that opens up at `at`.
+function rowIn(el, t, at, h = 160) {
+  el.style.maxHeight = `${h * outCubic(p(t, at, at + .45))}px`;
+  el.style.opacity = p(t, at, at + .3);
+}
+const phoneIn = (el, t) => el.style.transform = `translateY(${(1 - outCubic(p(t, 8.3, 8.95))) * 900}px)`;
+const PHONE_TOP = '<div class="island"></div><div class="status"><span>9:41</span><span>100%</span></div>';
+function appHTML(body, tab = 'Checklist') {
+  return `<div class="iphone"><div class="screen"><div class="app">${PHONE_TOP}
+    <div class="nav"><span>Archive</span><b>${tab}</b><span>Settings</span></div>
+    <div class="seg"><span class="${tab === 'Checklist' ? 'on' : ''}">Checklist</span><span class="${tab === 'Alerts' ? 'on' : ''}">Alerts</span></div>
+    <div class="list">${body}</div></div></div></div>`;
+}
+function itemHTML(id, title, sub, under = '', right = '') {
+  return `<div class="rw" id="${id}"><div class="row"><span class="ck">${CHECK_SVG}</span><div class="rt"><b>${title}</b><small>${sub}</small>${under}</div>` +
+    `${right}<span class="chev">›</span><span class="tap" style="left:49px;top:50%"></span></div></div>`;
+}
+const tagLine = (id, text) => `<div class="tagl" id="${id}"><span>${text}</span></div>`;
+const fly = (id, text) => `<span class="fly mono" id="${id}">${text}</span>`;
+// Erase `from`, then type `to`, starting at `a`.
+function retype(from, to, t, a) {
+  if (t < a) return from;
+  if (t < a + .2) return from.slice(0, Math.round(from.length * (1 - p(t, a, a + .2))));
+  return to.slice(0, Math.round(to.length * p(t, a + .2, a + .6)));
+}
+
+// Checklist 1: many sessions, and no way to tell which are done. Pays off with the checklist filling itself in.
+const CT_TILES = [['api', 'Add rate limits'], ['web', 'Fix the login loop'], ['web', 'Dark mode settings'], ['billing', 'Stripe retries'],
+  ['api', 'Rewrite the auth'], ['billing', 'Invoice PDFs'], ['my finance app', 'Add search'], ['api', 'Move queue to SQS']];
+const CT_STATES = ['<span class="g">✓ Done?</span>', '<span class="y">⏳ Waiting?</span>', '<span class="d">· Idle?</span>', '<span class="y">✻</span> <span class="d">Working?</span>'];
+HOOKS['checklist-track'] = {
+  never: 'One<br>checklist.', tag: 'Know what your<br>agents finished.',
+  caps: ['Your AI puts the work on a <em>checklist</em>.', 'It spots what <em>looks done</em>.', 'Only <em>you</em> check it off.'],
+  cues: { click: CT_TILES.map((_, i) => +(0.1 + 0.13 * i).toFixed(2)), tick: [1.9, 4.2, 1.9, .25], boom: [4.2] },
+  s3cues: { ding: [9.2, 11.0, 12.45], click: [9.7, 10.2, 10.6, 12.4] },
+  render(t) {
+    threeCaps(['ct1', 'ct2', 'ct3'], t);
+    const tiles = $('cttiles'), late = t >= 4.2;
+    once(tiles, CT_TILES.map(([n]) => `<div class="tile"><div class="bar"><i></i><i></i><i></i><b>${n}</b></div><div class="tb mono"></div></div>`).join(''));
+    // Once you try to tell what's what, every tile's state keeps flipping, faster and faster.
+    const u = p(t, 1.9, 4.2), phase = 4 * u + 30 * u ** 4;
+    [...tiles.children].forEach((e, i) => {
+      const a = 0.1 + 0.13 * i, k = outBack(p(t, a, a + .35));
+      e.style.opacity = p(t, a, a + .1);
+      e.style.transform = `scale(${0.7 + 0.3 * k})`;
+      const st = late ? '<span style="color:var(--red);font-weight:800">???</span>'
+        : t < 1.9 ? `<span class="y">${SPIN(t + i * .1)}</span> <span class="d">Working…</span>`
+        : CT_STATES[Math.floor(phase + i * 1.7) % 4];
+      e.querySelector('.tb').innerHTML = `<span class="g">&gt;</span> ${CT_TILES[i][1]}\n${st}`;
+      e.classList.toggle('lost', late);
+    });
+    tiles.style.transform = `translateX(${shakeAt(t)}px) scale(${1 + 0.04 * outCubic(p(t, 4.2, 4.5))})`;
+  },
+  s3(t) {
+    const box = $('s3x');
+    once(box, appHTML(
+      `<div class="ph"><span>AGENT-PING</span><span id="cto1">0 open</span></div><div class="grp">` +
+      itemHTML('cr1', 'Fix the login redirect loop', '2 sessions · <span class="run">● Running 12m</span>') +
+      itemHTML('cr2', 'Stripe webhook retries', '<span id="cr2s">1 session · 3m ago</span>',
+        '<div class="why" id="cr2w">Tests pass and the fix is merged.</div>', '<span class="ldone" id="cr2l">Looks done</span>') +
+      itemHTML('cr3', 'Dark mode for settings', '1 session · 8m ago') + '</div>' +
+      `<div id="ctk"><div class="ph"><span>MY FINANCE APP</span><span>1 open</span></div><div class="grp">` +
+      itemHTML('cr4', 'Add search', '3 sessions · <span class="run">● Running 4m</span>') + '</div></div>'));
+    phoneIn(box.firstElementChild, t);
+    [['cr1', 9.2], ['cr2', 9.7], ['cr3', 10.2], ['cr4', 10.6]].forEach(([id, at]) => rowIn($(id), t, at));
+    $('ctk').style.opacity = p(t, 10.5, 10.7);
+    // 11.0: the AI says it looks done; 12.4: you tap the circle.
+    const done = t >= 12.45;
+    $('cto1').textContent = `${[9.2, 9.7, 10.2].filter(a => t >= a).length - (done ? 1 : 0)} open`;
+    $('cr2w').style.maxHeight = `${40 * outCubic(p(t, 11.0, 11.4)) * (1 - p(t, 12.5, 12.8))}px`;
+    const l = $('cr2l');
+    l.style.opacity = p(t, 11.0, 11.1) * (1 - p(t, 12.45, 12.6));
+    l.style.transform = `scale(${0.5 + 0.5 * outBack(p(t, 11.0, 11.35))})`;
+    const r2 = $('cr2'), tap = r2.querySelector('.tap');
+    tap.style.opacity = 0.9 * p(t, 12.35, 12.4) * (1 - p(t, 12.45, 12.8));
+    tap.style.transform = `scale(${0.4 + 0.9 * p(t, 12.35, 12.8)})`;
+    r2.querySelector('.ck').classList.toggle('on', done);
+    r2.querySelector('.ck').style.transform = `scale(${1 + 0.25 * (1 - p(t, 12.45, 12.75)) * (done ? 1 : 0)})`;
+    r2.querySelector('b').classList.toggle('struck', done);
+    $('cr2s').textContent = done ? 'Done · removed in 4 days' : '1 session · 3m ago';
+  },
+};
+
+// Checklist 2: back on Monday with 40 chats and no idea where you were. Pays off with sessions merging into items.
+const CM_CHATS = ['continue', 'Fix the drag on Android', 'yes', 'look at the play review', '/Users/me/Downloads/Screenshot.png', 'ok do it',
+  'why is the build red', 'continue', 'add search to my finance app', 'Guardian review', 'stripe webhooks?', 'try again', 'commit this', 'continue',
+  'dark mode', 'what does this error mean', 'fix it', 'Guardian review', 'run the tests', 'ship it', 'continue', 'release notes', 'hmm',
+  'rewrite api auth', 'yes please', 'check the logs', 'continue', 'invoice pdf', 'go', 'Guardian review', 'fix the login loop', 'undo that',
+  'continue', 'migrate db', 'ok', 'retry stripe', 'also the tests', 'continue', 'deploy', 'wait'];
+const CM_OPENS = Array.from({ length: 40 }, (_, n) => +(2.0 + 2.2 * Math.cbrt((n + 1) / 40)).toFixed(3));
+const plural = n => `${n} session${n === 1 ? '' : 's'}`;
+HOOKS['checklist-monday'] = {
+  never: "It's all on<br>the list.", tag: 'Know where<br>you left off.',
+  caps: ['Three chats on one fix? <em>One item.</em>', 'Sorted by <em>project</em>.', 'With what each is <span class="am">waiting on</span>.'],
+  cues: { click: CM_OPENS.filter((_, i) => i % 2 === 0), whoosh: [[1.9, .6]], boom: [4.2] },
+  s3cues: { ding: [9.2, 9.7, 10.2], click: [11.0, 11.2, 12.4, 12.7, 13.0] },
+  render(t) {
+    threeCaps(['cm1', 'cm2', 'cm3'], t);
+    const side = $('cmside'), mon = t >= 1.9, late = t >= 4.2;
+    once(side, sideHTML('Sessions', CM_CHATS.map(n => [n])));
+    $('cmdigits').textContent = mon ? 'MON' : 'FRI';
+    $('cmlbl').textContent = mon ? '9:03 AM' : '6:12 PM';
+    $('cmdigits').style.color = late ? 'var(--red)' : mon ? 'var(--amber)' : 'var(--fg)';
+    $('cmlbl').style.background = late ? 'rgba(248,113,113,.16)' : mon ? '' : 'rgba(61,220,132,.14)';
+    $('cmlbl').style.color = late ? 'var(--red)' : mon ? '' : 'var(--accent)';
+    const f = p(t, 1.9, 2.1);
+    $('cmday').style.transform = `translateX(${shakeAt(t)}px) scaleY(${f > 0 && f < 1 ? Math.abs(Math.cos(f * Math.PI)) : 1})`;
+    // Monday: you open the chats one by one, faster and faster, and the list scrolls past them.
+    const opened = CM_OPENS.filter(c => c <= t).length, o = 40 * inCubic(p(t, 2.0, 4.2));
+    const rows = side.querySelectorAll('.srow');
+    rows.forEach((r, i) => {
+      r.classList.toggle('run', i < 9 && !mon);
+      r.classList.toggle('hl', mon && i === opened - 1);
+      r.style.opacity = mon && i < opened - 1 ? .45 : 1;
+    });
+    side.querySelector('.slist').style.transform = `translateY(${-Math.max(0, o - 6) * 84}px)`;
+    side.querySelector('.stitle').textContent = mon ? `Sessions — opened ${opened} of 40` : 'Sessions — 9 running';
+    side.style.borderColor = late ? 'var(--red)' : '';
+    side.style.transform = `scale(${1 + 0.04 * outCubic(p(t, 4.2, 4.5))})`;
+  },
+  s3(t) {
+    const box = $('s3x');
+    once(box, appHTML(
+      `<div class="ph"><span>AGENT-PING</span><span>2 open</span></div><div class="grp">` +
+      itemHTML('mr1', 'Stripe webhook retries', '<span id="mr1s">1 session</span> · 2d ago', tagLine('mt1', '🚀 Needs a release'),
+        fly('mf1', 'claude · stripe retry tests') + fly('mf2', 'codex · webhook backoff')) +
+      itemHTML('mr2', 'Fix the login redirect loop', '<span id="mr2s">1 session</span> · 2d ago', tagLine('mt2', '⏳ Waiting to verify'),
+        fly('mf3', 'claude · login loop again')) + '</div>' +
+      `<div id="mk"><div class="ph"><span>MY FINANCE APP</span><span>2 open</span></div><div class="grp">` +
+      itemHTML('mr3', 'Add search', '2 sessions · 3d ago') +
+      itemHTML('mr4', 'Rewrite the API auth', '1 session · 3d ago', tagLine('mt4', '🙋 Waiting on someone')) + '</div></div>'));
+    phoneIn(box.firstElementChild, t);
+    rowIn($('mr1'), t, 8.3); rowIn($('mr2'), t, 8.3);
+    // Sessions from other chats slide in and join the item they belong to.
+    const FLY = [['mf1', 9.2, 'mr1'], ['mf2', 9.7, 'mr1'], ['mf3', 10.2, 'mr2']];
+    FLY.forEach(([id, at, row]) => {
+      const e = $(id);
+      e.style.opacity = p(t, at - .5, at - .35) * (1 - p(t, at, at + .25));
+      e.style.transform = `translateX(${(1 - outCubic(p(t, at - .5, at))) * 520}px) scale(${1 - 0.3 * p(t, at, at + .25)})`;
+      const last = FLY.filter(([, a, r]) => r === row && t >= a).pop();
+      $(row).firstElementChild.style.background = last ? `rgba(61,220,132,${.22 * (1 - p(t, last[1], last[1] + .7))})` : '';
+    });
+    $('mr1s').textContent = plural(1 + (t >= 9.2) + (t >= 9.7));
+    $('mr2s').textContent = plural(1 + (t >= 10.2));
+    $('mk').style.opacity = p(t, 10.9, 11.1);
+    rowIn($('mr3'), t, 11.0); rowIn($('mr4'), t, 11.2);
+    rowIn($('mt1'), t, 12.4, 60); rowIn($('mt2'), t, 12.7, 60); rowIn($('mt4'), t, 13.0, 60);
+  },
+};
+
+// Session names 1: a sidebar of "continue"s. Pays off with each one renamed in place; the person's own name is kept.
+const NS_ROWS = [['continue', 'Claude Code'], ['continue', 'Claude Code'], ['/Users/me/.config/google-play/service-account.json &lt;&lt;', 'Claude Code'],
+  ['Guardian review', 'Codex'], ['Guardian review', 'Codex'], ['My release checklist', 'Claude Code', 1], ['fix it', 'Claude Code'], ['yes', 'Codex']];
+const NS_NEW = ['Fix the login redirect loop', 'Stripe webhook retries', 'Play Store service account', 'Guardian review: auth',
+  'Guardian review: billing', null, 'Android drag crash', 'Dark mode for settings'];
+const NS_HL = [0, 1, 3, 4, 6, 7, 2];
+const NS_SEARCH = [4, 1, 6, 0, 3, 7, 2, 1];
+const NS_AT = (() => { const a = []; let j = 0; NS_NEW.forEach((n, i) => { a[i] = n ? 9.2 + 0.25 * j++ : null; }); return a; })();
+HOOKS['names-sidebar'] = {
+  never: 'Named<br>for you.', tag: 'Every session,<br>a real name.',
+  caps: ['Your AI <em>reads</em> each session and names it.', 'Right in <em>Claude Code</em> and <em>Codex</em>.', 'Names <em>you</em> gave? <em>Kept.</em>'],
+  cues: { click: [...NS_ROWS.map((_, i) => +(0.15 + 0.12 * i).toFixed(2)), ...NS_HL.map((_, j) => +(1.9 + .3 * j).toFixed(2)),
+    ...NS_SEARCH.map((_, k) => +(4.3 + .17 * k).toFixed(2))], boom: [4.2] },
+  s3cues: { ding: [12.4], click: [...NS_AT.filter(Boolean), 11.0] },
+  render(t) {
+    threeCaps(['ns1', 'ns2', 'ns3'], t);
+    const side = $('nsside'), late = t >= 4.2;
+    once(side, sideHTML('Sessions', NS_ROWS));
+    const search = late ? NS_SEARCH[Math.min(NS_SEARCH.length - 1, Math.floor((t - 4.3) / .17))] : -1;
+    side.querySelectorAll('.srow').forEach((r, i) => {
+      const a = 0.15 + 0.12 * i, k = outCubic(p(t, a, a + .3));
+      r.style.opacity = p(t, a, a + .12);
+      r.style.transform = `translateX(${(1 - k) * -40}px)`;
+      const j = NS_HL.indexOf(i);
+      r.classList.toggle('hl', !late && j >= 0 && t >= 1.9 + .3 * j);
+      r.style.background = late && t >= 4.3 && i === search ? 'rgba(248,113,113,.2)' : '';
+      const you = r.querySelector('.you'); if (you) you.style.display = 'none';
+    });
+    side.style.borderColor = late ? 'var(--red)' : '';
+    side.style.transform = `translateX(${shakeAt(t)}px) scale(${1 + 0.04 * outCubic(p(t, 4.2, 4.5))})`;
+  },
+  s3(t) {
+    const box = $('s3x');
+    once(box, '<div class="vis" id="nsvis"><div class="term sidew" id="nsside2"></div></div>');
+    once($('nsside2'), sideHTML('Sessions', NS_ROWS));
+    $('nsvis').style.transform = `translateY(${(1 - outCubic(p(t, 8.3, 8.95))) * 500}px)`;
+    $('nsvis').style.opacity = p(t, 8.3, 8.6);
+    $('nsside2').querySelectorAll('.srow').forEach((r, i) => {
+      const a = NS_AT[i], nm = r.querySelector('.sname');
+      if (a) {
+        const old = NS_ROWS[i][0].replace('&lt;&lt;', '<<');
+        nm.textContent = retype(old, NS_NEW[i], t, a);
+        const glow = t >= a ? 1 - p(t, a + .6, a + 1.4) : 0;
+        nm.style.color = glow > 0 ? 'var(--accent)' : '';
+        r.style.background = `rgba(61,220,132,${.16 * glow})`;
+      } else {
+        // The person's own name: untouched, and called out at 12.4.
+        const you = r.querySelector('.you'), k = outBack(p(t, 12.4, 12.75));
+        you.style.opacity = p(t, 12.4, 12.5);
+        you.style.transform = `scale(${0.5 + 0.5 * k})`;
+        r.style.background = t >= 12.4 ? `rgba(61,220,132,${.08 + .12 * (1 - p(t, 12.4, 13.2))})` : '';
+      }
+      // 11.0: the tools light up.
+      const tool = r.querySelector('.stool'), lit = t >= 11.0 && t < 12.4;
+      tool.style.color = lit ? 'var(--accent)' : '';
+      tool.style.background = lit ? 'rgba(61,220,132,.14)' : '';
+      tool.style.transform = `scale(${1 + 0.15 * (lit ? 1 - p(t, 11.0, 11.4) : 0)})`;
+    });
+  },
+};
+
+// Session names 2: three pings named "continue", "yes", "ok do it". Pays off in the app: the alerts get real names,
+// and the next ping says what it's about.
+const NA = [['✅ MacBook-Pro finished', 'continue', 'Claude Code · 18m 42s', 'Stripe webhook retries'],
+  ['✅ Work VM finished', 'yes', 'Codex · 6m 10s', 'Dark mode for settings'],
+  ['⏳ MacBook-Pro needs you', 'ok do it', 'Claude Code · Run the migration?', 'Fix the login redirect loop']];
+const NA_AT = [0.2, 0.8, 1.4];
+const notifHTML = (id, title, name, line, cls = '') => `<div class="notif ${cls}" id="${id}"><img src="../public/app-icon.png" alt=""><div class="b">` +
+  `<div class="h"><strong>${title}</strong><time>now</time></div><p><span class="nm">${name}</span><span>${line}</span></p></div></div>`;
+function alertRowHTML(id, badge, name, meta) {
+  return `<div class="rw" id="${id}" style="max-height:none"><div class="row arow" style="display:block">` +
+    `<small style="display:flex;justify-content:space-between;font-size:23px;color:#9A9AA2"><span>${badge}</span><span>now</span></small>` +
+    `<div class="rt"><b class="nm">${name}</b><small>${meta}</small></div></div></div>`;
+}
+HOOKS['names-alerts'] = {
+  never: 'Real<br>names.', tag: 'Know which one<br>needs you.',
+  caps: ['Your AI gives every session a <em>real name</em>.', 'Every new ping says <em>what it\'s about</em>.', 'So you know <em>which one</em> needs you.'],
+  cues: { ding: NA_AT, boom: [4.2], click: [1.9, 2.4, 2.9] },
+  s3cues: { ding: [11.0, 12.4], click: [9.2, 9.7, 10.2] },
+  render(t) {
+    threeCaps(['na1', 'na2', 'na3'], t);
+    const st = $('nastack'), late = t >= 4.2;
+    once(st, [2, 1, 0].map(i => notifHTML(`nah${i}`, NA[i][0], NA[i][1], NA[i][2], 'bnotif')).join(''));
+    NA.forEach((_, i) => {
+      const e = $(`nah${i}`), at = NA_AT[i], k = outBack(p(t, at, at + .45));
+      e.style.display = t >= at ? 'flex' : 'none';
+      e.style.opacity = p(t, at, at + .15);
+      e.style.transform = `translateY(${(1 - k) * -60}px) scale(${0.92 + 0.08 * k})`;
+      const nm = e.querySelector('.nm'), on = t >= 1.9 + .5 * i;
+      nm.style.color = on ? (late ? 'var(--red)' : 'var(--amber)') : '';
+      nm.style.background = on ? (late ? 'rgba(248,113,113,.16)' : 'rgba(251,191,36,.16)') : '';
+      e.style.borderColor = late && i === 2 ? 'var(--red)' : 'transparent';
+    });
+    st.style.transform = `translateX(${shakeAt(t)}px)`;
+  },
+  s3(t) {
+    const box = $('s3x');
+    once(box, `<div id="naph">${appHTML('<div class="ph"><span>OPEN</span><span>3</span></div><div class="grp">' +
+      [2, 1, 0].map(i => alertRowHTML(`nar${i}`, i === 2 ? '<span style="color:#FFB547;font-weight:700">⏳ Needs you</span>' : '<span style="color:#5BD17A;font-weight:700">✅ Finished</span>',
+        NA[i][1], `agent-ping · ${NA[i][0].includes('VM') ? 'Work VM' : 'MacBook-Pro'} · ${NA[i][2]}`)).join('') + '</div>', 'Alerts')}</div>`);
+    phoneIn($('naph').firstElementChild, t);
+    const screen = $('naph').querySelector('.screen');
+    if (!$('nabanner')) {
+      screen.insertAdjacentHTML('beforeend', `<div class="stack" style="top:110px;z-index:3">${notifHTML('nabanner', '⏳ MacBook-Pro needs you',
+        'Fix the login redirect loop', 'Claude Code · Deploy to staging?')}</div>`);
+    }
+    // Renamed in place, oldest first.
+    [0, 1, 2].forEach(i => {
+      const a = [9.2, 9.7, 10.2][i], nm = $(`nar${i}`).querySelector('.nm');
+      nm.textContent = retype(NA[i][1], NA[i][3], t, a);
+      const glow = t >= a ? 1 - p(t, a + .6, a + 1.4) : 0;
+      nm.style.color = glow > 0 ? '#3DDC84' : '';
+      $(`nar${i}`).firstElementChild.style.background = `rgba(61,220,132,${.16 * glow})`;
+    });
+    // 11.0: the next ping drops in with the name; 12.4 it calls for you.
+    const b = $('nabanner'), k = outBack(p(t, 11.0, 11.45));
+    b.style.opacity = p(t, 11.0, 11.15);
+    b.style.transform = `translateY(${(1 - k) * -80}px) scale(${1 + 0.05 * (t >= 12.4 ? Math.sin(Math.PI * p(t, 12.4, 12.9)) : 0)})`;
+    b.style.background = 'rgba(40,44,42,.96)';
+    b.style.boxShadow = t >= 12.4 ? `0 0 0 ${6 * (1 - p(t, 12.9, 14))}px rgba(255,181,71,.7), 0 30px 60px -20px rgba(0,0,0,.8)` : '0 30px 60px -20px rgba(0,0,0,.8)';
+    b.querySelector('.nm').style.color = '#fff';
+    b.querySelector('.nm').style.fontWeight = 650;
+  },
+};
+
+// Shared cues from "Never again." on, plus the chosen hook's. Read by render.mjs to build the audio track.
+const SHARED = { ding: [9.2, 11.0, 12.4], boom: [5.8, 18.0], whoosh: [[5.8, 1], [7.0, .6], [8.5, .9], [14.2, .7]], type: [[15.9, 16.8]],
+  ...(HOOKS[HOOK].s3cues || {}) };
+window.CUES = { ...SHARED };
+for (const [k, v] of Object.entries(HOOKS[HOOK].cues)) window.CUES[k] = k === 'tick' ? v : [...(SHARED[k] || []), ...v];
+
+window.render = function (t) {
+  const box = HOOKS[HOOK].scene3 === 'desk' ? 'focus' : HOOK;
+  document.querySelectorAll('.hook').forEach(e => e.style.display = e.id === `h-${box}` && t < 5.8 ? 'block' : 'none');
+  HOOKS[HOOK].render(t);
+
+  // Scene 2 (5.8 - 8.4)
+  if (!$('never').dataset.set) { $('never').querySelector('h1').innerHTML = HOOKS[HOOK].never || 'Never<br>again.'; $('never').dataset.set = 1; }
+  show($('never'), t, 5.8, 7.0, { ti: .25, to: .12, dy: 0, scale: .25 });
+  show($('brand'), t, 7.0, 8.4, { ti: .35, to: .3, dy: 0, scale: .3 });
+
+  // Scene 3 (8.3 - 14.2): alerts arrive on the phone, or on the desktop for the focus hook.
+  show($('s3'), t, 8.3, 14.2, { ti: .001, to: .3, dy: 0 });
+  const onDesk = HOOKS[HOOK].scene3 === 'desk', custom = !!HOOKS[HOOK].s3;
+  $('phone').style.display = onDesk || custom ? 'none' : 'block';
+  $('s3x').style.display = custom ? 'block' : 'none';
+  if (custom) {
+    HOOKS[HOOK].s3(t);
+    if (!$('c4').dataset.set) { ['c4', 'c5', 'c6'].forEach((id, i) => $(id).innerHTML = HOOKS[HOOK].caps[i]); $('c4').dataset.set = 1; }
+  }
+  $('deskvis').style.display = onDesk ? 'block' : 'none';
+  if (onDesk) {
+    const desk = $('sdesk');
+    if (!desk.children.length) desk.innerHTML = deskHTML(HOOKS[HOOK].app);
+    desk.querySelector('.termw').style.zIndex = 1; desk.querySelector('.front').style.zIndex = 2;
+    desk.style.transform = `translateY(${(1 - outCubic(p(t, 8.3, 8.95))) * 500}px)`;
+    $('deskvis').style.opacity = p(t, 8.3, 8.6);
+    const box = desk.querySelector('.banners'), shown = [9.2, 11.0, 12.4].filter(at => t >= at).length;
+    if (box.children.length !== shown) box.innerHTML = BANNERS.slice(0, shown).reverse().map(([h, b], i) =>
+      `<div class="banner"><img src="../public/app-icon.png" alt=""><div class="b"><strong>${h}<time>${i ? 'now' : 'now'}</time></strong><p>${b}</p></div></div>`).join('');
+    // The newest banner slides in from the right edge.
+    const at = [9.2, 11.0, 12.4][shown - 1], k = shown ? outBack(p(t, at, at + .45)) : 0;
+    if (box.firstElementChild) { box.firstElementChild.style.transform = `translateX(${(1 - k) * 110}%)`; box.firstElementChild.style.opacity = p(t, at, at + .15); }
+    show($('oslbl'), t, 9.6, 14.2, { ti: .3, to: .3, dy: 20 });
+  }
+  show($('c4'), t, 8.4, 11.0, { ti: .25, to: .15 });
+  show($('c5'), t, 11.0, 12.4, { ti: .2, to: .15 });
+  show($('c6'), t, 12.4, 14.2, { ti: .2, to: .3 });
+  const ph = outCubic(p(t, 8.3, 8.95));
+  $('phone').style.transform = `translateY(${(1 - ph) * 900}px)`;
+  // Newest notification on top: n1 drops first, then each new one pushes the stack down.
+  [['n1', 9.2], ['n2', 11.0], ['n3', 12.4]].forEach(([id, at]) => {
+    const e = $(id), k = outBack(p(t, at, at + .5));
+    e.style.display = t >= at ? 'flex' : 'none';
+    e.style.opacity = p(t, at, at + .2);
+    e.style.transform = `translateY(${(1 - k) * -60}px) scale(${0.92 + 0.08 * k})`;
+  });
+
+  // Scene 4 (14.2 - 18.2)
+  show($('s4'), t, 14.2, 18.2, { ti: .001, to: .3, dy: 0 });
+  show($('c7'), t, 14.3, 15.6, { ti: .25, to: .15 });
+  show($('c8'), t, 15.6, 18.2, { ti: .2, to: .3 });
+  [['k1', 14.5], ['k2', 14.7], ['k3', 14.9]].forEach(([id, at]) => {
+    const e = $(id), k = outBack(p(t, at, at + .4));
+    e.style.opacity = p(t, at, at + .15);
+    e.style.transform = `translateX(${(1 - k) * 120}px)`;
+  });
+  show($('iterm'), t, 15.6, 18.2, { ti: .3, to: .3, dy: 80 });
+  typeInto($('typed2'), 'curl -fsSL agent-ping.com/install.sh | sh', t, 15.9, 16.8);
+  $('caret2').style.visibility = t < 16.9 ? 'visible' : 'hidden';
+  $('ok1').style.opacity = t > 17.0 ? 1 : 0;
+  $('ok2').style.opacity = t > 17.3 ? 1 : 0;
+
+  // Scene 5 (18.0 - end)
+  if (HOOKS[HOOK].tag && !$('endtag').dataset.set) { $('endtag').innerHTML = HOOKS[HOOK].tag; $('endtag').dataset.set = 1; }
+  show($('end'), t, 18.0, DURATION + 1, { ti: .4, dy: 0, scale: .12 });
+};
+
+window.DURATION = DURATION;
+if (q.has('t')) render(+q.get('t'));
+else if (!navigator.webdriver) {
+  let start = performance.now();
+  (function loop(now) { render(((now - start) / 1000) % DURATION); requestAnimationFrame(loop); })(start);
+} else render(0);
+</script>
+</body>
+</html>

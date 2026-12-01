@@ -1,0 +1,54 @@
+# Builds the Android app as an installable APK on EAS (the `preview` profile in apps/mobile/eas.json) and attaches it
+# to a GitHub release, until the app is on Google Play.
+#   git tag app-v1.0.1 && git push origin app-v1.0.1     # or: Actions → Android APK → Run workflow, with a tag
+# Needs the EXPO_TOKEN repo secret (expo.dev → Account settings → Access tokens). The APK is signed with the keystore
+# EAS keeps for com.agentping.app, so each release installs as an update over the last.
+name: Android APK
+
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update, e.g. app-v1.0.1"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+
+      - name: Build on EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx eas-cli@latest build -p android --profile preview --non-interactive --wait --json > build.json
+          jq -r '.[0] | "Built \(.appVersion) (\(.appBuildVersion)): \(.artifacts.buildUrl)"' build.json
+          curl -fsSL -o agent-ping.apk "$(jq -r '.[0].artifacts.buildUrl' build.json)"
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r '.[0] | "\(.appVersion) (build \(.appBuildVersion))"' build.json)
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" \
+            --title "Agent Ping for Android $version" \
+            --notes "Install agent-ping.apk on an Android phone. The first time, allow your browser to install unknown apps."
+          gh release upload "$TAG" agent-ping.apk --clobber

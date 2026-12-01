@@ -1,0 +1,101 @@
+{
+  "expo": {
+    "name": "Agent Ping",
+    "slug": "agent-ping",
+    "version": "1.0.13",
+    "orientation": "portrait",
+    "icon": "./assets/ios-light.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "agentping",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.agentping.app",
+      "buildNumber": "27",
+      "appleTeamId": "K23SS8W4NZ",
+      "associatedDomains": ["applinks:agent-ping.com"],
+      "icon": {
+        "light": "./assets/ios-light.png",
+        "dark": "./assets/ios-dark.png",
+        "tinted": "./assets/ios-tinted.png"
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-foreground.png",
+        "monochromeImage": "./assets/android-monochrome.png",
+        "backgroundColor": "#0F1411"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.agentping.app",
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "agent-ping.com", "path": "/activate" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "enableBackgroundRemoteNotifications": true,
+          "icon": "./assets/android-notification.png",
+          "color": "#15803D",
+          "sounds": ["./assets/sounds/agentping.wav"]
+        }
+      ],
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Agent Ping uses the camera to read the QR code your computer shows when you connect it.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 120,
+          "backgroundColor": "#F2F2F7",
+          "dark": {
+            "image": "./assets/splash.png",
+            "backgroundColor": "#000000"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5f0aeee6-2fe5-4acf-a4a6-78fdc78e59ae"
+      }
+    },
+    "owner": "froredion"
+  }
+}

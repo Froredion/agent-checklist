@@ -1,0 +1,101 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8787",
+        "-d",
+        "apps/web/public"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "web-alt",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8791",
+        "-d",
+        "apps/web/public"
+      ],
+      "port": 8791
+    },
+    {
+      "name": "web-worker",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/web",
+        "wrangler",
+        "dev",
+        "--cwd",
+        "apps/web",
+        "--local",
+        "--port",
+        "8788"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "docs",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/docs",
+        "wrangler",
+        "dev",
+        "--cwd",
+        "apps/docs",
+        "--local",
+        "--port",
+        "8793"
+      ],
+      "port": 8793
+    },
+    {
+      "name": "app-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/mobile",
+        "run",
+        "web",
+        "--",
+        "--port",
+        "8095"
+      ],
+      "port": 8095
+    },
+    {
+      "name": "app-web-local",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54521",
+        "EXPO_PUBLIC_SUPABASE_KEY=sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH",
+        "npm",
+        "--prefix",
+        "apps/mobile",
+        "run",
+        "web",
+        "--",
+        "--port",
+        "8096"
+      ],
+      "port": 8096
+    },
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd ../Erickson-Talaue-Portfolio && npx vite --port 5199 --strictPort"
+      ],
+      "port": 5199
+    }
+  ]
+}

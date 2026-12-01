@@ -1,0 +1,3 @@
+out/
+# The licensed music track. Kept out of git; render.mjs renders without music when it is missing.
+music.wav

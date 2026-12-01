@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "532463432796",
+    "project_id": "agent-ping",
+    "storage_bucket": "agent-ping.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:532463432796:android:b0939b7aa94853d8c9e299",
+        "android_client_info": {
+          "package_name": "com.agentping.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBiJ-4f1DcWJU4goNbFfUrVF99PBXJfBDE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

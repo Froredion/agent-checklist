@@ -1,0 +1,70 @@
+# Tests the CLI on Linux, which nobody here has a machine for: unit tests, the end-to-end run against local Supabase
+# and `wrangler dev --local` (login, install, Claude Code hooks, Codex notify, run, offline spool) with alerts also
+# shown on the desktop through a real notification daemon, and the systemd user unit that keeps `agentping watch`
+# running. No secrets: nothing leaves the runner.
+name: CLI on Linux
+
+on:
+  push:
+    branches: [main]
+    paths: ["cli/**", "services/api/**", "supabase/**", ".github/workflows/cli-linux.yml"]
+  pull_request:
+    paths: ["cli/**", "services/api/**", "supabase/**", ".github/workflows/cli-linux.yml"]
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      npm_config_yes: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/api/package-lock.json
+
+      - name: Vet and unit tests
+        working-directory: cli
+        run: |
+          go vet ./...
+          go test ./...
+          GOARCH=arm64 go build -o /dev/null .
+
+      - name: Notification daemon and session bus
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libnotify-bin dunst xvfb dbus-x11
+
+      - name: Start local Supabase
+        run: npx supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+
+      - name: Worker dependencies
+        working-directory: services/api
+        run: npm ci
+
+      # Under a virtual display and its own session bus, with dunst as the notification server, so notify-send shows
+      # alerts for real; dbus-monitor logs each Notify call for e2e.mjs to check.
+      - name: End-to-end, with desktop notifications
+        working-directory: cli
+        env:
+          AGENTPING_DESKTOP: "1"
+          AGENTPING_E2E_NOTIFY_LOG: ${{ runner.temp }}/notify.log
+        run: |
+          xvfb-run -a dbus-run-session -- bash -c '
+            dbus-monitor "interface=org.freedesktop.Notifications,member=Notify" > "$AGENTPING_E2E_NOTIFY_LOG" &
+            dunst & sleep 1
+            node test/e2e.mjs'
+
+      - name: Watcher as a systemd user service
+        working-directory: cli
+        run: |
+          go build -o "$RUNNER_TEMP/agentping" .
+          sudo loginctl enable-linger "$USER"
+          export XDG_RUNTIME_DIR=/run/user/$(id -u)
+          for i in $(seq 30); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
+          ./test/linux-service.sh "$RUNNER_TEMP/agentping"

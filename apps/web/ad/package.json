@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs",
+    "render:all": "for h in stuck babysit walk agents design study youtube gym yolo checklist-track checklist-monday names-sidebar names-alerts; do node render.mjs --hook=$h && node render.mjs --hook=$h --landscape; done"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.48.0"
+  }
+}

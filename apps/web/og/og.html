@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Source for /og.png (1200×630). Rebuild with og/render.sh after editing. -->
+<html><head><meta charset="utf-8"><style>
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body { background: radial-gradient(900px 500px at 85% 20%, #173523 0%, #0b0f0c 60%); color: #eef2ee;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  display: flex; align-items: center; padding: 0 80px; box-sizing: border-box; gap: 60px; }
+.left { flex: 1; }
+.brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 650; margin-bottom: 34px; }
+.brand svg { width: 52px; height: 52px; }
+h1 { font-size: 66px; line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 24px; }
+p { font-size: 27px; line-height: 1.35; color: #a3b0a7; margin: 0; }
+.right { width: 410px; }
+.note { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.08); border-radius: 24px;
+  padding: 18px 22px; margin-bottom: 14px; font-size: 21px; line-height: 1.35; color: #e4ebe6; }
+.note .top { display: flex; justify-content: space-between; font-size: 15px; color: #93a198; margin-bottom: 6px;
+  letter-spacing: .04em; }
+.note strong { display: block; color: #fff; font-weight: 600; }
+.dim { opacity: .55; }
+.cl { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.09); border-radius: 26px; padding: 22px 24px 10px; }
+.cl .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.cl .head b { font-size: 28px; letter-spacing: -0.02em; } .cl .head span { color: #93a198; font-size: 16px; }
+.proj { color: #93a198; font-size: 14px; font-weight: 650; letter-spacing: .08em; margin: 14px 0 2px; }
+.item { display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.item i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #3a463e; box-sizing: border-box; margin-top: 3px; }
+.item i.ok { border-color: #3ddc84; background: #12321f; }
+.item strong { display: block; font-size: 21px; font-weight: 600; color: #fff; }
+.item span { font-size: 16px; color: #a3b0a7; } .item .run { color: #3ddc84; font-weight: 600; }
+</style></head><body>
+<div class="left">
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16221a"/>
+    <circle cx="32" cy="32" r="18" fill="none" stroke="#3ddc84" stroke-width="3" opacity=".35"/>
+    <circle cx="32" cy="32" r="11" fill="none" stroke="#3ddc84" stroke-width="3" opacity=".7"/>
+    <circle cx="32" cy="32" r="5" fill="#3ddc84"/></svg>Agent Ping</div>
+  <h1>Know what every agent is doing.</h1>
+  <p>A checklist your sessions fill in, real session names, and a ping when one's done. Runs on your own Claude Code or Codex, at no extra cost.</p>
+</div>
+<div class="right">
+  <div class="cl"><div class="head"><b>Checklist</b><span>4 open</span></div>
+    <div class="proj">WEB</div>
+    <div class="item"><i></i><div><strong>Stripe seat checkout</strong><span class="run">● Running for 12m</span></div></div>
+    <div class="item"><i class="ok"></i><div><strong>Fix the login redirect loop</strong><span class="run">Looks done</span></div></div>
+    <div class="proj">API</div>
+    <div class="item"><i></i><div><strong>Rate limits per account</strong><span>🚀 Needs a release</span></div></div>
+    <div class="item dim"><i></i><div><strong>Nightly backup to R2</strong><span>🙋 Waiting on someone</span></div></div>
+  </div>
+</div>
+</body></html>

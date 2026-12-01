@@ -1,0 +1,81 @@
+---
+title: Get started
+description: Install Agent Ping and get pinged when your coding agent finishes, fails or needs you.
+---
+
+import { Tabs } from "nextra/components";
+
+# Get started
+
+Agent Ping tells you when Claude Code, Codex, Gemini CLI, opencode, Cursor or any shell command finishes, fails or needs
+you.
+
+## Install
+
+Run this on every computer you use:
+
+<Tabs items={["macOS and Linux", "Windows"]}>
+  <Tabs.Tab>
+    ```bash
+    curl -fsSL https://agent-ping.com/install.sh | sh
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```powershell
+    irm https://agent-ping.com/install.ps1 | iex
+    ```
+  </Tabs.Tab>
+</Tabs>
+
+The installer checks the download's checksum, installs `agentping`, asks you to approve the computer with a short code,
+adds the hooks and sends a test alert.
+
+## Get the apps
+
+Alerts go to your phone as push notifications. Sign in to the app with the same email you approved the computer with.
+
+- **iPhone:** [App Store](https://apps.apple.com/app/agent-ping-session-alerts/id6830579338)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.agentping.app)
+- **Mac and Windows:** the desktop app keeps your alerts in a window, with a count in the menu bar or tray. Download it for
+  [Mac](https://agent-ping.com/dl/agent-ping-desktop-macos.zip) or
+  [Windows](https://agent-ping.com/dl/agent-ping-desktop-windows-x64-setup.exe), say yes when the installer offers it, or
+  run `agentping desktop-app install`.
+
+## Which coding agents
+
+The installer connects every one it finds on the computer. Install another one later? Run `agentping install` again.
+
+| | Finished and failed | Needs you | Checklist and names | Where |
+|---|---|---|---|---|
+| **Claude Code** | ✓ | approvals, questions, plans | ✓, and the name goes into Claude Code | hooks in `~/.claude/settings.json`, plus a log watcher |
+| **Codex** | ✓ | approvals | ✓, and the name goes into Codex | `notify` and hooks in `~/.codex`, plus a log watcher |
+| **Gemini CLI** | ✓ | approvals | ✓ | hooks in `~/.gemini/settings.json` |
+| **opencode** | ✓ | permissions and questions | ✓ | a plugin, `~/.config/opencode/plugins/agentping.js` |
+| **Cursor** (`cursor-agent` and the editor's agent) | ✓ | not yet: Cursor has no hook for it | ✓ | hooks in `~/.cursor/hooks.json` |
+
+- **Gemini CLI** runs hooks only in folders you've trusted (it asks the first time you open one). In a folder you
+  haven't trusted, nothing reaches Agent Ping.
+- **Cursor** doesn't run its stop hook for `cursor-agent -p`, so headless runs don't alert. Interactive chats and the
+  editor's agent do.
+- The checklist's AI runs on the session's own tool when it can, else on another one on the same computer.
+
+## Wrap anything else
+
+For any other long command:
+
+```bash
+agentping run -- npm run test:e2e
+```
+
+## If alerts don't arrive
+
+```bash
+agentping doctor
+```
+
+It checks everything alerts need and says what to fix.
+
+## Next
+
+- [Chat from your phone](/remote-link): open a session from an alert and reply to it.
+- [Start a session from your phone](/start-a-session): send a prompt to Claude Code on one of your computers.

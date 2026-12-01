@@ -1,0 +1,8 @@
+{
+  "packageName": "com.agentping.app",
+  "details": {
+    "defaultLanguage": "en-US",
+    "contactEmail": "support@agent-ping.com",
+    "contactWebsite": "https://agent-ping.com"
+  }
+}

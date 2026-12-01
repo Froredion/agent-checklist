@@ -1,0 +1,162 @@
+# Builds the desktop app (apps/desktop, Tauri around apps/mobile's web build) on a real Windows runner, starts it,
+# checks it stays up, and screenshots the screen so a person can look. The installer and the screenshot are kept as
+# artifacts. Nobody signs in to the app here; the build points at production Supabase with its public key, as the
+# shipped app will. The app, installer and uninstaller are signed by Superbullet, LLC through Azure Artifact Signing
+# (apps/desktop/scripts/win-sign.ps1); Azure trusts this repo's main branch through GitHub's OIDC token, so no
+# secret is stored. Repo variables AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID name that Azure app.
+name: Desktop on Windows
+
+on:
+  push:
+    branches: [main]
+    # cli/release.sh ships this build's installer only if these match the release commit, so keep them in step.
+    paths: ["apps/desktop/**", "apps/mobile/src/**", "apps/mobile/assets/**", "apps/mobile/app.json", "apps/mobile/package*.json", ".github/workflows/desktop-windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # the OIDC token azure/login trades for Azure access
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://nkbqqgubuvsstrejcqyj.supabase.co
+      EXPO_PUBLIC_SUPABASE_KEY: sb_publishable_pglPmnWfzp5ZFO6pPEI5Qg_4CFeLXCy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Install
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci --prefix apps/mobile
+          npm ci --prefix apps/desktop
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get the Artifact Signing plugin for signtool
+        run: |
+          $pkg = "$env:RUNNER_TEMP\signing-client"
+          Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Trusted.Signing.Client -OutFile "$pkg.zip"
+          Expand-Archive "$pkg.zip" $pkg
+          $dlib = Get-ChildItem -Recurse $pkg -Filter Azure.CodeSigning.Dlib.dll | Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
+          if (-not $dlib) { throw 'Azure.CodeSigning.Dlib.dll (x64) not in the package' }
+          "WIN_SIGN_DLIB=$($dlib.FullName)" >> $env:GITHUB_ENV
+
+      - name: Build the installer, signed
+        working-directory: apps/desktop
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $config = "$env:RUNNER_TEMP\tauri-sign.json"
+          @{ bundle = @{ windows = @{ signCommand = @{ cmd = 'pwsh'; args = @('-NoProfile', '-File',
+            "$env:GITHUB_WORKSPACE\apps\desktop\scripts\win-sign.ps1", '%1') } } } } |
+            ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $config
+          npx tauri build --bundles nsis --config $config
+
+      - name: Check the signatures
+        # What ships: the installer, and the app and uninstaller unpacked from it (7-Zip reads NSIS installers).
+        run: |
+          $setup = (Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe).FullName
+          $unpacked = "$env:RUNNER_TEMP\unpacked"
+          7z x -y "-o$unpacked" $setup | Out-Null
+          foreach ($f in @($setup, "$unpacked\agent-ping.exe", "$unpacked\uninstall.exe")) {
+            if (-not (Test-Path $f)) { Write-Error "$f is missing"; exit 1 }
+            $sig = Get-AuthenticodeSignature $f
+            Write-Host "$f : $($sig.Status) by $($sig.SignerCertificate.Subject), timestamped by $($sig.TimeStamperCertificate.Subject)"
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O="?Superbullet, LLC') {
+              Write-Error "$f isn't signed by Superbullet, LLC"; exit 1
+            }
+            if (-not $sig.TimeStamperCertificate) { Write-Error "$f has no timestamp"; exit 1 }
+          }
+
+      - name: Install it, read its version, uninstall it
+        # What `agentping desktop-app install|uninstall` run, and the version it compares with latest.json.
+        run: |
+          $setup = (Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe).FullName
+          $want = (Select-String -Path apps/desktop/src-tauri/Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches.Groups[1].Value
+          $home_ = "$env:LOCALAPPDATA\Agent Ping"
+          Start-Process $setup -ArgumentList '/S' -Wait
+          if (-not (Test-Path "$home_\agent-ping.exe")) { Write-Error "/S didn't install to $home_"; exit 1 }
+          $got = (Get-Item "$home_\agent-ping.exe").VersionInfo.ProductVersion
+          Write-Host "Installed version: $got (Cargo.toml says $want)"
+          if ($got -ne $want) { Write-Error "ProductVersion $got isn't $want, so agentping would never call it up to date"; exit 1 }
+          Start-Process "$home_\uninstall.exe" -ArgumentList '/S' -Wait
+          # The uninstaller hands over to a copy of itself and returns early.
+          foreach ($i in 1..30) { if (-not (Test-Path "$home_\agent-ping.exe")) { break }; Start-Sleep 1 }
+          if (Test-Path "$home_\agent-ping.exe") { Write-Error "/S didn't uninstall"; exit 1 }
+
+      - name: Start it and take a screenshot
+        run: |
+          $exe = "apps/desktop/src-tauri/target/release/agent-ping.exe"
+          $p = Start-Process $exe -PassThru
+          # WebView2's first start on a fresh runner is slow: at 15 s the window was still blank.
+          Start-Sleep -Seconds 45
+          if ($p.HasExited) { Write-Error "Agent Ping exited with code $($p.ExitCode)"; exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$env:RUNNER_TEMP\agent-ping.png")
+          # A second launch must bring the first forward and exit, not open another window.
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(15000)) { Write-Error "a second instance kept running"; exit 1 }
+          if ($p.HasExited) { Write-Error "the first instance exited"; exit 1 }
+          Write-Host "Running as pid $($p.Id); a second launch exited"
+          Stop-Process $p.Id
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-ping-windows
+          path: |
+            ${{ runner.temp }}/agent-ping.png
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+
+      - name: "On request: an old version updates itself to this one"
+        # Run this workflow by hand for it. A throwaway key signs the update, because the real one stays on the release
+        # Mac. This overwrites the build folder, so it stays after the upload above.
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: apps/desktop
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $t = "$env:RUNNER_TEMP\update-test"; New-Item -ItemType Directory -Force "$t\srv" | Out-Null
+          $want = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches.Groups[1].Value
+          Copy-Item (Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe).FullName "$t\srv\setup.exe"
+          npx tauri signer generate --ci -p '""' -w "$t\key"
+          npx tauri signer sign -f "$t\key" -p '""' --app-version $want "$t\srv\setup.exe"
+          @{ version = $want; pub_date = (Get-Date).ToUniversalTime().ToString('o'); platforms = @{ 'windows-x86_64' = @{
+            signature = (Get-Content -Raw "$t\srv\setup.exe.sig"); url = 'http://127.0.0.1:8799/setup.exe' } } } |
+            ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM "$t\srv\latest.json"
+          @{ version = '0.1.9'; build = @{ beforeBuildCommand = '' }; plugins = @{ updater = @{
+            pubkey = (Get-Content -Raw "$t\key.pub").Trim(); endpoints = @('http://127.0.0.1:8799/latest.json');
+            dangerousInsecureTransportProtocol = $true } } } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 "$t\old.json"
+          npx tauri build --bundles nsis --config "$t\old.json"
+          Start-Process (Get-ChildItem src-tauri/target/release/bundle/nsis/*0.1.9*-setup.exe).FullName -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Agent Ping\agent-ping.exe"
+          Write-Host "Old install: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          Start-Process python -ArgumentList '-m', 'http.server', '8799' -WorkingDirectory "$t\srv" -WindowStyle Hidden
+          Start-Process $exe
+          Start-Sleep 10
+          Start-Process notepad # it installs only once its window isn't in front
+          $done = $false
+          foreach ($i in 1..60) {
+            Start-Sleep 5
+            if ((Get-Item $exe -ErrorAction SilentlyContinue).VersionInfo.ProductVersion -eq $want -and (Get-Process agent-ping -ErrorAction SilentlyContinue)) { $done = $true; break }
+          }
+          Write-Host "After: $((Get-Item $exe).VersionInfo.ProductVersion), running: $([bool](Get-Process agent-ping -ErrorAction SilentlyContinue))"
+          if (-not $done) { Write-Error "the old version didn't update itself and come back"; exit 1 }
