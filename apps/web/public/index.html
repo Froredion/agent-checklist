@@ -52,26 +52,30 @@ code { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Header */
+/* Header, laid out like supabase.com's: brand and links on the left, a GitHub star count and the call to action on the right. */
 .top { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
-  background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid transparent; transition: border-color .2s; }
-.top.scrolled { border-bottom-color: var(--line); }
-header { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--line); }
+header { display: flex; align-items: center; gap: 28px; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.01em; text-decoration: none; font-size: 17px; }
 .brand img { width: 30px; height: 30px; border-radius: 8px; }
-nav { display: flex; align-items: center; gap: 26px; }
-nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+nav { display: flex; align-items: center; gap: 2px; }
+nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; padding: 6px 10px; border-radius: 6px; transition: color .15s; }
 nav a:hover { color: var(--fg); }
+.actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nb { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 6px; border: 1px solid transparent;
+  font-size: 13px; font-weight: 500; text-decoration: none; color: var(--fg); white-space: nowrap; transition: background .15s, border-color .15s; }
+.nb.gh { font-variant-numeric: tabular-nums; }
+.nb.gh:hover { background: var(--bg-2); }
+.nb.gh .ico { width: 17px; height: 17px; }
+.nb.go { background: var(--accent); border-color: var(--accent-strong); color: var(--on-accent); }
+.nb.go:hover { filter: brightness(1.08); }
 .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 15px;
   text-decoration: none; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
 .btn.primary { background: var(--fg); color: var(--bg); }
 .btn.primary:hover { opacity: .88; }
 .btn.ghost { border-color: var(--line); color: var(--fg); background: var(--card); }
 .btn.ghost:hover { border-color: var(--muted); }
-nav .btn { color: var(--bg); }
 .ico.solid { fill: currentColor; stroke: none; }
-.gh { display: inline-flex; align-items: center; gap: 7px; }
-.gh .ico { width: 18px; height: 18px; }
 [data-github][hidden] { display: none; }
 .getapp { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .getapp .ico { width: 17px; height: 17px; }
@@ -338,12 +342,14 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
 @media (max-width: 640px) {
   body { font-size: 16px; }
   .player { aspect-ratio: 9 / 16; max-width: 420px; margin: 0 auto; }
-  nav { gap: 14px; }
-  nav .btn { padding: 8px 13px; }
-  nav a:not(.btn):not(.gh):not([href="#pricing"]):not([href^="https://docs."]) { display: none; }  /* keep Pricing (the only way to the plans) and Docs */
+  header { gap: 10px; }
+  nav a { padding: 6px 7px; }
+  nav a:not([href="#pricing"]):not([href^="https://docs."]) { display: none; }  /* keep Pricing (the only way to the plans) and Docs */
+  .actions { gap: 4px; }
+  .nb.gh { padding: 0 8px; }
   .gh span:not(.stars) { display: none; }
   .brand { white-space: nowrap; }
-  @media (max-width: 480px) { nav { gap: 12px; } nav .gh { display: none; } }  /* GitHub is in the footer too */
+  @media (max-width: 480px) { .nb.gh { display: none; } }  /* GitHub is in the footer too */
   @media (max-width: 359px) { .brand { font-size: 0; gap: 0; } }  /* icon only; the name stays for screen readers */
   .types, .features, .plans { grid-template-columns: 1fr; }
   section { padding: 64px 0; }
@@ -403,9 +409,11 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
       <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
       <nav>
         <a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://docs.agent-ping.com">Docs</a>
-        <a class="gh" data-github hidden href="https://github.com/Froredion/agent-ping" aria-label="Agent Ping on GitHub"><svg class="ico solid"><use href="#i-github"/></svg><span>GitHub</span></a>
-        <a class="btn primary" href="#install">Install</a>
       </nav>
+      <div class="actions">
+        <a class="nb gh" data-github hidden href="https://github.com/Froredion/agent-ping" aria-label="Agent Ping on GitHub"><svg class="ico solid"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a class="nb go" href="#install">Install</a>
+      </div>
     </header>
   </div>
 </div>
@@ -816,10 +824,6 @@ const showGitHub = (repo) => fetch(`https://api.github.com/repos/${repo}`)
     label.classList.add("stars");
   }).catch(() => {});
 showGitHub("Froredion/agent-ping");
-
-// Sticky header border once scrolled.
-const bar = document.getElementById("top");
-addEventListener("scroll", () => bar.classList.toggle("scrolled", scrollY > 8), { passive: true });
 
 // Today's date on the lock screen.
 document.querySelector("[data-date]").textContent =
