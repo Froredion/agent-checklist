@@ -1,4 +1,4 @@
-import { formatDuration, type AlertEvent } from './alerts';
+import { formatDuration, rememberAlerts, type AlertEvent } from './alerts';
 import { supabase } from './supabase';
 
 /** Checked items are deleted this long after they were checked (purge_old_events). */
@@ -123,7 +123,7 @@ export function cachedItemAlerts(id: string): AlertEvent[] | null {
 export async function loadItemAlerts(id: string): Promise<{ data: AlertEvent[] | null; error: string | null }> {
   const { data, error } = await supabase.rpc('checklist_item_alerts', { p_item_id: id });
   if (error) return { data: null, error: error.message };
-  const alerts = (data ?? []) as AlertEvent[];
+  const alerts = rememberAlerts((data ?? []) as AlertEvent[]);
   lastItemAlerts.set(id, alerts);
   return { data: alerts, error: null };
 }

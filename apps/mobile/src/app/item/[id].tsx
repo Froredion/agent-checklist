@@ -11,6 +11,7 @@ import { Button, Notice, Row, Section } from '@/components/ui';
 import {
   ARCHIVE_DAYS,
   alertTitle,
+  openable,
   openSessionLink,
   relativeTime,
   setArchived,
@@ -18,6 +19,7 @@ import {
   toolName,
   type AlertEvent,
   type Machine,
+  rememberMachines,
 } from '@/lib/alerts';
 import {
   CHECKED_DAYS,
@@ -108,7 +110,7 @@ export default function ItemScreen() {
       .select('id, name, platform, last_seen_at, revoked_at')
       .then((ma) => {
         if (ma.error) failed ??= ma.error.message;
-        else setMachines(Object.fromEntries((ma.data as Machine[]).map((m) => [m.id, m])));
+        else setMachines(Object.fromEntries(rememberMachines(ma.data as Machine[]).map((m) => [m.id, m])));
       });
     const listDone = Promise.all([loadChecklist(), loadItemOrder()]).then(([list]) => {
       if (list.error) {
@@ -342,12 +344,13 @@ export default function ItemScreen() {
   const attention = item ? itemAttention(item) : null;
   const suggestion = item && !attention ? doneSuggestion(item) : null;
   const running = item && !item.checked_at ? runningText(item.running_since, now) : null;
-  // A session row opens its newest kept alert (where its link and note are), else its link. Alerts go after 30 days,
-  // archived ones after ARCHIVE_DAYS, so on a long-lived item there may be neither: say so rather than do nothing.
+  // A session row opens the session itself when it has a link (as an alert card's Open does), else its newest kept
+  // alert. Alerts go after 30 days, archived ones after ARCHIVE_DAYS, so on a long-lived item there may be neither:
+  // say so rather than do nothing.
   function openSession(s: ChecklistSession) {
+    if (s.link && openable(s.link)) return openSessionLink(s.link).catch(() => setError("Couldn't open the session."));
     const id = s.event_id ?? s.latest_event_id;
     if (id) return router.push({ pathname: '/alert/[id]', params: { id } });
-    if (s.link) return openSessionLink(s.link).catch(() => setError("Couldn't open the session."));
     setError(
       `No alerts from this session are kept any more (archived ones go after ${ARCHIVE_DAYS} days), so there's ` +
         'nothing to open here.',
@@ -554,6 +557,7 @@ export default function ItemScreen() {
                     .join(' · ')}
                   last={i === item.sessions.length - 1}
                   onPress={() => openSession(s)}
+                  accessibilityHint={s.link ? 'Opens the session' : "Opens the session's newest alert"}
                 />
               ))}
             </Section>

@@ -107,6 +107,33 @@ export function filterName(machine: Machine | null, project: string | null): str
   return project ?? machine?.name ?? null;
 }
 
+// Every alert and computer any screen has loaded, kept in memory so an alert's page draws at once from the row that
+// was tapped and refreshes behind it, instead of a spinner until its own two requests come back.
+const seenAlerts = new Map<string, AlertEvent>();
+const seenMachines = new Map<string, Machine>();
+
+/** Remembers alerts a screen loaded, for the alert page to start from. Returns them as given. */
+export function rememberAlerts<T extends AlertEvent>(events: T[]): T[] {
+  for (const e of events) seenAlerts.set(e.id, e);
+  return events;
+}
+
+/** The alert as some screen last loaded it, or null. */
+export function cachedAlert(id: string): AlertEvent | null {
+  return seenAlerts.get(id) ?? null;
+}
+
+/** Remembers computers a screen loaded, for the alert page to start from. Returns them as given. */
+export function rememberMachines<T extends Machine>(machines: T[]): T[] {
+  for (const m of machines) seenMachines.set(m.id, m);
+  return machines;
+}
+
+/** The computer as some screen last loaded it, or null. */
+export function cachedMachine(id: string): Machine | null {
+  return seenMachines.get(id) ?? null;
+}
+
 /** Load the list's alerts, which are the open ones (handled ones are in the archive): the newest, plus any older
  * ones still waiting on the user, so that a run of finished alerts can't push a question off the end of the list.
  * With a filter, the newest that match it too, so a busier computer or project can't empty the list when filtering
@@ -136,7 +163,7 @@ export async function loadAlerts(filter: AlertFilter = {}) {
   const byId = new Map(
     [...(recent.data ?? []), ...(waiting.data ?? []), ...(matched?.data ?? [])].map((e) => [e.id, e as AlertEvent]),
   );
-  return { data: [...byId.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)) };
+  return { data: rememberAlerts([...byId.values()].sort((a, b) => b.created_at.localeCompare(a.created_at))) };
 }
 
 const TOOLS: Record<string, string> = {
@@ -403,7 +430,7 @@ export async function loadArchive() {
   const all = [...(archived.data ?? []), ...(handled.data ?? [])] as AlertEvent[];
   // Compared as times: the two columns can come back with different precision.
   const at = (e: AlertEvent) => new Date(leftListAt(e)).getTime();
-  return { data: all.sort((a, b) => at(b) - at(a)).slice(0, ARCHIVE_SHOWN) };
+  return { data: rememberAlerts(all.sort((a, b) => at(b) - at(a)).slice(0, ARCHIVE_SHOWN)) };
 }
 
 /** The day an archived alert will be deleted, e.g. "Mon, Nov 10". */

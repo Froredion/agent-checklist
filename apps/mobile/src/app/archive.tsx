@@ -16,6 +16,7 @@ import {
   showAlertMenu,
   type AlertEvent,
   type Machine,
+  rememberMachines,
 } from '@/lib/alerts';
 import { isComputer } from '@/lib/device';
 import { pageWidth } from '@/lib/layout';
@@ -51,7 +52,7 @@ export default function Archive() {
     } else {
       setError(null);
       setEvents(ev.data!);
-      setMachines(Object.fromEntries((ma.data as Machine[]).map((m) => [m.id, m])));
+      setMachines(Object.fromEntries(rememberMachines(ma.data as Machine[]).map((m) => [m.id, m])));
     }
     setNow(Date.now());
     setLoaded(true);

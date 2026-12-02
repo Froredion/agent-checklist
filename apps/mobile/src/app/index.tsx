@@ -25,6 +25,7 @@ import {
   showAlertMenu,
   type AlertEvent,
   type Machine,
+  rememberMachines,
 } from '@/lib/alerts';
 import { confirm } from '@/lib/confirm';
 import { inDesktopApp, openLink, setOpenCount } from '@/lib/desktop';
@@ -88,7 +89,7 @@ export default function Alerts() {
       setError(null);
       setEvents(ev.data!);
       clearStaleNotifications();
-      setMachines(Object.fromEntries((ma.data as Machine[]).map((m) => [m.id, m])));
+      setMachines(Object.fromEntries(rememberMachines(ma.data as Machine[]).map((m) => [m.id, m])));
     }
     setNow(Date.now());
     setLoaded(true);

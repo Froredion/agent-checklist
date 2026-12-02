@@ -7,6 +7,10 @@ import { Button, Notice, Section } from '@/components/ui';
 import {
   ALERT_COLUMNS,
   alertTitle,
+  cachedAlert,
+  cachedMachine,
+  rememberAlerts,
+  rememberMachines,
   deletionDate,
   formatDuration,
   NOTE_MAX,
@@ -38,33 +42,41 @@ export function AlertDetail({
 }) {
   const c = useColors();
   const scheme = useScheme();
-  const [event, setEvent] = useState<AlertEvent | null>(null);
-  const [machine, setMachine] = useState<Machine | null>(null);
+  // What the tapped row already showed, so the page draws at once; load() refreshes it.
+  const [event, setEvent] = useState<AlertEvent | null>(() => cachedAlert(id));
+  const [machine, setMachine] = useState<Machine | null>(() => {
+    const e = cachedAlert(id);
+    return e ? cachedMachine(e.machine_id) : null;
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(() => cachedAlert(id)?.session_note ?? '');
   const [savingNote, setSavingNote] = useState(false);
   // The note field is filled once per alert, so a reload (the pane follows the list) can't wipe what's being typed.
-  const noteFor = useRef<string | null>(null);
+  const noteFor = useRef<string | null>(cachedAlert(id)?.id ?? null);
 
   const load = useCallback(async () => {
+    // The alert's computer is fetched alongside it when a screen already said which one it is, not after it.
+    const knownMachine = cachedAlert(id)?.machine_id;
+    const machineQuery = (machineId: string) =>
+      supabase.from('machines').select('id, name, platform, last_seen_at, revoked_at').eq('id', machineId).maybeSingle();
+    const early = knownMachine ? machineQuery(knownMachine) : null;
     const { data, error: err } = await supabase.from('events').select(ALERT_COLUMNS).eq('id', id).maybeSingle();
     setError(null);
     if (err) return setError(errorText("Couldn't load this alert", err.message));
     // Gone: purged after its retention, or archived over 7 days ago.
-    if (!data) return setError('This alert is no longer available.');
-    const e = data as AlertEvent;
+    if (!data) {
+      setEvent(null);
+      return setError('This alert is no longer available.');
+    }
+    const e = rememberAlerts([data as AlertEvent])[0];
     setEvent(e);
     if (noteFor.current !== e.id) {
       noteFor.current = e.id;
       setNote(e.session_note ?? '');
     }
-    const { data: m } = await supabase
-      .from('machines')
-      .select('id, name, platform, last_seen_at, revoked_at')
-      .eq('id', e.machine_id)
-      .maybeSingle();
-    setMachine((m as Machine | null) ?? null);
+    const { data: m } = await (early && knownMachine === e.machine_id ? early : machineQuery(e.machine_id));
+    setMachine(m ? rememberMachines([m as Machine])[0] : null);
   }, [id]);
 
   // On focus, and again whenever the list reloads (refreshKey) so the pane shows it handled.
