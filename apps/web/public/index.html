@@ -67,6 +67,8 @@ nav a:hover { color: var(--fg); }
 .nb.gh { font-variant-numeric: tabular-nums; }
 .nb.gh:hover { background: var(--bg-2); }
 .nb.gh .ico { width: 17px; height: 17px; }
+.nb.gh .stars { font-weight: 500; color: var(--muted); padding-left: 8px; border-left: 1px solid var(--line); }
+.nb.gh .stars i { font-style: normal; color: var(--fg); }
 .nb.go { background: var(--accent); border-color: var(--accent-strong); color: var(--on-accent); }
 .nb.go:hover { filter: brightness(1.08); }
 .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 15px;
@@ -76,7 +78,6 @@ nav a:hover { color: var(--fg); }
 .btn.ghost { border-color: var(--line); color: var(--fg); background: var(--card); }
 .btn.ghost:hover { border-color: var(--muted); }
 .ico.solid { fill: currentColor; stroke: none; }
-[data-github][hidden] { display: none; }
 .getapp { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .getapp .ico { width: 17px; height: 17px; }
 .getapp .label { flex-basis: 100%; font-size: 13.5px; color: var(--muted); margin-bottom: -2px; }
@@ -347,7 +348,8 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
   nav a:not([href="#pricing"]):not([href^="https://docs."]) { display: none; }  /* keep Pricing (the only way to the plans) and Docs */
   .actions { gap: 4px; }
   .nb.gh { padding: 0 8px; }
-  .gh span:not(.stars) { display: none; }
+  .gh span { display: none; }
+  .nb.gh .stars { padding-left: 0; border-left: 0; }
   .brand { white-space: nowrap; }
   @media (max-width: 480px) { .nb.gh { display: none; } }  /* GitHub is in the footer too */
   @media (max-width: 359px) { .brand { font-size: 0; gap: 0; } }  /* icon only; the name stays for screen readers */
@@ -411,7 +413,7 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
         <a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://docs.agent-ping.com">Docs</a>
       </nav>
       <div class="actions">
-        <a class="nb gh" data-github hidden href="https://github.com/Froredion/agent-ping" aria-label="Agent Ping on GitHub"><svg class="ico solid"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a class="nb gh" href="https://github.com/Froredion/agent-ping" aria-label="Agent Ping on GitHub"><svg class="ico solid"><use href="#i-github"/></svg><span>GitHub</span><b class="stars" hidden>★ <i></i></b></a>
         <a class="nb go" href="#install">Install</a>
       </div>
     </header>
@@ -778,7 +780,7 @@ Open https://agent-ping.com/activate and enter this code:
   <div class="wrap">
     <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
     <span>Works with Claude Code, Codex, Gemini CLI, opencode, Cursor, builds, tests and scripts · Open source</span>
-    <div class="links"><a href="https://docs.agent-ping.com">Docs</a><a data-github hidden href="https://github.com/Froredion/agent-ping">GitHub</a><a href="/billing">Billing</a><a href="/privacy">Privacy</a><a href="/support">Support</a></div>
+    <div class="links"><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a><a href="/billing">Billing</a><a href="/privacy">Privacy</a><a href="/support">Support</a></div>
   </div>
 </footer>
 
@@ -811,18 +813,28 @@ if (os) document.querySelectorAll("[data-getapp]").forEach((box) => {
   if (box.hasAttribute("data-hero")) box.querySelector(`[data-desktop]:not([data-desktop="${os}"])`).hidden = true;
 });
 
-// GitHub links stay hidden until GitHub answers for the repo, which it won't while it's private (404).
-// Then they appear, and the header shows the stars (114.6K), or just "GitHub" at 0.
-const showGitHub = (repo) => fetch(`https://api.github.com/repos/${repo}`)
-  .then((r) => r.ok ? r.json() : null)
-  .then((r) => {
-    if (!r) return;
-    document.querySelectorAll("[data-github]").forEach((a) => { a.hidden = false; });
-    if (!r.stargazers_count) return;
-    const label = document.querySelector(".gh span");
-    label.textContent = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(r.stargazers_count);
-    label.classList.add("stars");
-  }).catch(() => {});
+// The header's GitHub button shows the star count. GitHub allows 60 unauthenticated requests an hour per IP, so the
+// count is kept in localStorage for 10 minutes; a failed fetch shows the last count we had, or none.
+const showStars = (n) => {
+  if (typeof n !== "number") return;
+  const box = document.querySelector(".gh .stars");
+  box.querySelector("i").textContent = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  box.hidden = false;
+};
+const showGitHub = (repo) => {
+  const key = `gh-stars:${repo}`;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
+  if (cached) showStars(cached.n);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return;
+  fetch(`https://api.github.com/repos/${repo}`)
+    .then((r) => r.ok ? r.json() : null)
+    .then((r) => {
+      if (!r) return;
+      showStars(r.stargazers_count);
+      try { localStorage.setItem(key, JSON.stringify({ n: r.stargazers_count, at: Date.now() })); } catch {}
+    }).catch(() => {});
+};
 showGitHub("Froredion/agent-ping");
 
 // Today's date on the lock screen.
