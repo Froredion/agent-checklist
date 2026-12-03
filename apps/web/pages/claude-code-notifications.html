@@ -1,0 +1,63 @@
+title: Get a phone notification when Claude Code finishes or needs permission
+description: How to get a push notification on your iPhone or Android when Claude Code finishes a task, fails, or stops for a permission prompt, question or plan approval. One command with Agent Ping, or a hand-written hook with ntfy.
+updated: 2026-12-03
+---
+<h1>Get a phone notification when Claude Code finishes or needs you</h1>
+<p class="lede">Install Agent Ping with one command and your phone buzzes whenever a Claude Code session finishes, fails, or stops for a permission prompt, a question or a plan to approve. It's free for one computer and one phone.</p>
+
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>On Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+
+<h2>What the installer does</h2>
+<ol>
+  <li>Installs the <code>agentping</code> CLI and checks the download's checksum.</li>
+  <li>Asks you to approve the computer: enter a short code at agent-ping.com/activate, or tap the push on your phone. Each computer gets its own token, which you can revoke.</li>
+  <li>Adds hooks to <code>~/.claude/settings.json</code>, plus a background watcher that catches the prompts Claude Code's hooks miss. It does the same for Codex, Gemini CLI, opencode and Cursor if they're installed.</li>
+  <li>Sends a test alert.</li>
+</ol>
+
+<h2>Which moments you get pinged for</h2>
+<table>
+  <tr><th>Alert</th><th>When</th></tr>
+  <tr><td>✅ Finished</td><td>Claude Code's turn is over, in the terminal or the Claude desktop app.</td></tr>
+  <tr><td>⏳ Needs you</td><td>A permission prompt, a question, or a plan waiting for approval.</td></tr>
+  <tr><td>❌ Failed</td><td>A command wrapped in <code>agentping run -- &lt;command&gt;</code> exits non-zero.</td></tr>
+</table>
+<p>Every alert names the computer, the project folder and the session, so with eight tabs open you know which one is calling. If you answer at the computer first, the alert is dropped; if it already reached your phone, it clears itself.</p>
+
+<h2>Over SSH or on a remote Linux VM</h2>
+<p>Run the same install command on the VM. Alerts come from the VM's own Claude Code sessions and reach your phone wherever you are; nothing needs to be open on your laptop. Each machine shows up by name.</p>
+
+<h2>Doing it by hand instead: a Stop hook and ntfy</h2>
+<p>If you'd rather not install anything, Claude Code's own hooks can send a push through <a href="https://ntfy.sh">ntfy</a>, which is free. Subscribe to a long random topic in the ntfy app, then add this to <code>~/.claude/settings.json</code>:</p>
+<pre><code>{
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command",
+      "command": "curl -s -d 'Claude Code finished' ntfy.sh/YOUR-RANDOM-TOPIC" }] }],
+    "Notification": [{ "hooks": [{ "type": "command",
+      "command": "curl -s -d 'Claude Code needs you' ntfy.sh/YOUR-RANDOM-TOPIC" }] }]
+  }
+}</code></pre>
+<p>This works, and it's the right choice for one machine and one agent. What you give up: anyone who guesses the topic can read it, every alert says the same thing (no project or session name), alerts you've already answered still arrive, some prompts don't fire the <code>Notification</code> hook, and you redo it on every computer and for every other agent.</p>
+
+<h2>Agent Ping vs a hand-written hook</h2>
+<table>
+  <tr><th></th><th>Agent Ping</th><th>Hook + ntfy</th></tr>
+  <tr><td>Setup</td><td>One command per computer</td><td>Edit settings.json per computer and per agent</td></tr>
+  <tr><td>Says which session</td><td>Computer, project, session name, how long it took</td><td>Whatever you script</td></tr>
+  <tr><td>Questions and plan approvals</td><td>Yes, plus a watcher for prompts hooks miss</td><td>Only what the Notification hook fires on</td></tr>
+  <tr><td>Clears when you answer</td><td>Yes</td><td>No</td></tr>
+  <tr><td>Codex, Gemini CLI, opencode, Cursor</td><td>Same install</td><td>Separate config each</td></tr>
+  <tr><td>Checklist of every session</td><td>Yes</td><td>No</td></tr>
+  <tr><td>Price</td><td>Free for 1 computer + 1 phone, 250 alerts a day; $6/month per person for unlimited</td><td>Free (ntfy.sh), or self-host</td></tr>
+</table>
+
+<h2>Questions</h2>
+<h3>Does it work with the Claude desktop app and the VS Code extension?</h3>
+<p>The hooks live in <code>~/.claude/settings.json</code>, which Claude Code reads in the terminal, the IDE extensions and the Claude desktop app's Code tab.</p>
+<h3>Does my code leave my machine?</h3>
+<p>No. An alert carries the computer's name, the project folder's name, the tool, how long it took, the session's title and what it's waiting on (for example the question, or up to 200 characters of the command it wants to run). <code>agentping config set alert-details off</code> sends neither text.</p>
+<h3>Can I reply from my phone?</h3>
+<p>Alerts can open the session: with Claude Code Remote Control they link straight to it in the Claude app. See <a href="https://docs.agent-ping.com/remote-link">Chat from your phone</a>. You can also <a href="https://docs.agent-ping.com/start-a-session">start a new session</a> on one of your computers from the Agent Ping app.</p>
+<h3>Is it free?</h3>
+<p>Yes for one computer and one phone, with 250 alerts a day and no time limit. See <a href="/pricing">pricing</a>.</p>

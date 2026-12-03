@@ -1,0 +1,33 @@
+title: Notifications for Codex CLI, Gemini CLI, opencode and Cursor
+description: Get a push notification on your phone or desktop when Codex CLI, Gemini CLI, opencode or Cursor's agent finishes or is waiting for approval. One install covers all of them, on macOS, Linux and Windows.
+updated: 2026-12-03
+---
+<h1>Notifications for Codex, Gemini CLI, opencode and Cursor</h1>
+<p class="lede">Agent Ping sends a push to your iPhone, Android phone, Mac or Windows desktop when a Codex, Gemini CLI, opencode or Cursor session finishes or stops for approval. One install command finds every agent on the computer and sets each one up. Free for one computer and one phone.</p>
+
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Installed another agent later? Run <code>agentping install</code> again.</p>
+
+<h2>What each agent gets</h2>
+<table>
+  <tr><th>Agent</th><th>Finished</th><th>Needs you</th><th>Where Agent Ping hooks in</th></tr>
+  <tr><td>Codex CLI</td><td>Yes</td><td>Approvals</td><td><code>notify</code> and hooks in <code>~/.codex</code>, plus a log watcher</td></tr>
+  <tr><td>Gemini CLI</td><td>Yes</td><td>Approvals</td><td>Hooks in <code>~/.gemini/settings.json</code></td></tr>
+  <tr><td>opencode</td><td>Yes</td><td>Permissions and questions</td><td>A plugin in <code>~/.config/opencode/plugins/</code></td></tr>
+  <tr><td>Cursor (<code>cursor-agent</code> and the editor's agent)</td><td>Yes</td><td>Not yet: Cursor has no hook for it</td><td><code>~/.cursor/hooks.json</code></td></tr>
+  <tr><td>Claude Code</td><td>Yes</td><td>Approvals, questions, plans</td><td><a href="/claude-code-notifications">Details</a></td></tr>
+  <tr><td>Any command</td><td colspan="2">Finished or failed, with <code>agentping run -- npm test</code></td><td>Nothing to configure</td></tr>
+</table>
+<p>Two limits worth knowing: Gemini CLI runs hooks only in folders you've trusted, and Cursor doesn't run its stop hook for headless <code>cursor-agent -p</code> runs.</p>
+
+<h2>Free Codex notifications on Android</h2>
+<p>Install the CLI on the computer that runs Codex, then the <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Agent Ping app from Google Play</a>. The free plan covers one computer and one phone with 250 alerts a day, no card. Prefer no account at all? Codex's <code>notify</code> setting can run a script that posts to <a href="https://ntfy.sh">ntfy</a>; you'll write the script yourself and it won't cover approval prompts that <code>notify</code> doesn't fire for.</p>
+
+<h2>Many sessions at once</h2>
+<p>Every alert names the computer, the project folder, the agent and the session, for example "MacBook-Pro needs you · api · Codex in iTerm". The Agent Ping app and desktop app also keep a checklist of what each session is working on, sorted into running, looks done and needs a release, so you can see which one is waiting on you without checking every tab.</p>
+
+<h2>Long builds and tests</h2>
+<pre><code>agentping run -- npm run test:e2e</code></pre>
+<p>Pings when the command exits, and marks it failed when the exit code isn't zero. With a seat, alerts can go to email as well.</p>
+
+<p>See also: <a href="/compare">how Agent Ping compares with ntfy, Pushover, Pushary, Happy and Omnara</a>, and <a href="/pricing">pricing</a>.</p>

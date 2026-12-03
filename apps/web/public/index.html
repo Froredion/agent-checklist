@@ -364,6 +364,34 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://agent-ping.com/#org",
+      "name": "Agent Ping",
+      "url": "https://agent-ping.com/",
+      "logo": "https://agent-ping.com/app-icon.png",
+      "sameAs": ["https://github.com/Froredion/agent-ping", "https://docs.agent-ping.com"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Agent Ping",
+      "url": "https://agent-ping.com/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Linux, Windows, iOS, Android",
+      "description": "Push notifications to your phone, desktop or email when Claude Code, Codex, Gemini CLI, opencode, Cursor or any shell command finishes, fails or needs your input, plus a checklist of what every coding agent session is working on. One CLI install sets up the hooks.",
+      "publisher": {"@id": "https://agent-ping.com/#org"},
+      "offers": [
+        {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "1 computer and 1 phone, 250 alerts a day, 7 days of history"},
+        {"@type": "Offer", "name": "Seat", "price": "6", "priceCurrency": "USD", "description": "Per person per month ($60 a year): unlimited alerts, computers and phones, email alerts, 60 days of history"}
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <!-- Lucide icons (ISC), inlined as a sprite. -->
@@ -778,7 +806,7 @@ Open https://agent-ping.com/activate and enter this code:
   <div class="wrap">
     <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
     <span>Works with Claude Code, Codex, Gemini CLI, opencode, Cursor, builds, tests and scripts · Open source</span>
-    <div class="links"><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a><a href="/billing">Billing</a><a href="/privacy">Privacy</a><a href="/support">Support</a></div>
+    <div class="links"><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a><a href="/billing">Billing</a><a href="/privacy">Privacy</a><a href="/support">Support</a></div>
   </div>
 </footer>
 

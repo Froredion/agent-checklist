@@ -1,0 +1,26 @@
+# Agent Ping
+
+> Agent Ping sends a push notification to your phone (iPhone and Android), your Mac or Windows desktop, or your email when a Claude Code, Codex, Gemini CLI, opencode or Cursor session finishes, fails or needs your input (a permission prompt, a question or a plan to approve). It also keeps a checklist of what every coding agent session is working on and names each session for its work. One command installs the CLI and adds the hooks. Free for one computer and one phone.
+
+- Install (macOS, Linux): `curl -fsSL https://agent-ping.com/install.sh | sh`
+- Install (Windows PowerShell): `irm https://agent-ping.com/install.ps1 | iex`
+- The installer adds hooks to Claude Code (`~/.claude/settings.json`), Codex (`~/.codex`), Gemini CLI (`~/.gemini/settings.json`), opencode (a plugin) and Cursor (`~/.cursor/hooks.json`), whichever are installed, then asks you to approve the computer at https://agent-ping.com/activate. A background watcher catches the prompts Claude Code's and Codex's hooks miss.
+- "Needs you" alerts cover permission prompts, questions and plans in Claude Code, approvals in Codex and Gemini CLI, permissions and questions in opencode. Cursor sends finished and failed only (it has no hook for prompts).
+- An alert you already answered at the computer is dropped, and one on your phone clears itself once you answer.
+- From the phone app you can open the session (Claude Code Remote Control and other remote UIs) and start a new Claude Code session on one of your computers.
+- Any other long command: `agentping run -- npm test` pings when it finishes or fails.
+- Works over SSH and on remote Linux VMs: install on the VM, alerts go to your phone.
+- Free: $0, 1 computer and 1 phone, 250 alerts a day, 7 days of history, no card, no time limit.
+- Seat: $6 per person per month or $60 a year. Unlimited alerts, computers and phones, email alerts, 60 days of history, team seats you can hand out.
+- The checklist and session names run on the coding agent already on your computer, under your own account: no API key, no extra cost. Your code and full conversations never leave your machine.
+- Open source: https://github.com/Froredion/agent-ping
+
+## Pages
+
+- [Home](https://agent-ping.com/): features, pricing, FAQ
+- [Pricing](https://agent-ping.com/pricing): plans and limits as text
+- [Claude Code notifications](https://agent-ping.com/claude-code-notifications): get a phone alert when Claude Code finishes or needs permission
+- [Codex notifications](https://agent-ping.com/codex-notifications): the same for Codex CLI, Gemini CLI, opencode and Cursor
+- [Compare](https://agent-ping.com/compare): Agent Ping vs ntfy, Pushover, Happy, Omnara, Claude Code Remote Control and hand-written hooks
+- [Docs](https://docs.agent-ping.com): install, supported agents, checklist, chat from your phone, start a session from your phone
+- [Source on GitHub](https://github.com/Froredion/agent-ping)
