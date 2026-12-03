@@ -17,10 +17,10 @@ import (
 	"time"
 )
 
-const checklistUsage = `agentping checklist: the Agent Ping checklist of what your sessions are working on, one list per project.
+const checklistUsage = `agentping checklist: the Agent Checklist checklist of what your sessions are working on, one list per project.
 
 Items are normally added by the AI on this computer when a session sends its first alert. Use this when that didn't
-happen, or to add an item yourself. Only the person checks items off, in the Agent Ping app; this command can't.
+happen, or to add an item yourself. Only the person checks items off, in the Agent Checklist app; this command can't.
 
 Usage:
   agentping checklist list [--all | --project NAME] [--json]
@@ -34,7 +34,7 @@ Usage:
       TITLE          what the work is, as a short task: "Add dark mode to settings", not "Session 4" (120 characters max)
       --description  one or two sentences on what the work is and what done looks like (300 characters max)
       --project      the project it belongs to; defaults to this folder's name, which is what alerts use. A session
-                     already known to Agent Ping always uses its own project.
+                     already known to Agent Checklist always uses its own project.
       --move         the session is already on another item: move it here (from its latest alert on)
       --no-session   add the item only, without putting this session on it
       --session TOOL:ID  a session other than the one you're in (TOOL is claude or codex)

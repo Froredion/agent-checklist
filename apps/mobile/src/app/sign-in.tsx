@@ -77,7 +77,7 @@ export default function SignIn() {
         contentContainerStyle={[styles.container, { paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24 }]}>
         <View style={styles.hero}>
           <Image source={require('../../assets/ios-light.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-          <Text style={[styles.title, { color: c.text }]}>Agent Ping</Text>
+          <Text style={[styles.title, { color: c.text }]}>Agent Checklist</Text>
           <Text style={[styles.subtitle, { color: c.secondary }]}>
             Get a ping when a Claude Code, Codex, Gemini CLI, opencode or Cursor session on your computer finishes, needs you, or fails.
           </Text>

@@ -23,7 +23,7 @@ func validSessionLink(link string) bool {
 }
 
 // sessionLinkEnv lets whatever started a session say where it opens, so a viewer, wrapper or phone app needs nothing
-// in config.json and Agent Ping needs to know nothing about it. It takes the same placeholders as a template.
+// in config.json and Agent Checklist needs to know nothing about it. It takes the same placeholders as a template.
 const sessionLinkEnv = "AGENTPING_SESSION_LINK"
 
 // sessionLinkTools are the tools a template can be set for: what Event.Tool says.

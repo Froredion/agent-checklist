@@ -36,7 +36,7 @@ export default function Scan() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.below}>
         <Text style={[styles.body, { color: c.secondary }]}>
-          Agent Ping uses the camera only to read the QR code your computer shows. You can also enter the code by hand.
+          Agent Checklist uses the camera only to read the QR code your computer shows. You can also enter the code by hand.
         </Text>
         {permission.canAskAgain ? (
           <Button title="Allow the camera" onPress={requestPermission} />
@@ -58,7 +58,7 @@ export default function Scan() {
       />
       <View style={styles.below}>
         {wrongCode ? (
-          <Notice tone="error">That isn’t an Agent Ping code. Point the camera at the one in your terminal.</Notice>
+          <Notice tone="error">That isn’t an Agent Checklist code. Point the camera at the one in your terminal.</Notice>
         ) : (
           <Text style={[styles.body, { color: c.secondary }]}>
             Point the camera at the QR code in your terminal. To get one, run the install command, or `agentping login` if

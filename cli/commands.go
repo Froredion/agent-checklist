@@ -166,7 +166,7 @@ func status() error {
 	case desktopStatus() == "authorized" || desktopStatus() == "provisional":
 		fmt.Println("Desktop:   alerts show on this computer too")
 	case desktopStatus() == "denied":
-		fmt.Println("Desktop:   turned off for Agent Ping in the system's notification settings")
+		fmt.Println("Desktop:   turned off for Agent Checklist in the system's notification settings")
 	default:
 		fmt.Println("Desktop:   not set up (agentping config set desktop-notifications on)")
 	}
@@ -175,8 +175,8 @@ func status() error {
 	}
 	if loadToken(cfg) != "" {
 		fmt.Println("\nAdd another computer by running this there:")
-		fmt.Println("  macOS, Linux:  curl -fsSL https://agent-ping.com/install.sh | sh")
-		fmt.Println("  Windows:       irm https://agent-ping.com/install.ps1 | iex")
+		fmt.Println("  macOS, Linux:  curl -fsSL https://agent-checklist.com/install.sh | sh")
+		fmt.Println("  Windows:       irm https://agent-checklist.com/install.ps1 | iex")
 	}
 	return nil
 }

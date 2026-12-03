@@ -23,7 +23,7 @@ func TestStatusShowsHowToAddAComputerOnceSignedIn(t *testing.T) {
 	if err != nil {
 		t.Fatalf("status: %v %s", err, out)
 	}
-	for _, want := range []string{hint, "curl -fsSL https://agent-ping.com/install.sh | sh", "irm https://agent-ping.com/install.ps1 | iex"} {
+	for _, want := range []string{hint, "curl -fsSL https://agent-checklist.com/install.sh | sh", "irm https://agent-checklist.com/install.ps1 | iex"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("signed in: want %q: %s", want, out)
 		}

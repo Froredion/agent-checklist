@@ -20,8 +20,8 @@ import (
 func login(args []string) error {
 	fs := flag.NewFlagSet("login", flag.ExitOnError)
 	name := fs.String("name", "", "name for this computer (default: its computer name)")
-	email := fs.String("email", "", "your Agent Ping email, to approve from the app on your phone")
-	pair := fs.String("pair", "", "the code in a link from the Agent Ping app; connects without asking for approval")
+	email := fs.String("email", "", "your Agent Checklist email, to approve from the app on your phone")
+	pair := fs.String("pair", "", "the code in a link from the Agent Checklist app; connects without asking for approval")
 	fs.Parse(args)
 
 	cfg := loadConfig()
@@ -30,7 +30,7 @@ func login(args []string) error {
 	}
 	askEmail := func() {
 		if *email == "" && isTerminal(os.Stdin) {
-			fmt.Print("Your Agent Ping email, to approve from a notification on your phone (Enter to use a QR code instead): ")
+			fmt.Print("Your Agent Checklist email, to approve from a notification on your phone (Enter to use a QR code instead): ")
 			line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 			*email = strings.TrimSpace(line)
 		}
@@ -171,7 +171,7 @@ func showApproval(code deviceCode, notified bool) {
 	}
 	switch {
 	case notified:
-		fmt.Printf("Or tap the notification in the Agent Ping app if it shows this code:\n\n    %s\n\n"+
+		fmt.Printf("Or tap the notification in the Agent Checklist app if it shows this code:\n\n    %s\n\n"+
 			"No phone? Open %s and enter the code.\n", code.UserCode, code.VerificationURI)
 	case scannable:
 		fmt.Printf("No phone? Open %s\nCheck that it shows this code:\n\n    %s\n\n",
@@ -202,7 +202,7 @@ func confirmPairing(cfg Config, code string, in io.Reader) (bool, error) {
 	if st != 200 || preview.Email == "" {
 		return false, nil
 	}
-	fmt.Printf("This link connects this computer to the Agent Ping account:\n\n    %s\n\n"+
+	fmt.Printf("This link connects this computer to the Agent Checklist account:\n\n    %s\n\n"+
 		"Its alerts, with session titles and the commands waiting for approval, will go to that account.\n"+
 		"Is this your account? [y/N] ", preview.Email)
 	line, _ := bufio.NewReader(in).ReadString('\n')
@@ -240,7 +240,7 @@ func logout() error {
 		return err
 	}
 	if name != "" {
-		fmt.Printf("✓ Forgot the token for %q. Remove the computer in the Agent Ping app to revoke it.\n", name)
+		fmt.Printf("✓ Forgot the token for %q. Remove the computer in the Agent Checklist app to revoke it.\n", name)
 	} else {
 		fmt.Println("✓ Logged out.")
 	}

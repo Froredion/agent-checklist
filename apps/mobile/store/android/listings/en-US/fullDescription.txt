@@ -1,4 +1,4 @@
-Agent Ping tells you when an AI coding session on your computer finishes, needs your input, or fails, so you can step away from the screen without babysitting it.
+Agent Checklist tells you when an AI coding session on your computer finishes, needs your input, or fails, so you can step away from the screen without babysitting it.
 
 Install the free agentping command-line tool on your Mac, Windows or Linux computer and sign in. It hooks into Claude Code and Codex, and every time a session stops or asks for approval you get a push notification on your phone with the project, the app and the tab it's in.
 
@@ -8,4 +8,4 @@ Install the free agentping command-line tool on your Mac, Windows or Linux compu
 • Add a note to a session so you know which one is which
 • Archive, or clear all at once
 
-Get the tool at agent-ping.com.
+Get the tool at agent-checklist.com.

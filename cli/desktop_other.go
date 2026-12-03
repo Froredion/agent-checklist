@@ -11,7 +11,7 @@ import (
 
 func showDesktop(a desktopAlert) {
 	if p, err := exec.LookPath("notify-send"); err == nil {
-		startDetached(exec.Command(p, "--app-name=Agent Ping", a.Title, a.Subtitle+"\n"+a.Body))
+		startDetached(exec.Command(p, "--app-name=Agent Checklist", a.Title, a.Subtitle+"\n"+a.Body))
 	}
 }
 

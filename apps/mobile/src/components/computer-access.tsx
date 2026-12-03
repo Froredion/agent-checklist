@@ -20,7 +20,7 @@ import { useColors } from '@/lib/theme';
 
 const ADMIN_WARNING =
   'Sessions you start from your phone will run as administrator on this PC, so they can use installers, Task ' +
-  'Manager and admin windows. Anyone who can sign in to your Agent Ping account could run prompts here with admin ' +
+  'Manager and admin windows. Anyone who can sign in to your Agent Checklist account could run prompts here with admin ' +
   'rights. Windows will ask you to confirm.';
 
 export function ComputerAccessSection() {

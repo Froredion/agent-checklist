@@ -5,9 +5,9 @@
 	<key>CFBundleIdentifier</key>
 	<string>com.agentping.notifier</string>
 	<key>CFBundleName</key>
-	<string>Agent Ping</string>
+	<string>Agent Checklist</string>
 	<key>CFBundleDisplayName</key>
-	<string>Agent Ping</string>
+	<string>Agent Checklist</string>
 	<key>CFBundleExecutable</key>
 	<string>AgentPingNotify</string>
 	<key>CFBundleIconFile</key>
@@ -23,6 +23,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Agent Ping switches to the terminal tab a session runs in when you click its alert, and clears the alert once you look at that tab.</string>
+	<string>Agent Checklist switches to the terminal tab a session runs in when you click its alert, and clears the alert once you look at that tab.</string>
 </dict>
 </plist>

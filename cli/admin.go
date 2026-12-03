@@ -18,8 +18,8 @@ import (
 
 const runAsAdminUsage = "set run-as-admin on|off"
 
-const runAsAdminWarning = `Agent Ping's watcher will run as administrator, and so will every session the Agent Ping app starts on this
-computer. Anyone who can sign in to your Agent Ping account could then run prompts here with admin rights, and anything
+const runAsAdminWarning = `Agent Checklist's watcher will run as administrator, and so will every session the Agent Checklist app starts on this
+computer. Anyone who can sign in to your Agent Checklist account could then run prompts here with admin rights, and anything
 running as you could get admin through it. Windows will ask once.`
 
 func runAsAdminCommand(on bool) error {
@@ -49,7 +49,7 @@ func runAsAdminCommand(on bool) error {
 		return nil
 	}
 	if !canElevate() {
-		return errors.New("this Windows account isn't an administrator, so Agent Ping can't run as one")
+		return errors.New("this Windows account isn't an administrator, so Agent Checklist can't run as one")
 	}
 	fmt.Println(runAsAdminWarning)
 	if err := createAdminTask(); err != nil {

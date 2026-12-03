@@ -66,7 +66,7 @@ func TestElsewhereShowsAndRemoves(t *testing.T) {
 	}
 	b := f.showing[elsewhereID("e2")]
 	if b.Title != "⏳ PC needs you" || b.Subtitle != "Codex" || b.Link != "" || b.Bundle != agentPingAppBundle {
-		t.Fatalf("an app link points into the other computer, so a click opens Agent Ping instead: %+v", b)
+		t.Fatalf("an app link points into the other computer, so a click opens Agent Checklist instead: %+v", b)
 	}
 
 	// The cursor overlaps: the same alert again doesn't show twice. One handled elsewhere goes.

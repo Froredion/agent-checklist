@@ -131,9 +131,9 @@ export default function Setup() {
   const share = () =>
     Share.share({
       message: link
-        ? `Open this on the computer you want to add to Agent Ping. It works once, for about an hour:\n\n${link}`
-        : `Install Agent Ping on your computer. In a terminal${platform === 'windows' ? ' (PowerShell)' : ''}, run:\n\n` +
-          `${command}\n\nOr visit https://agent-ping.com`,
+        ? `Open this on the computer you want to add to Agent Checklist. It works once, for about an hour:\n\n${link}`
+        : `Install Agent Checklist on your computer. In a terminal${platform === 'windows' ? ' (PowerShell)' : ''}, run:\n\n` +
+          `${command}\n\nOr visit https://agent-checklist.com`,
     }).catch(() => {});
   const emailLink = async () => {
     if (!session) return;
@@ -158,7 +158,7 @@ export default function Setup() {
               ? `From now on, when a coding agent session on ${computer} finishes, needs you, or fails, you’ll get a ping here.`
               : adding
                 ? `Do these steps on the computer you want to add. Its alerts show up here too, under its own name. Already connected: ${connected.map((m) => m.name).join(', ')}.`
-                : `Agent Ping watches Claude Code, Codex, Gemini CLI, opencode and Cursor on your computer and pings this ${deviceWord} when a session finishes or needs you. It takes about a minute.`}
+                : `Agent Checklist watches Claude Code, Codex, Gemini CLI, opencode and Cursor on your computer and pings this ${deviceWord} when a session finishes or needs you. It takes about a minute.`}
           </Text>
         )}
       </View>
@@ -186,13 +186,13 @@ export default function Setup() {
         </Step>
       )}
 
-      <Step {...state(installed)} title={link ? `Open this link on ${target}` : `Install Agent Ping on ${target}`}>
+      <Step {...state(installed)} title={link ? `Open this link on ${target}` : `Install Agent Checklist on ${target}`}>
         {installed ? (
           <Body>Installed on {computer}.</Body>
         ) : !pairingLoaded ? null : link ? (
           <>
             <Body>
-              It shows one command to paste into a terminal. That adds Agent Ping to your coding agents, once you confirm
+              It shows one command to paste into a terminal. That adds Agent Checklist to your coding agents, once you confirm
               it’s your account.
             </Body>
             <OneLine text={link.replace('https://', '')} />
@@ -234,7 +234,7 @@ export default function Setup() {
             <OneLine text={command} />
             {!isComputer && <Button title={adding ? 'Send it to the new computer' : 'Send it to my computer'} variant="plain" onPress={share} />}
             {!isComputer && (
-              <Body small>Sends the command by AirDrop, Messages or email. Or open agent-ping.com on your computer.</Body>
+              <Body small>Sends the command by AirDrop, Messages or email. Or open agent-checklist.com on your computer.</Body>
             )}
           </>
         )}
@@ -249,7 +249,7 @@ export default function Setup() {
               <Body>
                 When the installer asks for your email, enter <Text style={{ color: c.text, fontWeight: '600' }}>{email}</Text>.
                 {isComputer
-                  ? ' Then approve it in the Agent Ping app on your phone, or enter the code it shows here.'
+                  ? ' Then approve it in the Agent Checklist app on your phone, or enter the code it shows here.'
                   : ' This phone gets an “Approve” notification: tap it and check the code matches. Or skip the email and scan the QR code it shows with your camera.'}
               </Body>
               {canScan && <Button title="Scan its QR code" variant="plain" onPress={() => router.push('/scan')} />}
@@ -286,7 +286,7 @@ export default function Setup() {
   );
 }
 
-/** One line, scrolled sideways: wrapped at the hyphen in agent-ping.com, it reads as two commands. */
+/** One line, scrolled sideways: wrapped at the hyphen in agent-checklist.com, it reads as two commands. */
 function OneLine({ text }: { text: string }) {
   const c = useColors();
   return (

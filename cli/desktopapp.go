@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// The Agent Ping desktop app (apps/desktop, docs/PLAN.md §4.4): the alert list in a window with a menu bar / tray
+// The Agent Checklist desktop app (apps/desktop, docs/PLAN.md §4.4): the alert list in a window with a menu bar / tray
 // count. Not to be confused with desktop.go, which shows each alert as a notification from the CLI itself.
 //
 // It's published next to the CLI at agent-ping.com/dl/ by cli/release.sh and installed from there, checked against
@@ -197,7 +197,7 @@ func installDesktopApp(open bool) (string, error) {
 	}
 	defer os.RemoveAll(tmp)
 	file := filepath.Join(tmp, name)
-	fmt.Println("Downloading the Agent Ping desktop app...")
+	fmt.Println("Downloading the Agent Checklist desktop app...")
 	if err := downloadChecked(downloadBase(), name, file); err != nil {
 		return "", err
 	}

@@ -161,8 +161,8 @@ func uacAsks() bool {
 func confirmedAtThePC() bool {
 	const mbYesNo, mbIconWarning, mbDefButton2, mbSystemModal, mbSetForeground, mbTopmost = 0x4, 0x30, 0x100, 0x1000,
 		0x10000, 0x40000
-	title, _ := windows.UTF16PtrFromString("Agent Ping")
-	text, _ := windows.UTF16PtrFromString("Run Agent Ping as administrator?\n\n" + runAsAdminWarning)
+	title, _ := windows.UTF16PtrFromString("Agent Checklist")
+	text, _ := windows.UTF16PtrFromString("Run Agent Checklist as administrator?\n\n" + runAsAdminWarning)
 	r, _ := windows.MessageBox(0, text, title, mbYesNo|mbIconWarning|mbDefButton2|mbSystemModal|mbSetForeground|mbTopmost)
 	return r == 6 // IDYES
 }

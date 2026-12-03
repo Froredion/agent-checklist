@@ -180,11 +180,11 @@ func TestSessionWindow(t *testing.T) {
 	t.Logf("window %d, exe %q", w, exe)
 }
 
-// TestToastForReal shows a toast through Windows and takes it away again. It needs Agent Ping registered first
+// TestToastForReal shows a toast through Windows and takes it away again. It needs Agent Checklist registered first
 // (agentping config set desktop-notifications on, with the same AGENTPING_HOME), so it only runs when asked.
 func TestToastForReal(t *testing.T) {
 	if os.Getenv("AGENTPING_TOAST_TEST") != "1" {
-		t.Skip("set AGENTPING_TOAST_TEST=1 after registering Agent Ping")
+		t.Skip("set AGENTPING_TOAST_TEST=1 after registering Agent Checklist")
 	}
 	if st := desktopStatus(); st != "authorized" {
 		t.Fatalf("desktopStatus %q, want authorized", st)
@@ -201,7 +201,7 @@ func TestToastForReal(t *testing.T) {
 		}
 	}
 	if n := toastCount(t); n != "1" {
-		t.Fatalf("%s toasts in Agent Ping's history, want 1", n)
+		t.Fatalf("%s toasts in Agent Checklist's history, want 1", n)
 	}
 	if _, err := os.Stat(filepath.Join(configDir(), "icons", strings.TrimSuffix(filepath.Base(exe), ".exe")+".png")); err != nil {
 		t.Errorf("app icon not extracted: %v", err)
@@ -217,13 +217,13 @@ func TestToastForReal(t *testing.T) {
 // passed.
 func TestToastThroughTheRealStart(t *testing.T) {
 	if os.Getenv("AGENTPING_TOAST_TEST") != "1" {
-		t.Skip("set AGENTPING_TOAST_TEST=1 after registering Agent Ping")
+		t.Skip("set AGENTPING_TOAST_TEST=1 after registering Agent Checklist")
 	}
 	showDesktop(desktopAlert{ID: "agentping-ci-start", Title: "✅ ci started the real way", Subtitle: "Claude Code in CI"})
 	defer removeDesktop("agentping-ci-start")
 	for i := 0; toastCount(t) != "1"; i++ {
 		if i == 40 {
-			t.Fatal("no toast in Agent Ping's history")
+			t.Fatal("no toast in Agent Checklist's history")
 		}
 		time.Sleep(500 * time.Millisecond)
 	}

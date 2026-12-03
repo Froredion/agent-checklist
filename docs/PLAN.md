@@ -1,7 +1,12 @@
 # Pingback — System Design Plan
 
-> "Pingback" was the working name; the product is **Agent Ping** (agent-ping.com) and the CLI is `agentping` since
-> 2026-11-06. The repo, the `pingback-api` Worker and its queue keep the old name; users never see them.
+> "Pingback" was the working name, then **Agent Ping** (agent-ping.com, 2026-11-06). Since 2026-12-03 the product is
+> **Agent Checklist** (agent-checklist.com; the repo is Froredion/agent-checklist), because the checklist is what people
+> use it for. The CLI stays `agentping`. agent-ping.com keeps serving `/dl`, the install scripts, `/.well-known`,
+> `/activate`, `/add`, `/open`, `/invite` and `/billing` for installed apps and CLIs, and its other pages redirect.
+> Internal names keep "Agent Ping" where something looks them up: the desktop app's bundle (`Agent Ping.app`, Tauri
+> `productName`), the notifier's folder, the keychain service, bundle IDs. The `pingback-api` Worker and its queue keep
+> the older name; users never see them.
 
 Get told when an AI coding session (Claude Code, Codex, or any long-running command) finishes or needs your input,
 by **email** first, then native **iOS / Android apps** with push notifications, then desktop and iMessage.

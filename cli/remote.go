@@ -360,7 +360,7 @@ func remoteSessionName(prompt string) string {
 		name = string(r[:49]) + "…"
 	}
 	if name == "" {
-		name = "Agent Ping"
+		name = "Agent Checklist"
 	}
 	return name
 }

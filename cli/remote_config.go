@@ -103,9 +103,9 @@ func folderArg(args []string) (string, error) {
 }
 
 func remotePromptsOn(cfg Config, in io.Reader, out io.Writer) error {
-	fmt.Fprintln(out, "Remote prompts let the Agent Ping app start Claude Code sessions on this computer, in folders you")
+	fmt.Fprintln(out, "Remote prompts let the Agent Checklist app start Claude Code sessions on this computer, in folders you")
 	fmt.Fprintln(out, "list, with Remote Control on so you can follow them from claude.ai or the Claude app. Anyone who")
-	fmt.Fprintln(out, "can sign in to your Agent Ping account could run prompts here, with your files and your Claude")
+	fmt.Fprintln(out, "can sign in to your Agent Checklist account could run prompts here, with your files and your Claude")
 	fmt.Fprintln(out, "Code permission settings, and with computer use unless you turn that off. Claude Code is told to")
 	fmt.Fprintln(out, "trust each folder you list, since nobody is at the computer to answer when it asks.")
 	if f, ok := in.(*os.File); !ok || isTerminal(f) {

@@ -110,7 +110,7 @@ func printOpenInApp(cfg Config) {
 	}
 }
 
-// appLinkCommand is `agentping app-link URL`: the Agent Ping desktop app asks it where "Open session" goes here.
+// appLinkCommand is `agentping app-link URL`: the Agent Checklist desktop app asks it where "Open session" goes here.
 func appLinkCommand(args []string) error {
 	if len(args) != 1 {
 		return errors.New("usage: agentping app-link URL")

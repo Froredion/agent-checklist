@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://agent-ping.com"><img src="apps/web/public/og.png" alt="Agent Ping: know when your coding agent is done" width="720"></a>
+<a href="https://agent-checklist.com"><img src="apps/web/public/og.png" alt="Agent Checklist: know when your coding agent is done" width="720"></a>
 
-<h1>Agent Ping</h1>
+<h1>Agent Checklist</h1>
 
 <p><strong>Start a long task, walk away, and get pinged when your coding agent finishes, fails or needs you.</strong></p>
 
@@ -13,19 +13,19 @@
 </p>
 
 <p>
-  <a href="https://agent-ping.com">Website</a> ·
+  <a href="https://agent-checklist.com">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#self-hosting">Self-hosting</a> ·
   <a href="docs/PLAN.md">Design doc</a> ·
-  <a href="https://agent-ping.com/support">Support</a>
+  <a href="https://agent-checklist.com/support">Support</a>
 </p>
 
 </div>
 
-## What is Agent Ping?
+## What is Agent Checklist?
 
-Agent Ping connects Claude Code, Codex, Gemini CLI, opencode, Cursor and any shell command to your phone, desktop and
+Agent Checklist connects Claude Code, Codex, Gemini CLI, opencode, Cursor and any shell command to your phone, desktop and
 inbox. It runs from a single
 CLI, needs no changes to how you work, and names the computer, project and session in every alert, so you know which
 agent is calling.
@@ -47,13 +47,13 @@ agent is calling.
 **macOS and Linux**
 
 ```bash
-curl -fsSL https://agent-ping.com/install.sh | sh
+curl -fsSL https://agent-checklist.com/install.sh | sh
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-irm https://agent-ping.com/install.ps1 | iex
+irm https://agent-checklist.com/install.ps1 | iex
 ```
 
 The installer checks the download's checksum, installs `agentping`, asks you to approve the computer with a short code,
@@ -61,13 +61,13 @@ adds the hooks and sends a test alert. Run the same command on every computer yo
 
 It connects every coding agent it finds: Claude Code, Codex, Gemini CLI, opencode, and Cursor (the `cursor-agent` CLI and
 the editor's agent). Cursor has no hook for an approval it waits on, so it sends "finished" and "failed" but not "needs
-you", and Gemini CLI runs hooks only in folders you've trusted. [The docs](https://docs.agent-ping.com) list what each
+you", and Gemini CLI runs hooks only in folders you've trusted. [The docs](https://docs.agent-checklist.com) list what each
 one supports.
 
 To read the script before running it:
 
 ```bash
-curl -fsSL https://agent-ping.com/install.sh -o install.sh && less install.sh && sh install.sh
+curl -fsSL https://agent-checklist.com/install.sh -o install.sh && less install.sh && sh install.sh
 ```
 
 Then wrap anything else that takes a while:
@@ -89,7 +89,7 @@ agentping run -- npm run test:e2e
   when you're back.
 - **Jumps back to the session.** Alerts link to a Remote Control session by themselves, or to your own viewer, phone app
   or terminal page with `agentping config set session-link "https://viewer.example/s/{session_id}"`. Tools can also pass
-  their own link in `AGENTPING_SESSION_LINK`. [How to reply from your phone](https://docs.agent-ping.com/remote-link).
+  their own link in `AGENTPING_SESSION_LINK`. [How to reply from your phone](https://docs.agent-checklist.com/remote-link).
 - **Tells sessions apart.** Alerts name the app and tab ("Claude Code in iTerm, window 1, tab 2"), and you can add a note
   to a session that appears on all its alerts.
 - **One revocable token per computer.** Approve a computer from the browser or your phone. Remove it in the app and its
@@ -166,7 +166,7 @@ agentping config set alert-details off
 ```
 
 Row-level security guards every table. Alerts only go to verified destinations. Release manifests are signed and the
-CLI checks them before it updates. More in the [privacy policy](https://agent-ping.com/privacy).
+CLI checks them before it updates. More in the [privacy policy](https://agent-checklist.com/privacy).
 
 ### Reporting a vulnerability
 
@@ -175,7 +175,7 @@ Please email [support@agent-ping.com](mailto:support@agent-ping.com) instead of 
 ## Self-hosting
 
 > [!WARNING]
-> Self-hosting is possible but not yet a polished path, and nobody has run a full deployment outside agent-ping.com.
+> Self-hosting is possible but not yet a polished path, and nobody has run a full deployment outside agent-checklist.com.
 > Expect to edit configuration and to find rough edges. Issues and fixes are welcome.
 
 You'll need accounts with Cloudflare and Supabase, plus a domain onboarded to Cloudflare Email Service if you want email.

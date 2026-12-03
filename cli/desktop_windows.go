@@ -24,7 +24,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-// Toasts on Windows, shown as "Agent Ping" (an AppUserModelID registered under HKCU) through Windows PowerShell's
+// Toasts on Windows, shown as "Agent Checklist" (an AppUserModelID registered under HKCU) through Windows PowerShell's
 // WinRT access, so agentping needs no cgo. A click opens agentping-pingback://focus/<key>, which Windows hands to
 // `agentping focus`; the key names a record on disk, so a web page can't make the handler open anything.
 
@@ -60,7 +60,7 @@ var (
 func iconPath() string  { return filepath.Join(configDir(), "agentping.png") }
 func toastsDir() string { return filepath.Join(configDir(), "toasts") }
 
-// setupDesktop registers Agent Ping as a toast sender and the click handler.
+// setupDesktop registers Agent Checklist as a toast sender and the click handler.
 func setupDesktop() (string, error) {
 	exe, err := installedExe()
 	if err != nil {
@@ -76,7 +76,7 @@ func setupDesktop() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	_ = k.SetStringValue("DisplayName", "Agent Ping")
+	_ = k.SetStringValue("DisplayName", "Agent Checklist")
 	_ = k.SetStringValue("IconUri", iconPath())
 	k.Close()
 
@@ -84,7 +84,7 @@ func setupDesktop() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	_ = k.SetStringValue("", "URL:Agent Ping")
+	_ = k.SetStringValue("", "URL:Agent Checklist")
 	_ = k.SetStringValue("URL Protocol", "")
 	k.Close()
 	k, _, err = registry.CreateKey(registry.CURRENT_USER, `Software\Classes\`+focusProtocol+`\shell\open\command`,
@@ -97,9 +97,9 @@ func setupDesktop() (string, error) {
 	_ = k.SetStringValue("", `"`+conhost+`" --headless "`+exe+`" focus "%1"`)
 	k.Close()
 	if desktopStatus() == "denied" {
-		return "! Notifications from Agent Ping are off: turn them on in Settings > System > Notifications", nil
+		return "! Notifications from Agent Checklist are off: turn them on in Settings > System > Notifications", nil
 	}
-	return "✓ Notifications on this PC are on (Agent Ping)", nil
+	return "✓ Notifications on this PC are on (Agent Checklist)", nil
 }
 
 func uninstallDesktop() {
@@ -116,7 +116,7 @@ func uninstallDesktop() {
 	_ = os.Remove(iconPath())
 }
 
-// desktopStatus: authorized once registered, denied when the user turned Agent Ping off in Settings.
+// desktopStatus: authorized once registered, denied when the user turned Agent Checklist off in Settings.
 func desktopStatus() string {
 	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Classes\AppUserModelId\`+aumid, registry.QUERY_VALUE)
 	if err != nil {

@@ -1,4 +1,4 @@
-// agentping: connects this computer to Agent Ping and tells it when a Claude Code, Codex or other session finishes
+// agentping: connects this computer to Agent Checklist and tells it when a Claude Code, Codex or other session finishes
 // or needs input (docs/PLAN.md §3, §5). Replaces the Phase 0 bash hook (pingback-notify.sh, since removed).
 package main
 
@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-const usage = `agentping connects this computer to Agent Ping.
+const usage = `agentping connects this computer to Agent Checklist.
 
 Usage:
   agentping login [--name NAME] [--email EMAIL] [--pair CODE]
@@ -19,7 +19,7 @@ Usage:
                                    start agentping watch, send a test alert
   agentping uninstall               Remove the hooks, stop agentping watch and remove the desktop app
   agentping desktop-app [install|uninstall|status]
-                                   The Agent Ping app for macOS and Windows: your alerts in a window and the menu bar or tray
+                                   The Agent Checklist app for macOS and Windows: your alerts in a window and the menu bar or tray
   agentping run [--link URL] -- CMD [ARGS...]
                                    Run a command and get an alert when it finishes or fails
   agentping test                    Send a test alert
@@ -45,7 +45,7 @@ Usage:
   agentping config set alert-details on|off
                                    Install new versions by itself, through agentping watch (on by default)
   agentping config set remote-prompts on|off
-                                   Let the Agent Ping app start Claude Code sessions here (off by default; anyone who can
+                                   Let the Agent Checklist app start Claude Code sessions here (off by default; anyone who can
                                    sign in to your account could run prompts on this computer)
   agentping config add remote-folder [PATH]
                                    A folder the app may start sessions in (the current one if none given; remove with

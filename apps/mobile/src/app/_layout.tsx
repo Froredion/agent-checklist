@@ -64,7 +64,7 @@ function RootNavigator() {
         <Stack.Screen name="new-session" options={{ title: 'Start a session' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" options={{ title: 'Agent Ping', headerShown: false }} />
+        <Stack.Screen name="sign-in" options={{ title: 'Agent Checklist', headerShown: false }} />
       </Stack.Protected>
       {/* Outside the guards so a signed-out user's scanned link keeps its code; it only redirects. */}
       <Stack.Screen name="activate" options={{ headerShown: false }} />
@@ -121,7 +121,7 @@ function MissingConfig() {
   }, []);
   return (
     <View style={[styles.missing, { backgroundColor: c.background }]}>
-      <Text style={[styles.missingTitle, { color: c.text }]}>Agent Ping is not configured</Text>
+      <Text style={[styles.missingTitle, { color: c.text }]}>Agent Checklist is not configured</Text>
       <Text style={[styles.missingBody, { color: c.secondary }]}>
         Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY in apps/mobile/.env (see .env.example), then
         restart the dev server.

@@ -47,7 +47,7 @@ const (
 	elsewherePollDefault = 15 * time.Second
 	elsewherePollMax     = time.Hour
 	elsewhereMaxAsked    = 100
-	// The Agent Ping desktop app: a click on an alert with no link of its own brings its list forward.
+	// The Agent Checklist desktop app: a click on an alert with no link of its own brings its list forward.
 	agentPingAppBundle = "com.agentping.desktop"
 )
 

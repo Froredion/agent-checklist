@@ -20,8 +20,8 @@ export function markSetupSeen(userId: string): void {
 }
 
 export const INSTALL_COMMANDS = {
-  unix: 'curl -fsSL https://agent-ping.com/install.sh | sh',
-  windows: 'irm https://agent-ping.com/install.ps1 | iex',
+  unix: 'curl -fsSL https://agent-checklist.com/install.sh | sh',
+  windows: 'irm https://agent-checklist.com/install.ps1 | iex',
 } as const;
 
 export type InstallPlatform = keyof typeof INSTALL_COMMANDS;

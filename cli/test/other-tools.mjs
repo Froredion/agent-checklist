@@ -2,7 +2,7 @@
 // home: `agentping install` adds its hooks and plugin, real turns in each tool send alerts, an approval sends "needs you"
 // and answering it clears that, and a checklist job is sorted by the tool's own AI in its headless mode, which itself
 // alerts nothing. No Google or OpenAI account: a stand-in model server answers both tools (Gemini CLI through
-// GOOGLE_GEMINI_BASE_URL, opencode through an OpenAI-compatible provider), and a stand-in Agent Ping server records what
+// GOOGLE_GEMINI_BASE_URL, opencode through an OpenAI-compatible provider), and a stand-in Agent Checklist server records what
 // arrives. Cursor's agent needs a signed-in Cursor and isn't covered.
 //
 // Run from cli/: node test/other-tools.mjs. It uses `gemini` and `opencode` from PATH (or GEMINI_BIN / OPENCODE_BIN), and
@@ -123,7 +123,7 @@ const model = createServer((req, res) => {
   });
 });
 
-// ---- the stand-in Agent Ping server ----
+// ---- the stand-in Agent Checklist server ----
 
 const received = [];
 const jobsGiven = new Set();

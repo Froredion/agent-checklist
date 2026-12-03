@@ -147,13 +147,13 @@ func setupDesktop() (string, error) {
 	}
 	switch desktopStatus() {
 	case "authorized", "provisional":
-		return "✓ Notifications on this Mac are on (Agent Ping)", nil
+		return "✓ Notifications on this Mac are on (Agent Checklist)", nil
 	case "denied":
-		return "! Notifications from Agent Ping are off: turn them on in System Settings > Notifications > Agent Ping", nil
+		return "! Notifications from Agent Checklist are off: turn them on in System Settings > Notifications > Agent Checklist", nil
 	}
 	// The prompt waits for an answer; don't hold up install for it.
 	startDetached(exec.Command(exe, "authorize"))
-	return "✓ Notifications on this Mac: click Allow when macOS asks about Agent Ping", nil
+	return "✓ Notifications on this Mac: click Allow when macOS asks about Agent Checklist", nil
 }
 
 // desktopStatus is the notifier's permission: authorized, denied, provisional, notDetermined, or "" without one.

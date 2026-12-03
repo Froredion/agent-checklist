@@ -55,7 +55,7 @@ const opencodePluginMark = "// agentping: written by `agentping install`"
 // waited for, so the plugin never holds a session up; any error is swallowed for the same reason.
 func opencodePlugin(exe string) string {
 	exeJS, _ := json.Marshal(exe)
-	return opencodePluginMark + `; ` + "`agentping uninstall`" + ` removes it. It tells Agent Ping when an
+	return opencodePluginMark + `; ` + "`agentping uninstall`" + ` removes it. It tells Agent Checklist when an
 // opencode session finishes, fails or needs you, and when you're back. Any change here is lost at the next install.
 import { spawn } from "node:child_process";
 
@@ -394,7 +394,7 @@ func askOpencode(p aiPrompt, path string) (out, model, fail string) {
 		return "", "", "only opencode.cmd here, which isn't run"
 	}
 	agent, _ := json.Marshal(map[string]any{"agent": map[string]any{"agentping": map[string]any{
-		"description": "Agent Ping's checklist", "mode": "primary", "permission": map[string]string{"*": "deny"},
+		"description": "Agent Checklist's checklist", "mode": "primary", "permission": map[string]string{"*": "deny"},
 		"prompt": p.system,
 	}}})
 	ctx, cancel := context.WithTimeout(context.Background(), checklistTimeout)

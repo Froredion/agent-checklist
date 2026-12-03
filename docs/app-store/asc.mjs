@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fills Agent Ping's App Store listing through the App Store Connect API.
+// Fills Agent Checklist's App Store listing through the App Store Connect API.
 //
 //   ASC_ISSUER_ID=… node docs/app-store/asc.mjs status          # what's there now (read only)
 //   ASC_ISSUER_ID=… node docs/app-store/asc.mjs metadata        # app info, version text, category, age rating, review notes
@@ -23,18 +23,18 @@ const ISSUER = process.env.ASC_ISSUER_ID;
 const LOCALE = 'en-US';
 
 const LISTING = {
-  name: 'Agent Ping: Session Alerts', // "Agent Ping" alone was already taken on the App Store
+  name: 'Agent Checklist', // was 'Agent Checklist: Session Alerts' ("Agent Checklist" alone was taken); availability of this name not yet checked
   versionString: '1.0.14', // must match the build's CFBundleShortVersionString (app.json expo.version)
   whatsNew: `• More free alerts: 250 a day, and 7 days of history (60 with a seat)
 • Tapping a session on a checklist item opens the session itself
 • Alerts open at once instead of after a spinner
 • Fixes and improvements`,
   subtitle: 'Alerts for your coding agents',
-  privacyPolicyUrl: 'https://agent-ping.com/privacy',
+  privacyPolicyUrl: 'https://agent-checklist.com/privacy',
   primaryCategory: 'DEVELOPER_TOOLS',
   secondaryCategory: 'PRODUCTIVITY',
   promotionalText: 'Start a Claude Code or Codex session, walk away, and get a push the moment it finishes or needs you.',
-  description: `Agent Ping tells you when your AI coding agent is done, so you don't have to sit and watch the terminal.
+  description: `Agent Checklist tells you when your AI coding agent is done, so you don't have to sit and watch the terminal.
 
 Start a long Claude Code or Codex session, go make coffee, and your phone buzzes when:
 • the session finishes
@@ -44,7 +44,7 @@ Start a long Claude Code or Codex session, go make coffee, and your phone buzzes
 Each alert says which computer, project and session it came from, with the agent's last summary. Tap it for the details, or open the session's link.
 
 HOW IT WORKS
-Install the free agentping command-line tool on your Mac, Windows or Linux computer (agent-ping.com), sign in, and approve the computer from this app. It hooks into Claude Code and Codex and sends an alert whenever a session stops.
+Install the free agentping command-line tool on your Mac, Windows or Linux computer (agent-checklist.com), sign in, and approve the computer from this app. It hooks into Claude Code and Codex and sends an alert whenever a session stops.
 
 ALSO IN THE APP
 • Alert history with swipe to archive
@@ -53,10 +53,10 @@ ALSO IN THE APP
 • Manage your connected computers
 • Optional email alerts
 
-Free for one computer and one phone, with 250 alerts a day. Agent Ping needs the agentping tool on your computer; the app on its own doesn't run or control your agents.`,
+Free for one computer and one phone, with 250 alerts a day. Agent Checklist needs the agentping tool on your computer; the app on its own doesn't run or control your agents.`,
   keywords: 'claude code,codex,ai agent,coding agent,notification,alert,push,cli,terminal,developer,llm',
-  supportUrl: 'https://agent-ping.com/support',
-  marketingUrl: 'https://agent-ping.com',
+  supportUrl: 'https://agent-checklist.com/support',
+  marketingUrl: 'https://agent-checklist.com',
   copyright: '2026 Erickson Talaue',
   review: {
     contactFirstName: 'Erickson',
@@ -64,7 +64,7 @@ Free for one computer and one phone, with 250 alerts a day. Agent Ping needs the
     contactEmail: 'support@agent-ping.com',
     demoAccountName: 'review@agent-ping.com',
     demoAccountRequired: true,
-    notes: `Agent Ping is the phone companion to a command-line tool (agentping) that runs on the user's computer and reports when an AI coding session (Claude Code, Codex) finishes, needs input, or fails.
+    notes: `Agent Checklist is the phone companion to a command-line tool (agentping) that runs on the user's computer and reports when an AI coding session (Claude Code, Codex) finishes, needs input, or fails.
 
 To sign in, enter review@agent-ping.com, tap "Email me a code", then enter the password we provided in the field shown. Regular users sign in with a 6-digit code sent to their email; this account uses a password so you don't need access to its inbox.
 
@@ -329,7 +329,7 @@ async function testflight(number) {
   const { app } = await context();
   const build = await newestBuild(app, number);
   const beta = {
-    description: 'Agent Ping tells you when a Claude Code or Codex session on your computer finishes, needs your input, or fails, with a push notification and an alert list on your phone.',
+    description: 'Agent Checklist tells you when a Claude Code or Codex session on your computer finishes, needs your input, or fails, with a push notification and an alert list on your phone.',
     feedbackEmail: L.review.contactEmail,
     marketingUrl: L.marketingUrl,
     privacyPolicyUrl: L.privacyPolicyUrl,

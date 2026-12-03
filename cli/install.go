@@ -75,7 +75,7 @@ func install(args []string) error {
 	// The install one-liner skips login when a token is saved, so a computer that was removed in the app and is being
 	// added back would stop here with a dead token. Sign in again on the spot.
 	if errors.Is(err, errTokenRefused) && isTerminal(os.Stdin) && os.Getenv("AGENTPING_TOKEN") == "" {
-		fmt.Println("This computer isn't connected to Agent Ping any more (it may have been removed). Signing in again.")
+		fmt.Println("This computer isn't connected to Agent Checklist any more (it may have been removed). Signing in again.")
 		if err := login(nil); err != nil {
 			return err
 		}

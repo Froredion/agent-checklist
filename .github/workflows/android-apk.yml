@@ -49,6 +49,6 @@ jobs:
         run: |
           version=$(jq -r '.[0] | "\(.appVersion) (build \(.appBuildVersion))"' build.json)
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" \
-            --title "Agent Ping for Android $version" \
+            --title "Agent Checklist for Android $version" \
             --notes "Install agent-ping.apk on an Android phone. The first time, allow your browser to install unknown apps."
           gh release upload "$TAG" agent-ping.apk --clobber

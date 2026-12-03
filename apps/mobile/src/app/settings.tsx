@@ -124,7 +124,7 @@ export default function Settings() {
   function confirmRemovePhone(p: Phone) {
     confirm(
       `Remove “${p.name}”?`,
-      'It stops getting alerts. If Agent Ping is opened on it while signed in, it connects again.',
+      'It stops getting alerts. If Agent Checklist is opened on it while signed in, it connects again.',
       'Remove',
       async () => {
         const { error: err } = await supabase.from('channels').delete().eq('id', p.id);
@@ -223,7 +223,7 @@ export default function Settings() {
         {isComputer && billing && (
           <Row
             title={billing.has_seat ? 'Manage billing' : 'Get a seat'}
-            detail="agent-ping.com"
+            detail="agent-checklist.com"
             accent
             onPress={() => openLink(billingUrl)}
             last
@@ -326,7 +326,7 @@ export default function Settings() {
           detail={
             atLimit(billing, 'phone', phones?.length ?? 0)
               ? `Without a seat you get alerts on 1 phone. Remove the one you have first${isComputer ? ', or get a seat' : ''}.`
-              : `Install Agent Ping on it and sign in as ${session?.user.email ?? 'you'}`
+              : `Install Agent Checklist on it and sign in as ${session?.user.email ?? 'you'}`
           }
           last
         />
@@ -370,12 +370,12 @@ export default function Settings() {
       <Button title="Sign out" variant="destructive" onPress={confirmSignOut} loading={signingOut} />
       <Button title="Delete account" variant="plain" onPress={confirmDelete} loading={deleting} />
       <Text style={[styles.footer, { color: c.secondary }]}>
-        Agent Ping ·{' '}
-        <Text style={{ color: c.tint }} onPress={() => openLink('https://agent-ping.com/privacy')}>
+        Agent Checklist ·{' '}
+        <Text style={{ color: c.tint }} onPress={() => openLink('https://agent-checklist.com/privacy')}>
           Privacy
         </Text>{' '}
         ·{' '}
-        <Text style={{ color: c.tint }} onPress={() => openLink('https://agent-ping.com/support')}>
+        <Text style={{ color: c.tint }} onPress={() => openLink('https://agent-checklist.com/support')}>
           Support
         </Text>
       </Text>

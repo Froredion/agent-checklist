@@ -18,7 +18,7 @@ const KINDS: { test: RegExp; text: string }[] = [
   },
   {
     test: /\b5\d\d\b|internal server error|service unavailable|bad gateway|upstream/i,
-    text: 'Agent Ping is having trouble right now. Try again in a minute.',
+    text: 'Agent Checklist is having trouble right now. Try again in a minute.',
   },
 ];
 

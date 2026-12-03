@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Agent Ping",
+    "name": "Agent Checklist",
     "slug": "agent-ping",
     "version": "1.0.14",
     "orientation": "portrait",
@@ -12,7 +12,7 @@
       "bundleIdentifier": "com.agentping.app",
       "buildNumber": "28",
       "appleTeamId": "K23SS8W4NZ",
-      "associatedDomains": ["applinks:agent-ping.com"],
+      "associatedDomains": ["applinks:agent-ping.com", "applinks:agent-checklist.com"],
       "icon": {
         "light": "./assets/ios-light.png",
         "dark": "./assets/ios-dark.png",
@@ -35,7 +35,10 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "agent-ping.com", "path": "/activate" }],
+          "data": [
+            { "scheme": "https", "host": "agent-ping.com", "path": "/activate" },
+            { "scheme": "https", "host": "agent-checklist.com", "path": "/activate" }
+          ],
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
@@ -65,7 +68,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Agent Ping uses the camera to read the QR code your computer shows when you connect it.",
+          "cameraPermission": "Agent Checklist uses the camera to read the QR code your computer shows when you connect it.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

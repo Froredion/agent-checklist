@@ -13,6 +13,6 @@ rather not be named.
 - The `agentping` CLI, its hooks and its watcher (`cli/`)
 - The API Worker (`services/api/`) and the database schema and policies (`supabase/`)
 - The phone and desktop apps (`apps/mobile/`, `apps/desktop/`)
-- agent-ping.com, including the install scripts (`apps/web/`)
+- agent-checklist.com and agent-ping.com, including the install scripts (`apps/web/`)
 
 Please test against your own account and computers only, and don't run load or spam tests against the hosted service.

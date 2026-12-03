@@ -1,4 +1,4 @@
-// Agent Ping on macOS and Windows: the phone app's screens (apps/mobile, built for the web) in a window, plus a
+// Agent Checklist on macOS and Windows: the phone app's screens (apps/mobile, built for the web) in a window, plus a
 // menu bar / tray icon showing how many alerts are still open. Notifications themselves come from the agentping
 // CLI on each computer (docs/PLAN.md §4.4); this app is where they're kept.
 use std::{path::PathBuf, thread, time::Duration};
@@ -29,9 +29,9 @@ fn show(app: &AppHandle) {
 fn set_open_count(app: AppHandle, count: u32) {
     if let Some(tray) = app.tray_by_id(TRAY) {
         let tip = match count {
-            0 => "Agent Ping".to_string(),
-            1 => "Agent Ping: 1 open alert".to_string(),
-            n => format!("Agent Ping: {n} open alerts"),
+            0 => "Agent Checklist".to_string(),
+            1 => "Agent Checklist: 1 open alert".to_string(),
+            n => format!("Agent Checklist: {n} open alerts"),
         };
         let _ = tray.set_tooltip(Some(&tip));
         // macOS shows text beside the menu bar icon; Windows has no such thing, so the tooltip carries it there.
@@ -152,7 +152,7 @@ async fn set_run_as_admin(on: bool) -> Result<String, String> {
     agentping(vec!["config", "set", "run-as-admin", if on { "on" } else { "off" }]).await
 }
 
-const REMOTE_WARNING: &str = "Your phone (and anyone who can sign in to your Agent Ping account) will be able to start \
+const REMOTE_WARNING: &str = "Your phone (and anyone who can sign in to your Agent Checklist account) will be able to start \
 Claude Code sessions on this computer, in the folders you list, with your files, your Claude Code permission settings \
 and computer use.";
 
@@ -369,9 +369,9 @@ pub fn run() {
         ])
         .setup(|app| {
             let login = app.autolaunch().is_enabled().unwrap_or(false);
-            let open = MenuItem::with_id(app, "open", "Open Agent Ping", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "Open Agent Checklist", true, None::<&str>)?;
             let at_login = CheckMenuItem::with_id(app, "login", "Open at Login", true, login, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit Agent Ping", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit Agent Checklist", true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
             let menu = Menu::with_items(app, &[&open, &at_login, &sep, &quit])?;
 
@@ -379,7 +379,7 @@ pub fn run() {
             TrayIconBuilder::with_id(TRAY)
                 .icon(tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?)
                 .icon_as_template(true)
-                .tooltip("Agent Ping")
+                .tooltip("Agent Checklist")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, event| match event.id.as_ref() {

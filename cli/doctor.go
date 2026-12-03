@@ -143,7 +143,7 @@ func doctor(args []string) error {
 	case st == "authorized" || st == "provisional":
 		ok("Alerts show on this computer too")
 	case st == "denied":
-		warn("Notifications from Agent Ping are turned off in the system's settings, so alerts don't show here")
+		warn("Notifications from Agent Checklist are turned off in the system's settings, so alerts don't show here")
 	default:
 		warn("Alerts don't show on this computer yet: run agentping install")
 	}

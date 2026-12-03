@@ -192,7 +192,7 @@ func launchdPlist(exe string) string {
 
 func systemdUnit(exe string) string {
 	return fmt.Sprintf(`[Unit]
-Description=Agent Ping watcher (alerts when Claude Code or Codex sessions finish)
+Description=Agent Checklist watcher (alerts when Claude Code or Codex sessions finish)
 
 [Service]
 ExecStart="%s" watch
