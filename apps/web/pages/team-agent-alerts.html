@@ -1,0 +1,28 @@
+title: Coding agent alerts for a whole team
+description: Give every engineer a phone and desktop alert when their Claude Code, Codex, Gemini CLI, opencode or Cursor sessions finish or need them. Agent Ping seats are $6 per person per month.
+updated: 2026-12-03
+---
+<h1>Coding agent alerts for a whole team</h1>
+<p class="lede">Agent Ping gives each person on your team a push on their phone and desktop when one of their own coding agent sessions finishes, fails or needs them. Buy seats once, invite people, and each of them runs one install command on each computer.</p>
+
+<h2>How it works for a team</h2>
+<ol>
+  <li>Buy seats on the <a href="/billing">billing page</a>: $6 per person per month, or $60 a year.</li>
+  <li>Invite people and hand them the seats.</li>
+  <li>Each person runs <code>curl -fsSL https://agent-ping.com/install.sh | sh</code> (or <code>irm https://agent-ping.com/install.ps1 | iex</code> on Windows) on every computer and VM they run agents on, and approves it from their phone.</li>
+</ol>
+<p>Alerts go to the person whose session it is, not to a shared channel, so nobody wades through everyone else's pings. Each alert names the computer, the project and the session.</p>
+
+<h2>What a seat includes</h2>
+<ul>
+  <li>Unlimited alerts, computers and phones</li>
+  <li>Claude Code, Codex, Gemini CLI, opencode and Cursor, plus any command through <code>agentping run</code></li>
+  <li>The checklist of what every session is working on, across all their computers</li>
+  <li>Email alerts as well as push, and 60 days of history</li>
+</ul>
+
+<h2>Compared with a Slack webhook</h2>
+<p>A <code>Stop</code> hook that posts to a Slack channel is free and fine for a small team that wants to see everything. It only covers the tools you write hooks for, every alert lands in one channel, and you deploy the hook to every machine yourself. Agent Ping does the setup per machine with one command and sends each person only their own alerts.</p>
+
+<h2>Privacy</h2>
+<p>Code and conversations never leave the machine. An alert carries the computer's name, the project folder's name, the tool, how long it took, the session's title and what it's waiting on, and <code>agentping config set alert-details off</code> removes the text. Agent Ping is <a href="https://github.com/Froredion/agent-ping">open source</a>.</p>

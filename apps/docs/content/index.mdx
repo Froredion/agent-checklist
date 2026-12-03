@@ -28,7 +28,9 @@ Run this on every computer you use:
 </Tabs>
 
 The installer checks the download's checksum, installs `agentping`, asks you to approve the computer with a short code,
-adds the hooks and sends a test alert.
+adds the hooks and sends a test alert. It also starts `agentping watch` as a background service, so there's nothing to keep running.
+Your own hooks are kept: Agent Ping merges its entries in and saves the original file as `<file>.agentping.bak`.
+Every command is in the [CLI reference](/cli), including how a coding agent can install it for you.
 
 ## Get the apps
 

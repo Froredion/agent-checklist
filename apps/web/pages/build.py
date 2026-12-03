@@ -46,7 +46,7 @@ TEMPLATE = """<!doctype html>
 <p class="updated">Last updated {updated}.</p>
 </main>
 <footer class="site">
-  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
+  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
 </footer>
 </body>
 </html>

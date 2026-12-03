@@ -21,6 +21,11 @@
 - [Pricing](https://agent-ping.com/pricing): plans and limits as text
 - [Claude Code notifications](https://agent-ping.com/claude-code-notifications): get a phone alert when Claude Code finishes or needs permission
 - [Codex notifications](https://agent-ping.com/codex-notifications): the same for Codex CLI, Gemini CLI, opencode and Cursor
+- [Claude Code notifications on Windows](https://agent-ping.com/claude-code-notifications-windows)
+- [Which agent session is waiting on me](https://agent-ping.com/which-agent-session-is-waiting): names, alerts and a checklist across many sessions
+- [Alerts for a team](https://agent-ping.com/team-agent-alerts)
+- [Notify when a long command finishes](https://agent-ping.com/notify-when-command-finishes)
 - [Compare](https://agent-ping.com/compare): Agent Ping vs ntfy, Pushover, Happy, Omnara, Claude Code Remote Control and hand-written hooks
+- [CLI reference](https://docs.agent-ping.com/cli)
 - [Docs](https://docs.agent-ping.com): install, supported agents, checklist, chat from your phone, start a session from your phone
 - [Source on GitHub](https://github.com/Froredion/agent-ping)
