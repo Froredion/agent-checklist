@@ -4,7 +4,7 @@ name = "agent-ping-web"
 # Superbullet Studios. The signed-in login sees other accounts too, so wrangler is told which one.
 account_id = "d71c14ff15d909599f3d219aab6586c0"
 compatibility_date = "2025-10-01"
-# Only /video/* (byte ranges for Safari) and /agent-ping.apk (from R2) run worker.js; every other path is plain static assets.
+# Only /video/* (byte ranges for Safari), /agent-ping.apk (from R2) and /gh-stars (the GitHub star count) run worker.js; every other path is plain static assets.
 main = "worker.js"
 routes = [{ pattern = "agent-ping.com", custom_domain = true }]
 
@@ -14,7 +14,7 @@ directory = "./public"
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 binding = "ASSETS"
-run_worker_first = ["/video/*", "/agent-ping.apk"]
+run_worker_first = ["/video/*", "/agent-ping.apk", "/gh-stars"]
 
 [[r2_buckets]]
 binding = "DOWNLOADS"

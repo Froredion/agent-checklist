@@ -839,28 +839,24 @@ if (os) document.querySelectorAll("[data-getapp]").forEach((box) => {
   if (box.hasAttribute("data-hero")) box.querySelector(`[data-desktop]:not([data-desktop="${os}"])`).hidden = true;
 });
 
-// The header's GitHub button shows the star count. GitHub allows 60 unauthenticated requests an hour per IP, so the
-// count is kept in localStorage for 10 minutes; a failed fetch shows the last count we had, or the 0 in the markup.
+// The header's GitHub button shows the star count, from /gh-stars on our Worker (it asks GitHub for everyone, so no
+// visitor runs into GitHub's per-IP limit). The last count is kept in localStorage to show at once while that loads.
 const showStars = (n) => {
   if (typeof n !== "number") return;
   const box = document.querySelector(".gh .stars");
   box.querySelector("i").textContent = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 };
-const showGitHub = (repo) => {
-  const key = `gh-stars:${repo}`;
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
-  if (cached) showStars(cached.n);
-  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return;
-  fetch(`https://api.github.com/repos/${repo}`)
+(() => {
+  const key = "gh-stars";
+  try { showStars(JSON.parse(localStorage.getItem(key))?.n); } catch {}
+  fetch("/gh-stars")
     .then((r) => r.ok ? r.json() : null)
     .then((r) => {
-      if (!r) return;
-      showStars(r.stargazers_count);
-      try { localStorage.setItem(key, JSON.stringify({ n: r.stargazers_count, at: Date.now() })); } catch {}
+      if (typeof r?.stars !== "number") return;
+      showStars(r.stars);
+      try { localStorage.setItem(key, JSON.stringify({ n: r.stars })); } catch {}
     }).catch(() => {});
-};
-showGitHub("Froredion/agent-ping");
+})();
 
 // Today's date on the lock screen.
 document.querySelector("[data-date]").textContent =

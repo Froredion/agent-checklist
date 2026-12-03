@@ -37,9 +37,45 @@ async function apk(request, env) {
   return new Response((await env.DOWNLOADS.get(APK)).body, { headers: h });
 }
 
+// The header's GitHub star count. Browsers asking api.github.com themselves share GitHub's 60 requests an hour per IP
+// and showed a stale count once it ran out, so the Worker asks for everyone: a fresh count is kept for 5 minutes in
+// this data center's cache, and the last good one for 30 days, served whenever GitHub refuses.
+const REPO = "Froredion/agent-ping";
+const FRESH = "https://agent-ping.com/__gh-stars/fresh", LAST = "https://agent-ping.com/__gh-stars/last";
+
+async function stars(ctx) {
+  const cache = caches.default;
+  const answer = (n) => new Response(JSON.stringify({ stars: n }), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" },
+  });
+  const fresh = await cache.match(FRESH);
+  if (fresh) return answer((await fresh.json()).stars);
+  let n = null;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, {
+      headers: { "User-Agent": "agent-ping-web", Accept: "application/vnd.github+json" },
+    });
+    if (r.ok) n = (await r.json()).stargazers_count;
+  } catch {}
+  if (typeof n === "number") {
+    const keep = (url, s) => cache.put(url, new Response(JSON.stringify({ stars: n }), {
+      headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${s}` },
+    }));
+    ctx.waitUntil(Promise.all([keep(FRESH, 300), keep(LAST, 30 * 86400)]));
+    return answer(n);
+  }
+  const last = await cache.match(LAST);
+  if (last) return answer((await last.json()).stars);
+  return new Response(JSON.stringify({ stars: null }), {
+    status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+
 export default {
-  async fetch(request, env) {
-    if (new URL(request.url).pathname === `/${APK}`) return apk(request, env);
+  async fetch(request, env, ctx) {
+    const path = new URL(request.url).pathname;
+    if (path === "/gh-stars") return stars(ctx);
+    if (path === `/${APK}`) return apk(request, env);
     const res = await env.ASSETS.fetch(request);
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") || "");
     if (!res.ok || !range) {
