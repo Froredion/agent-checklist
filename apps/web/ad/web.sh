@@ -8,9 +8,9 @@ mkdir -p ../public/video
 while read -r name stem t; do
   for f in vertical landscape; do
     src=out/$stem.mp4; [ "$f" = landscape ] && src=out/$stem-landscape.mp4
-    ffmpeg -v error -y -i "$src" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 128k \
+    ffmpeg -nostdin -v error -y -i "$src" -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 128k \
       -movflags +faststart "../public/video/$name-$f.mp4"
-    ffmpeg -v error -y -ss "$t" -i "$src" -frames:v 1 -q:v 3 "../public/video/$name-$f.jpg"
+    ffmpeg -nostdin -v error -y -ss "$t" -i "$src" -frames:v 1 -q:v 3 "../public/video/$name-$f.jpg"
   done
 done <<'LIST'
 demo agent-ping-ad 13.6
