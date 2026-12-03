@@ -122,6 +122,8 @@ try {
   assert.equal(pre.status, 204);
   assert.equal(pre.headers.get("access-control-allow-origin"), "https://agent-ping.com");
   assert.match(pre.headers.get("access-control-allow-headers"), /prefer/);
+  const moved = await fetch(SB + "/rest/v1/events", { method: "OPTIONS", headers: { origin: "https://agent-checklist.com" } });
+  assert.equal(moved.headers.get("access-control-allow-origin"), "https://agent-checklist.com", "the new domain's pages too");
   const other = await fetch(SB + "/rest/v1/events", { method: "OPTIONS", headers: { origin: "https://evil.example" } });
   assert.equal(other.headers.get("access-control-allow-origin"), null, "other sites get no CORS");
 

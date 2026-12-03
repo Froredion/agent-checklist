@@ -9,6 +9,8 @@ import { bytea, json, randomBase62, readJson, sha256, timingSafeEqual } from "./
 
 export interface BillingEnv extends SupabaseEnv, EmailEnv {
   APP_URL: string;
+  // Other origins the site is served from (space-separated), e.g. agent-ping.com after the move to agent-checklist.com.
+  SITE_ORIGINS?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_PRICE_MONTH?: string;                   // the $6/seat/month price
@@ -237,11 +239,17 @@ async function hmacHex(secret: string, message: string): Promise<string> {
   return [...sig].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// The browser pages on agent-ping.com call the billing routes across origins.
+// The site's own pages: APP_URL, plus the other domains it's served from (SITE_ORIGINS), since agent-checklist.com and
+// agent-ping.com both serve them and a person may be signed in on either.
+export function siteOrigin(origin: string, env: { APP_URL: string; SITE_ORIGINS?: string }): boolean {
+  return origin !== "" && (origin === env.APP_URL || (env.SITE_ORIGINS ?? "").split(/\s+/).includes(origin));
+}
+
+// The browser pages on agent-checklist.com and agent-ping.com call the billing routes across origins.
 export function cors(req: Request, env: BillingEnv, res: Response): Response {
   const origin = req.headers.get("origin") ?? "";
   // The desktop app's webview is tauri://localhost on macOS and http://tauri.localhost on Windows.
-  if (origin !== env.APP_URL && origin !== "tauri://localhost" && origin !== "http://tauri.localhost"
+  if (!siteOrigin(origin, env) && origin !== "tauri://localhost" && origin !== "http://tauri.localhost"
       && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return res;
   const out = new Response(res.body, res);
   out.headers.set("access-control-allow-origin", origin);

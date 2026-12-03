@@ -1,4 +1,4 @@
-// Agent Ping API Worker.
+// Agent Checklist API Worker.
 // Phase 1: device-code login, machine tokens, email to verified channels, one-click unsubscribe (docs/PLAN.md §6, §8).
 // The Phase 0 spike (one shared token, push receivers in KV) was removed on 2026-11-20: every route needs a machine
 // token or a signed-in user now.
@@ -28,6 +28,7 @@ export interface Env {
   PROXY_IP_LIMIT?: RateLimit;
   UNSUBSCRIBE_SECRET?: string;
   APP_URL: string;
+  SITE_ORIGINS?: string;
   IP_LIMITER: DurableObjectNamespace<IpLimiter>;
   EMAIL?: SendEmail;
   EMAIL_FROM?: string;

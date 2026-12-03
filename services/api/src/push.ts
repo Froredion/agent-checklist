@@ -29,7 +29,7 @@ export async function sendExpoPush(url: string, messages: PushMessage[]): Promis
       body: JSON.stringify(messages.map(({ silent, ...m }) => silent
         // iOS only delivers a background push without title, body and sound, at normal priority.
         ? { to: m.to, data: m.data, _contentAvailable: true, priority: "normal" }
-        // Agent Ping's own sound: iOS plays the default sound when the app predates the file, and Android takes the
+        // Agent Checklist's own sound: iOS plays the default sound when the app predates the file, and Android takes the
         // sound from the "alerts" channel (an app that predates it falls back to Expo's "Miscellaneous" channel).
         : { ...m, sound: "agentping.wav", priority: "high", channelId: "alerts" })),
     });

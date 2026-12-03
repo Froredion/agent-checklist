@@ -806,7 +806,7 @@ try {
   const inviteMail = emails.at(-1);
   assert.equal(emails.length, mailsBefore + 1);
   assert.equal(inviteMail.to, invitee);
-  assert.equal(inviteMail.subject, `${email} invited you to Acme e2e on Agent Ping`);
+  assert.equal(inviteMail.subject, `${email} invited you to Acme e2e on Agent Checklist`);
   const secret = inviteMail.text.match(/\/invite#([0-9A-Za-z]+)/)[1];
   const inviteeSession = await signIn(invitee);
   const accepted = await auth("/rest/v1/rpc/accept_org_invite", { p_secret: secret }, userKey,

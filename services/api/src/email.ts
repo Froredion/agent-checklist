@@ -76,7 +76,7 @@ export function buildAlertEmail(e: SessionEvent, unsubscribeUrl?: string, appUrl
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#f4f4f5">
 <tr><td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-<tr><td class="fg" style="padding:0 4px 14px;font-size:14px;font-weight:600;color:#111827;letter-spacing:-0.01em">Agent Ping</td></tr>
+<tr><td class="fg" style="padding:0 4px 14px;font-size:14px;font-weight:600;color:#111827;letter-spacing:-0.01em">Agent Checklist</td></tr>
 <tr><td class="card" style="background:#ffffff;border:1px solid #e4e4e7;border-radius:12px;padding:28px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td><span style="display:inline-block;padding:3px 10px;border-radius:999px;background:${st.bg};color:${st.fg};font-size:12px;font-weight:600">${st.emoji} ${st.badge}</span></td></tr>
@@ -99,7 +99,7 @@ ${notice}
     ...(open ? ["", `Open session: ${open}`] : []),
     ...(e.notice ? ["", e.notice] : []),
     "",
-    "— Agent Ping",
+    "— Agent Checklist",
     ...(unsubscribeUrl ? [`Stop alerts to this address: ${unsubscribeUrl}`] : []),
   ].join("\n");
 
@@ -110,10 +110,10 @@ ${notice}
   return { subject, text, html, headers };
 }
 
-// "Ana invited you to Acme on Agent Ping": the org's invite, with the link that accepts it (src/billing.ts).
+// "Ana invited you to Acme on Agent Checklist": the org's invite, with the link that accepts it (src/billing.ts).
 export function buildInviteEmail(orgName: string, invitedBy: string | null, link: string, withSeat: boolean): AlertEmail {
   const who = invitedBy ?? "Someone";
-  const subject = `${who} invited you to ${orgName} on Agent Ping`;
+  const subject = `${who} invited you to ${orgName} on Agent Checklist`;
   const what = withSeat
     ? "A paid seat is waiting for you: you'll get alerts on your phone, and by email if you turn that on in the app, when your coding agent sessions finish or need you."
     : "Join to get alerts when your coding agent sessions finish or need you. An admin can give you a seat.";
@@ -131,21 +131,21 @@ export function buildInviteEmail(orgName: string, invitedBy: string | null, link
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#f4f4f5">
 <tr><td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-<tr><td class="fg" style="padding:0 4px 14px;font-size:14px;font-weight:600;color:#111827">Agent Ping</td></tr>
+<tr><td class="fg" style="padding:0 4px 14px;font-size:14px;font-weight:600;color:#111827">Agent Checklist</td></tr>
 <tr><td class="card" style="background:#ffffff;border:1px solid #e4e4e7;border-radius:12px;padding:28px">
 <div class="fg" style="font-size:20px;line-height:1.3;font-weight:600;color:#111827;padding:0 0 10px">Join ${escapeHtml(orgName)}</div>
 <div class="muted" style="font-size:14px;line-height:1.5;color:#4b5563;padding:0 0 20px">${escapeHtml(who)} invited you to
-${escapeHtml(orgName)} on Agent Ping. ${escapeHtml(what)}</div>
+${escapeHtml(orgName)} on Agent Checklist. ${escapeHtml(what)}</div>
 <a href="${escapeHtml(link)}" style="display:inline-block;background:#16a34a;color:#ffffff;padding:11px 20px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none">Accept invite</a>
 <div class="muted" style="font-size:12px;color:#6b7280;padding:20px 0 0">The invite works for 14 days, only for this address.</div>
 </td></tr></table></td></tr></table></body></html>`;
-  const text = [`${who} invited you to ${orgName} on Agent Ping.`, "", what, "", `Accept: ${link}`, "",
-                "The invite works for 14 days, only for this address.", "", "— Agent Ping"].join("\n");
+  const text = [`${who} invited you to ${orgName} on Agent Checklist.`, "", what, "", `Accept: ${link}`, "",
+                "The invite works for 14 days, only for this address.", "", "— Agent Checklist"].join("\n");
   return { subject, text, html };
 }
 
 export function buildPairEmail(link: string): AlertEmail {
-  const subject = "Add a computer to Agent Ping";
+  const subject = "Add a computer to Agent Checklist";
   const what = "Open this link on the computer you want to add. It gives you one command to paste into a terminal, and that's all the computer needs.";
   const note = "The link works once and expires in about an hour. Didn't ask for this? You can ignore it.";
   const html = `<!doctype html>
@@ -162,14 +162,14 @@ export function buildPairEmail(link: string): AlertEmail {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#f4f4f5">
 <tr><td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-<tr><td class="fg" style="padding:0 4px 14px;font-size:14px;font-weight:600;color:#111827">Agent Ping</td></tr>
+<tr><td class="fg" style="padding:0 4px 14px;font-size:14px;font-weight:600;color:#111827">Agent Checklist</td></tr>
 <tr><td class="card" style="background:#ffffff;border:1px solid #e4e4e7;border-radius:12px;padding:28px">
 <div class="fg" style="font-size:20px;line-height:1.3;font-weight:600;color:#111827;padding:0 0 10px">Add a computer</div>
 <div class="muted" style="font-size:14px;line-height:1.5;color:#4b5563;padding:0 0 20px">${escapeHtml(what)}</div>
 <a href="${escapeHtml(link)}" style="display:inline-block;background:#16a34a;color:#ffffff;padding:11px 20px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none">Add this computer</a>
 <div class="muted" style="font-size:12px;color:#6b7280;padding:20px 0 0">${escapeHtml(note)}</div>
 </td></tr></table></td></tr></table></body></html>`;
-  const text = [what, "", link, "", note, "", "— Agent Ping"].join("\n");
+  const text = [what, "", link, "", note, "", "— Agent Checklist"].join("\n");
   return { subject, text, html };
 }
 

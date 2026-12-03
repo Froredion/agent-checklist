@@ -24,11 +24,11 @@ export async function handleUnsubscribe(req: Request, env: UnsubscribeEnv): Prom
   if (!valid) return page("This link isn't valid", "It may have been copied incompletely.", 400);
 
   if (req.method === "GET") {
-    return page("Stop these alerts?", "You won't get Agent Ping alerts at this address any more.",
+    return page("Stop these alerts?", "You won't get Agent Checklist alerts at this address any more.",
       200, `<form method="post"><button style="font:inherit;padding:8px 16px">Stop alerts</button></form>`);
   }
   await patch(env, "channels", `id=eq.${channelId}&opted_out_at=is.null`, { opted_out_at: new Date().toISOString() });
-  return page("Alerts stopped", "This address won't get Agent Ping alerts any more.");
+  return page("Alerts stopped", "This address won't get Agent Checklist alerts any more.");
 }
 
 function page(title: string, text: string, status = 200, extra = ""): Response {

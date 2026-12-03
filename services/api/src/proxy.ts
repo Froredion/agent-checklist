@@ -11,12 +11,14 @@
 // paths the apps use are passed.
 
 import { json } from "./util";
+import { siteOrigin } from "./billing";
 
 export interface ProxyEnv {
   SUPABASE_URL?: string;
   SUPABASE_SECRET_KEY?: string;
   SUPABASE_APP_KEY?: string;                     // a publishable key that never leaves the Worker
   APP_URL: string;
+  SITE_ORIGINS?: string;
   PROXY_USER_LIMIT?: RateLimit;                  // requests per minute per signed-in account
   PROXY_IP_LIMIT?: RateLimit;                    // per IP, for requests without a valid sign-in
 }
@@ -171,7 +173,7 @@ export async function verifiedUser(env: ProxyEnv, token: string): Promise<string
 function withCors(req: Request, env: ProxyEnv, res: Response): Response {
   const origin = req.headers.get("origin") ?? "";
   // The desktop app's webview is tauri://localhost on macOS and http://tauri.localhost on Windows.
-  if (origin !== env.APP_URL && origin !== "tauri://localhost" && origin !== "http://tauri.localhost"
+  if (!siteOrigin(origin, env) && origin !== "tauri://localhost" && origin !== "http://tauri.localhost"
       && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return res;
   const out = new Response(res.body, res);
   out.headers.set("access-control-allow-origin", origin);
