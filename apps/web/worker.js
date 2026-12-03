@@ -39,7 +39,8 @@ async function apk(request, env) {
 
 // The header's GitHub star count. Browsers asking api.github.com themselves share GitHub's 60 requests an hour per IP
 // and showed a stale count once it ran out, so the Worker asks for everyone: a fresh count is kept for 5 minutes in
-// this data center's cache, and the last good one for 30 days, served whenever GitHub refuses.
+// this data center's cache, and the last good one for 30 days, served when nobody answers. GitHub often refuses
+// Cloudflare's shared IPs too, so shields.io (which asks GitHub with its own tokens) is the second source.
 const REPO = "Froredion/agent-ping";
 const FRESH = "https://agent-ping.com/__gh-stars/fresh", LAST = "https://agent-ping.com/__gh-stars/last";
 
@@ -56,6 +57,12 @@ async function stars(ctx) {
       headers: { "User-Agent": "agent-ping-web", Accept: "application/vnd.github+json" },
     });
     if (r.ok) n = (await r.json()).stargazers_count;
+  } catch {}
+  if (typeof n !== "number") try {
+    const r = await fetch(`https://img.shields.io/github/stars/${REPO}.json`, { headers: { "User-Agent": "agent-ping-web" } });
+    // "11", or "1.2k" once it's big: exact below 1,000, and the page rounds to one decimal anyway.
+    const m = r.ok && /^([\d.]+)([km]?)$/i.exec((await r.json()).value || "");
+    if (m) n = Math.round(Number(m[1]) * ({ k: 1e3, m: 1e6 }[m[2].toLowerCase()] || 1));
   } catch {}
   if (typeof n === "number") {
     const keep = (url, s) => cache.put(url, new Response(JSON.stringify({ stars: n }), {
