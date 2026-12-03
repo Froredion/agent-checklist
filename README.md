@@ -240,8 +240,9 @@ AGENTPING_URL=https://your-worker.example.workers.dev ./agentping login
 ./agentping install
 ```
 
-**5. Lift the free limit.** Accounts stop at 200 alerts until they have a seat. Without Stripe, give each person one in the
-Supabase SQL editor. This also works before they sign up:
+**5. Lift the Free plan's limits (optional).** Without a seat, an account gets one computer, one phone, 250 push alerts a
+day, no email alerts and 7 days of history. To lift these without setting up Stripe, give each person a free seat in the
+Supabase SQL editor. You can do this before they sign up:
 
 ```sql
 select grant_comp('you@example.com', 'self-hosted');
