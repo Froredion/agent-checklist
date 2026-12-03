@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Agent Ping ad</title>
+<title>Agent Checklist ad</title>
 <!--
   1080x1920 ad, 21.5 s. ?hook= picks the first 5.8 s; the feature hooks (checklist-track, checklist-monday,
   names-sidebar, names-alerts) also swap scene 3, its captions and the end line, so each is its own ad. Every frame is a pure function of time: window.render(t) sets the styles, so render.mjs can
@@ -412,7 +412,7 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 
 <!-- Scene 2: the turn -->
 <div class="big" id="never"><h1>Never<br>again.</h1></div>
-<div class="big" id="brand"><div class="logo"><img src="../../mobile/assets/ios-light.png" alt=""><b>Agent Ping</b></div></div>
+<div class="big" id="brand"><div class="logo"><img src="../../mobile/assets/ios-light.png" alt=""><b>Agent Checklist</b></div></div>
 
 <!-- Scene 3: the phone -->
 <div id="s3">
@@ -461,10 +461,10 @@ html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; backgro
 
 <!-- Scene 5: end card -->
 <div class="big end" id="end">
-  <div class="logo"><img src="../../mobile/assets/ios-light.png" alt=""><b>Agent Ping</b></div>
+  <div class="logo"><img src="../../mobile/assets/ios-light.png" alt=""><b>Agent Checklist</b></div>
   <div class="tag" id="endtag">Stop babysitting<br>your AI agents.</div>
   <div class="pill"><i></i>Free · open source</div>
-  <div class="url">agent-ping.com</div>
+  <div class="url">agent-checklist.com</div>
 </div>
 
 <script>
@@ -1094,7 +1094,7 @@ window.render = function (t) {
     e.style.transform = `translateX(${(1 - k) * 120}px)`;
   });
   show($('iterm'), t, 15.6, 18.2, { ti: .3, to: .3, dy: 80 });
-  typeInto($('typed2'), 'curl -fsSL agent-ping.com/install.sh | sh', t, 15.9, 16.8);
+  typeInto($('typed2'), 'curl -fsSL agent-checklist.com/install.sh | sh', t, 15.9, 16.8);
   $('caret2').style.visibility = t < 16.9 ? 'visible' : 'hidden';
   $('ok1').style.opacity = t > 17.0 ? 1 : 0;
   $('ok2').style.opacity = t > 17.3 ? 1 : 0;

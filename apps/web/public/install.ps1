@@ -1,9 +1,9 @@
-# Agent Ping installer for Windows (docs/PLAN.md §5). Read it first if you like:
+# Agent Checklist installer for Windows (docs/PLAN.md §5). Read it first if you like:
 #
-#   irm https://agent-ping.com/install.ps1 -OutFile install.ps1; notepad install.ps1
+#   irm https://agent-checklist.com/install.ps1 -OutFile install.ps1; notepad install.ps1
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
-#   irm https://agent-ping.com/install.ps1 | iex
-#   $env:AGENTPING_PAIR='ABCD-2345'; irm https://agent-ping.com/install.ps1 | iex    (a code from agent-ping.com/add: no approval)
+#   irm https://agent-checklist.com/install.ps1 | iex
+#   $env:AGENTPING_PAIR='ABCD-2345'; irm https://agent-checklist.com/install.ps1 | iex    (a code from agent-checklist.com/add: no approval)
 #
 # Downloads agentping.exe for this computer, checks its SHA-256 against the published list, puts it in
 # %LOCALAPPDATA%\agentping (or $env:AGENTPING_INSTALL_DIR), adds that to your user PATH, then runs `agentping login` and
@@ -105,7 +105,7 @@
     if ($LASTEXITCODE -eq 0) { $answer = 'y' }
     else {
       # A PowerShell started with -NonInteractive can't ask, and throws.
-      try { $answer = Read-Host 'Also install the Agent Ping desktop app (your alerts in a window and the tray)? [Y/n]' } catch { $answer = 'n' }
+      try { $answer = Read-Host 'Also install the Agent Checklist desktop app (your alerts in a window and the tray)? [Y/n]' } catch { $answer = 'n' }
     }
   }
   if ($answer -match '^(n|0)') {

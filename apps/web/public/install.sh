@@ -1,9 +1,9 @@
 #!/bin/sh
-# Agent Ping installer for macOS and Linux (docs/PLAN.md §5). Read it first if you like:
+# Agent Checklist installer for macOS and Linux (docs/PLAN.md §5). Read it first if you like:
 #
-#   curl -fsSL https://agent-ping.com/install.sh -o install.sh && less install.sh && sh install.sh
-#   curl -fsSL https://agent-ping.com/install.sh | sh
-#   curl -fsSL https://agent-ping.com/install.sh | sh -s -- ABCD-2345    (a code from agent-ping.com/add: no approval)
+#   curl -fsSL https://agent-checklist.com/install.sh -o install.sh && less install.sh && sh install.sh
+#   curl -fsSL https://agent-checklist.com/install.sh | sh
+#   curl -fsSL https://agent-checklist.com/install.sh | sh -s -- ABCD-2345    (a code from agent-checklist.com/add: no approval)
 #
 # Downloads the agentping binary for this computer, checks its SHA-256 against the published list, puts it in
 # ~/.local/bin (or $AGENTPING_INSTALL_DIR), then runs `agentping login` and `agentping install` when there's a terminal.
@@ -21,7 +21,7 @@ fail() { printf 'agentping install: %s\n' "$*" >&2; exit 1; }
 case "$(uname -s)" in
   Darwin) os=darwin ;;
   Linux) os=linux ;;
-  *) fail "this installer is for macOS and Linux; on Windows run: irm https://agent-ping.com/install.ps1 | iex" ;;
+  *) fail "this installer is for macOS and Linux; on Windows run: irm https://agent-checklist.com/install.ps1 | iex" ;;
 esac
 case "$(uname -m)" in
   arm64 | aarch64) arch=arm64 ;;
@@ -97,7 +97,7 @@ if [ "$os" = darwin ]; then
   if [ -z "$answer" ] && "$dir/agentping" desktop-app status >/dev/null 2>&1; then
     answer=y
   elif [ -z "$answer" ]; then
-    printf 'Also install the Agent Ping desktop app (your alerts in a window and the menu bar)? [Y/n] '
+    printf 'Also install the Agent Checklist desktop app (your alerts in a window and the menu bar)? [Y/n] '
     read -r answer </dev/tty || answer=
   fi
   case "$answer" in

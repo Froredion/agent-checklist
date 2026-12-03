@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Add a computer · Agent Ping</title>
+<title>Add a computer · Agent Checklist</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -43,7 +43,7 @@ pre { margin: 0 0 12px; background: var(--code); border: 1px solid var(--line); 
 </style>
 </head>
 <body>
-<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Checklist</a>
 
 <main class="card">
   <div id="on-phone" class="notice" hidden>This goes on the computer you want to add, not your phone. Send yourself this
@@ -67,8 +67,8 @@ const hash = location.hash.slice(1).trim().toUpperCase();
 const code = /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(hash) ? hash : "";
 
 const commands = {
-  unix: `curl -fsSL https://agent-ping.com/install.sh | sh${code ? ` -s -- ${code}` : ""}`,
-  windows: `${code ? `$env:AGENTPING_PAIR='${code}'; ` : ""}irm https://agent-ping.com/install.ps1 | iex`,
+  unix: `curl -fsSL https://agent-checklist.com/install.sh | sh${code ? ` -s -- ${code}` : ""}`,
+  windows: `${code ? `$env:AGENTPING_PAIR='${code}'; ` : ""}irm https://agent-checklist.com/install.ps1 | iex`,
 };
 const where = {
   unix: "Open Terminal, paste this and press Return.",
@@ -97,8 +97,8 @@ $("copy").addEventListener("click", async () => {
 });
 
 $("what").textContent = code
-  ? "It connects this computer to the account that made this link, and names that account for you to confirm first. Only run it if the link came from your own Agent Ping app. The link works once and lasts about an hour."
-  : "It asks you to approve this computer from the Agent Ping app.";
+  ? "It connects this computer to the account that made this link, and names that account for you to confirm first. Only run it if the link came from your own Agent Checklist app. The link works once and lasts about an hour."
+  : "It asks you to approve this computer from the Agent Checklist app.";
 $("on-phone").hidden = !/iPhone|iPad|Android/i.test(navigator.userAgent);
 </script>
 </body>

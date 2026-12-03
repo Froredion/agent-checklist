@@ -1,5 +1,5 @@
 // Static assets ignore Range requests, and Safari won't play a video that isn't served in byte ranges (206).
-// wrangler.toml sends only /video/* and the APK here; everything else is served by the assets as before.
+// Every request comes here first (run_worker_first), so agent-ping.com's pages can move to agent-checklist.com.
 const APK = "agent-ping.apk";
 
 // The APK is over the 25 MiB limit for static assets, so it lives in R2. Upload a new one with:
@@ -41,7 +41,7 @@ async function apk(request, env) {
 // and showed a stale count once it ran out, so the Worker asks for everyone: a fresh count is kept for 5 minutes in
 // this data center's cache, and the last good one for 30 days, served when nobody answers. GitHub often refuses
 // Cloudflare's shared IPs too, so shields.io (which asks GitHub with its own tokens) is the second source.
-const REPO = "Froredion/agent-ping";
+const REPO = "Froredion/agent-checklist";
 const FRESH = "https://agent-ping.com/__gh-stars/fresh", LAST = "https://agent-ping.com/__gh-stars/last";
 
 async function stars(ctx) {
@@ -78,9 +78,19 @@ async function stars(ctx) {
   });
 }
 
+// Agent Ping became Agent Checklist (2026-12-03). agent-ping.com's pages move to agent-checklist.com for good, but what
+// installed software reaches stays put: the CLI's and desktop app's downloads and updates (/dl), the install scripts in
+// people's notes, the phone apps' universal links (/.well-known, /activate, /add), and links in emails already sent
+// (/open, /invite, /billing, /activate). A browser keeps the #fragment across a redirect, so none of those would break,
+// but a sign-in kept in one domain's storage would.
+const OLD_HOST = "agent-ping.com", NEW_ORIGIN = "https://agent-checklist.com";
+const STAYS = /^\/(dl\/.*|install\.(sh|ps1)|\.well-known\/.*|(activate|add|open|invite|billing)(\.html|\/)?|video\/.*|agent-ping\.apk|gh-stars|account\.js|config\.js|page\.css|favicon\.svg|app-icon\.png|og\.png|[0-9a-f]{32}\.txt)$/;
+
 export default {
   async fetch(request, env, ctx) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url), path = url.pathname;
+    if (url.hostname === OLD_HOST && (request.method === "GET" || request.method === "HEAD") && !STAYS.test(path))
+      return Response.redirect(NEW_ORIGIN + path + url.search, 301);
     if (path === "/gh-stars") return stars(ctx);
     if (path === `/${APK}`) return apk(request, env);
     const res = await env.ASSETS.fetch(request);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join your team · Agent Ping</title>
+<title>Join your team · Agent Checklist</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -44,7 +44,7 @@ code { display: block; background: var(--bg); border: 1px solid var(--line); bor
 </style>
 </head>
 <body>
-<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Checklist</a>
 
 <main class="card">
   <div id="error" class="error" role="alert" hidden></div>
@@ -82,10 +82,10 @@ code { display: block; background: var(--bg); border: 1px solid var(--line); bor
     <h1>You're in <span class="org"></span></h1>
     <p id="seat"></p>
     <p style="margin-bottom:8px">Set up a computer (macOS or Linux):</p>
-    <code>curl -fsSL https://agent-ping.com/install.sh | sh</code>
+    <code>curl -fsSL https://agent-checklist.com/install.sh | sh</code>
     <p style="margin-bottom:8px">Windows (PowerShell):</p>
-    <code>irm https://agent-ping.com/install.ps1 | iex</code>
-    <p style="margin:0">Then get the Agent Ping app on your phone and sign in with the same email.</p>
+    <code>irm https://agent-checklist.com/install.ps1 | iex</code>
+    <p style="margin:0">Then get the Agent Checklist app on your phone and sign in with the same email.</p>
   </div>
 </main>
 
@@ -115,7 +115,7 @@ async function accept() {
   $("seat").textContent = joined.has_seat
     ? "Your seat is ready: alerts come to your phone and, if you switch it on, by email."
     : joined.free_access
-      ? "You already have free access from Agent Ping, so you didn't use one of this team's seats."
+      ? "You already have free access from Agent Checklist, so you didn't use one of this team's seats."
       : "You joined without a seat for now. An admin can give you one.";
   history.replaceState(null, "", location.pathname);   // the secret is spent; keep it out of the address bar
   show("done");

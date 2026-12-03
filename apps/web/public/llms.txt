@@ -1,10 +1,10 @@
-# Agent Ping
+# Agent Checklist
 
-> Agent Ping sends a push notification to your phone (iPhone and Android), your Mac or Windows desktop, or your email when a Claude Code, Codex, Gemini CLI, opencode or Cursor session finishes, fails or needs your input (a permission prompt, a question or a plan to approve). It also keeps a checklist of what every coding agent session is working on and names each session for its work. One command installs the CLI and adds the hooks. Free for one computer and one phone.
+> Agent Checklist sends a push notification to your phone (iPhone and Android), your Mac or Windows desktop, or your email when a Claude Code, Codex, Gemini CLI, opencode or Cursor session finishes, fails or needs your input (a permission prompt, a question or a plan to approve). It also keeps a checklist of what every coding agent session is working on and names each session for its work. One command installs the CLI and adds the hooks. Free for one computer and one phone.
 
-- Install (macOS, Linux): `curl -fsSL https://agent-ping.com/install.sh | sh`
-- Install (Windows PowerShell): `irm https://agent-ping.com/install.ps1 | iex`
-- The installer adds hooks to Claude Code (`~/.claude/settings.json`), Codex (`~/.codex`), Gemini CLI (`~/.gemini/settings.json`), opencode (a plugin) and Cursor (`~/.cursor/hooks.json`), whichever are installed, then asks you to approve the computer at https://agent-ping.com/activate. A background watcher catches the prompts Claude Code's and Codex's hooks miss.
+- Install (macOS, Linux): `curl -fsSL https://agent-checklist.com/install.sh | sh`
+- Install (Windows PowerShell): `irm https://agent-checklist.com/install.ps1 | iex`
+- The installer adds hooks to Claude Code (`~/.claude/settings.json`), Codex (`~/.codex`), Gemini CLI (`~/.gemini/settings.json`), opencode (a plugin) and Cursor (`~/.cursor/hooks.json`), whichever are installed, then asks you to approve the computer at https://agent-checklist.com/activate. A background watcher catches the prompts Claude Code's and Codex's hooks miss.
 - "Needs you" alerts cover permission prompts, questions and plans in Claude Code, approvals in Codex and Gemini CLI, permissions and questions in opencode. Cursor sends finished and failed only (it has no hook for prompts).
 - An alert you already answered at the computer is dropped, and one on your phone clears itself once you answer.
 - From the phone app you can open the session (Claude Code Remote Control and other remote UIs) and start a new Claude Code session on one of your computers.
@@ -13,34 +13,34 @@
 - Free: $0, 1 computer and 1 phone, 250 alerts a day, 7 days of history, no card, no time limit.
 - Seat: $6 per person per month or $60 a year. Unlimited alerts, computers and phones, email alerts, 60 days of history, team seats you can hand out.
 - The checklist and session names run on the coding agent already on your computer, under your own account: no API key, no extra cost. Your code and full conversations never leave your machine.
-- Open source: https://github.com/Froredion/agent-ping
+- Open source: https://github.com/Froredion/agent-checklist
 
 ## Pages
 
-- [Home](https://agent-ping.com/): features, pricing, FAQ
-- [Pricing](https://agent-ping.com/pricing): plans and limits as text
-- [Claude Code notifications](https://agent-ping.com/claude-code-notifications): get a phone alert when Claude Code finishes or needs permission
-- [Codex notifications](https://agent-ping.com/codex-notifications): the same for Codex CLI, Gemini CLI, opencode and Cursor
-- [Claude Code notifications on Windows](https://agent-ping.com/claude-code-notifications-windows)
-- [Which agent session is waiting on me](https://agent-ping.com/which-agent-session-is-waiting): names, alerts and a checklist across many sessions
-- [Alerts for a team](https://agent-ping.com/team-agent-alerts)
-- [Notify when a long command finishes](https://agent-ping.com/notify-when-command-finishes)
-- [Gemini CLI notifications](https://agent-ping.com/gemini-cli-notifications): when Gemini CLI finishes or waits for approval
-- [Cursor agent notifications](https://agent-ping.com/cursor-notifications): when Cursor's agent or cursor-agent finishes
-- [opencode notifications](https://agent-ping.com/opencode-notifications): when an opencode session goes idle or asks permission
-- [Claude Code over SSH on a remote VM](https://agent-ping.com/claude-code-ssh-notifications): a ping on your iPhone when a session on a server stops
-- [Claude Code hooks to your phone](https://agent-ping.com/claude-code-hooks-phone-notifications): step-by-step settings.json for ntfy, Pushover and Agent Ping
-- [Claude Code permission prompts](https://agent-ping.com/claude-code-permission-notifications): stop missing approvals while away from your desk
-- [Monitor many Claude Code sessions from your phone](https://agent-ping.com/monitor-claude-code-from-phone)
-- [Free coding agent notifications](https://agent-ping.com/free-coding-agent-notifications): free options and when paying is worth it
-- [Alternatives to ntfy for Claude Code](https://agent-ping.com/ntfy-alternatives)
-- [Pushover alternatives for scripts and coding agents](https://agent-ping.com/pushover-alternatives)
-- [Pushary alternatives](https://agent-ping.com/pushary-alternatives)
-- [Alternatives to Happy for Claude Code](https://agent-ping.com/happy-alternatives)
-- [ntfy vs Pushover for Claude Code hooks](https://agent-ping.com/ntfy-vs-pushover-claude-code)
-- [Happy vs Omnara](https://agent-ping.com/happy-vs-omnara)
-- [Claude Code Remote Control vs push notifications](https://agent-ping.com/claude-code-remote-control-vs-push-notifications)
-- [Compare](https://agent-ping.com/compare): Agent Ping vs ntfy, Pushover, Happy, Omnara, Claude Code Remote Control and hand-written hooks
-- [CLI reference](https://docs.agent-ping.com/cli)
-- [Docs](https://docs.agent-ping.com): install, supported agents, checklist, chat from your phone, start a session from your phone
-- [Source on GitHub](https://github.com/Froredion/agent-ping)
+- [Home](https://agent-checklist.com/): features, pricing, FAQ
+- [Pricing](https://agent-checklist.com/pricing): plans and limits as text
+- [Claude Code notifications](https://agent-checklist.com/claude-code-notifications): get a phone alert when Claude Code finishes or needs permission
+- [Codex notifications](https://agent-checklist.com/codex-notifications): the same for Codex CLI, Gemini CLI, opencode and Cursor
+- [Claude Code notifications on Windows](https://agent-checklist.com/claude-code-notifications-windows)
+- [Which agent session is waiting on me](https://agent-checklist.com/which-agent-session-is-waiting): names, alerts and a checklist across many sessions
+- [Alerts for a team](https://agent-checklist.com/team-agent-alerts)
+- [Notify when a long command finishes](https://agent-checklist.com/notify-when-command-finishes)
+- [Gemini CLI notifications](https://agent-checklist.com/gemini-cli-notifications): when Gemini CLI finishes or waits for approval
+- [Cursor agent notifications](https://agent-checklist.com/cursor-notifications): when Cursor's agent or cursor-agent finishes
+- [opencode notifications](https://agent-checklist.com/opencode-notifications): when an opencode session goes idle or asks permission
+- [Claude Code over SSH on a remote VM](https://agent-checklist.com/claude-code-ssh-notifications): a ping on your iPhone when a session on a server stops
+- [Claude Code hooks to your phone](https://agent-checklist.com/claude-code-hooks-phone-notifications): step-by-step settings.json for ntfy, Pushover and Agent Checklist
+- [Claude Code permission prompts](https://agent-checklist.com/claude-code-permission-notifications): stop missing approvals while away from your desk
+- [Monitor many Claude Code sessions from your phone](https://agent-checklist.com/monitor-claude-code-from-phone)
+- [Free coding agent notifications](https://agent-checklist.com/free-coding-agent-notifications): free options and when paying is worth it
+- [Alternatives to ntfy for Claude Code](https://agent-checklist.com/ntfy-alternatives)
+- [Pushover alternatives for scripts and coding agents](https://agent-checklist.com/pushover-alternatives)
+- [Pushary alternatives](https://agent-checklist.com/pushary-alternatives)
+- [Alternatives to Happy for Claude Code](https://agent-checklist.com/happy-alternatives)
+- [ntfy vs Pushover for Claude Code hooks](https://agent-checklist.com/ntfy-vs-pushover-claude-code)
+- [Happy vs Omnara](https://agent-checklist.com/happy-vs-omnara)
+- [Claude Code Remote Control vs push notifications](https://agent-checklist.com/claude-code-remote-control-vs-push-notifications)
+- [Compare](https://agent-checklist.com/compare): Agent Checklist vs ntfy, Pushover, Happy, Omnara, Claude Code Remote Control and hand-written hooks
+- [CLI reference](https://docs.agent-checklist.com/cli)
+- [Docs](https://docs.agent-checklist.com): install, supported agents, checklist, chat from your phone, start a session from your phone
+- [Source on GitHub](https://github.com/Froredion/agent-checklist)

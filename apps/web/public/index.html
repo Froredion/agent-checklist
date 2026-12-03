@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Ping: a checklist, names and alerts for your coding agents</title>
+<title>Agent Checklist: a checklist, names and alerts for your coding agents</title>
 <meta name="description" content="A checklist of what your Claude Code, Codex, Gemini CLI, opencode and Cursor sessions are working on, sessions named for what they do, and a ping when one finishes, fails or needs you. The AI runs on the coding agent you already have: no API key, no extra cost. Open source.">
-<link rel="canonical" href="https://agent-ping.com/">
+<link rel="canonical" href="https://agent-checklist.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/app-icon.png">
 <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
@@ -13,18 +13,18 @@
 
 <!-- Link previews (Open Graph + Twitter/X). og.png is rendered from apps/web/og/og.html by og/render.sh. -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Agent Ping">
-<meta property="og:url" content="https://agent-ping.com/">
-<meta property="og:title" content="Agent Ping: know when your coding agent is done">
+<meta property="og:site_name" content="Agent Checklist">
+<meta property="og:url" content="https://agent-checklist.com/">
+<meta property="og:title" content="Agent Checklist: know when your coding agent is done">
 <meta property="og:description" content="A checklist your agents fill in themselves, sessions named for what they do, and a ping when one finishes or needs you. Runs on the coding agent you already have.">
-<meta property="og:image" content="https://agent-ping.com/og.png">
+<meta property="og:image" content="https://agent-checklist.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Agent Ping: a checklist of what coding agent sessions are working on, by project, with running, looks done and needs a release.">
+<meta property="og:image:alt" content="Agent Checklist: a checklist of what coding agent sessions are working on, by project, with running, looks done and needs a release.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agent Ping: a checklist, names and alerts for your coding agents">
+<meta name="twitter:title" content="Agent Checklist: a checklist, names and alerts for your coding agents">
 <meta name="twitter:description" content="A checklist your agents fill in themselves, sessions named for what they do, and a ping when one finishes or needs you. Runs on the coding agent you already have.">
-<meta name="twitter:image" content="https://agent-ping.com/og.png">
+<meta name="twitter:image" content="https://agent-checklist.com/og.png">
 
 <style>
 :root {
@@ -370,20 +370,20 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://agent-ping.com/#org",
-      "name": "Agent Ping",
-      "url": "https://agent-ping.com/",
-      "logo": "https://agent-ping.com/app-icon.png",
-      "sameAs": ["https://github.com/Froredion/agent-ping", "https://docs.agent-ping.com"]
+      "@id": "https://agent-checklist.com/#org",
+      "name": "Agent Checklist",
+      "url": "https://agent-checklist.com/",
+      "logo": "https://agent-checklist.com/app-icon.png",
+      "sameAs": ["https://github.com/Froredion/agent-checklist", "https://docs.agent-checklist.com"]
     },
     {
       "@type": "SoftwareApplication",
-      "name": "Agent Ping",
-      "url": "https://agent-ping.com/",
+      "name": "Agent Checklist",
+      "url": "https://agent-checklist.com/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows, iOS, Android",
       "description": "Push notifications to your phone, desktop or email when Claude Code, Codex, Gemini CLI, opencode, Cursor or any shell command finishes, fails or needs your input, plus a checklist of what every coding agent session is working on. One CLI install sets up the hooks.",
-      "publisher": {"@id": "https://agent-ping.com/#org"},
+      "publisher": {"@id": "https://agent-checklist.com/#org"},
       "offers": [
         {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "1 computer and 1 phone, 250 alerts a day, 7 days of history"},
         {"@type": "Offer", "name": "Seat", "price": "6", "priceCurrency": "USD", "description": "Per person per month ($60 a year): unlimited alerts, computers and phones, email alerts, 60 days of history"}
@@ -434,12 +434,12 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
 <div class="top" id="top">
   <div class="wrap">
     <header>
-      <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
+      <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Checklist</a>
       <nav>
-        <a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://docs.agent-ping.com">Docs</a>
+        <a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://docs.agent-checklist.com">Docs</a>
       </nav>
       <div class="actions">
-        <a class="nb gh" href="https://github.com/Froredion/agent-ping" aria-label="Agent Ping on GitHub"><svg class="ico solid"><use href="#i-github"/></svg><b class="stars">★ <i>0</i></b></a>
+        <a class="nb gh" href="https://github.com/Froredion/agent-checklist" aria-label="Agent Checklist on GitHub"><svg class="ico solid"><use href="#i-github"/></svg><b class="stars">★ <i>0</i></b></a>
         <a class="nb go" href="#install">Install</a>
       </div>
     </header>
@@ -450,16 +450,16 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
   <div class="wrap hero">
     <div>
       <h1>Know what every agent is doing, and when it's <em>done</em>.</h1>
-      <p class="lede">Agent Ping keeps a checklist of what your Claude Code, Codex, Gemini CLI, opencode and Cursor sessions are working on, names each
+      <p class="lede">Agent Checklist keeps a checklist of what your Claude Code, Codex, Gemini CLI, opencode and Cursor sessions are working on, names each
         session for what it's actually doing, and pings your phone when one finishes, fails or needs you.</p>
       <p class="free-ai"><svg class="ico"><use href="#i-zap"/></svg><span>The AI part runs on the coding agent you
         already have. <b>No API key, no extra cost.</b></span></p>
       <div class="installer" id="install" data-installer>
         <div class="tabs" role="tablist" aria-label="Your operating system">
-          <button role="tab" aria-selected="true" data-cmd="curl -fsSL https://agent-ping.com/install.sh | sh" data-prompt="$">macOS &amp; Linux</button>
-          <button role="tab" aria-selected="false" data-cmd="irm https://agent-ping.com/install.ps1 | iex" data-prompt="PS&gt;">Windows</button>
+          <button role="tab" aria-selected="true" data-cmd="curl -fsSL https://agent-checklist.com/install.sh | sh" data-prompt="$">macOS &amp; Linux</button>
+          <button role="tab" aria-selected="false" data-cmd="irm https://agent-checklist.com/install.ps1 | iex" data-prompt="PS&gt;">Windows</button>
         </div>
-        <div class="cmd"><span class="p">$</span><code>curl -fsSL https://agent-ping.com/install.sh | sh</code>
+        <div class="cmd"><span class="p">$</span><code>curl -fsSL https://agent-checklist.com/install.sh | sh</code>
           <button class="copy" type="button" aria-label="Copy the install command">
             <svg class="ico cp"><use href="#i-copy"/></svg><svg class="ico ok"><use href="#i-check"/></svg></button></div>
       </div>
@@ -480,7 +480,7 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
     </div>
 
     <div class="stage">
-      <div class="iphone" role="img" aria-label="An iPhone lock screen showing Agent Ping notifications: MacBook-Pro needs you, MacBook-Pro finished, Work VM failed.">
+      <div class="iphone" role="img" aria-label="An iPhone lock screen showing Agent Checklist notifications: MacBook-Pro needs you, MacBook-Pro finished, Work VM failed.">
         <i class="btn-side b1"></i><i class="btn-side b2"></i><i class="btn-side b3"></i><i class="btn-side b4"></i>
         <div class="screen">
           <div class="wallpaper"></div>
@@ -522,13 +522,13 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
     <div class="eyebrow"><svg class="ico"><use href="#i-zap"/></svg>See it in 20 seconds</div>
     <h2>Your agents, tracked, named and watched.</h2>
     <div class="vtabs" role="tablist" aria-label="Choose a video">
-      <button role="tab" aria-selected="true" data-video="checklist" data-label="A 20-second demo: nine sessions on Friday, no idea what they were on Monday, and the Agent Ping checklist sorting them by project with what each is waiting on.">Checklist</button>
+      <button role="tab" aria-selected="true" data-video="checklist" data-label="A 20-second demo: nine sessions on Friday, no idea what they were on Monday, and the Agent Checklist list sorting them by project with what each is waiting on.">Checklist</button>
       <button role="tab" aria-selected="false" data-video="names" data-label="A 20-second demo: sessions titled continue, fix it and yes get renamed by your own AI to what they're working on, right in Claude Code and Codex, keeping names you gave.">Session names</button>
-      <button role="tab" aria-selected="false" data-video="demo" data-label="A 20-second demo: an agent waits 18 minutes on a question nobody saw, then Agent Ping sends a phone notification the moment it needs you, when it finishes and when it fails.">Alerts</button>
+      <button role="tab" aria-selected="false" data-video="demo" data-label="A 20-second demo: an agent waits 18 minutes on a question nobody saw, then Agent Checklist sends a phone notification the moment it needs you, when it finishes and when it fails.">Alerts</button>
     </div>
     <div class="player">
       <video data-demo muted loop playsinline preload="none" poster="/video/checklist-landscape.jpg" src="/video/checklist-landscape.mp4"
-        aria-label="A 20-second demo: nine sessions on Friday, no idea what they were on Monday, and the Agent Ping checklist sorting them by project with what each is waiting on."></video>
+        aria-label="A 20-second demo: nine sessions on Friday, no idea what they were on Monday, and the Agent Checklist list sorting them by project with what each is waiting on."></video>
       <button class="sound" type="button" data-sound aria-pressed="false">
         <svg class="ico off"><use href="#i-volume-x"/></svg><svg class="ico on"><use href="#i-volume"/></svg><span>Sound</span></button>
     </div>
@@ -540,7 +540,7 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
     <div>
       <div class="eyebrow"><svg class="ico"><use href="#i-circle-check"/></svg>The checklist</div>
       <h2>A to-do list your agents fill in themselves.</h2>
-      <p class="sub">Ten sessions across five projects, and you've lost track of which one was doing what. Agent Ping
+      <p class="sub">Ten sessions across five projects, and you've lost track of which one was doing what. Agent Checklist
         reads each session on your own computer and keeps one list per project of the work in flight.</p>
       <ul class="points">
         <li class="reveal"><svg class="ico"><use href="#i-check"/></svg><div><b>Sorted for you.</b> A new session joins the
@@ -553,7 +553,7 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
           all its sessions and their alerts, and jump straight back into any of them.</div></li>
       </ul>
     </div>
-    <div class="cl reveal" role="img" aria-label="The Agent Ping checklist: projects web and api, each with items showing running, looks done and needs a release.">
+    <div class="cl reveal" role="img" aria-label="The checklist: projects web and api, each with items showing running, looks done and needs a release.">
       <div class="cl-head"><b>Checklist</b><span>2 projects · 4 open</span></div>
       <div class="cl-proj">web</div>
       <div class="cl-item"><i class="cl-c"></i><div><b><span class="rank">1</span>Stripe seat checkout</b>
@@ -575,7 +575,7 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
 
 <section id="names">
   <div class="wrap split rev">
-    <div class="names reveal" role="img" aria-label="Session titles as Claude Code and Codex give them, from the first message, and as Agent Ping names them, from the whole conversation.">
+    <div class="names reveal" role="img" aria-label="Session titles as Claude Code and Codex give them, from the first message, and as Agent Checklist names them, from the whole conversation.">
       <div class="nm-col"><span class="nm-label">From the first message</span>
         <div class="nm">Stripe webhook error</div>
         <div class="nm">Continue previous work</div>
@@ -592,7 +592,7 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
       <div class="eyebrow"><svg class="ico"><use href="#i-note"/></svg>Session names</div>
       <h2>Sessions named for what they're doing.</h2>
       <p class="sub">Claude Code and Codex name a session once, from your first message, and keep that name however far the
-        work goes. A session that began with a pasted error and became a billing page is still called the error. Agent Ping
+        work goes. A session that began with a pasted error and became a billing page is still called the error. Agent Checklist
         reads the whole conversation and names the session for the work, and renames it when the work moves on.</p>
       <ul class="points">
         <li class="reveal"><svg class="ico"><use href="#i-check"/></svg><div><b>Reads the whole session.</b> Your prompts and
@@ -614,7 +614,7 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
         <p>The checklist and the names come from the coding agent already on your computer (Claude Code, Codex, Gemini CLI,
           opencode or Cursor), under your own account
           and on your own model, so they cost nothing beyond the plan you already have. The conversation is read there and
-          never sent to Agent Ping, and Agent Ping sends nothing to an AI company itself.</p>
+          never sent to Agent Checklist, and Agent Checklist sends nothing to an AI company itself.</p>
       </div>
     </div>
   </div>
@@ -656,10 +656,10 @@ footer .links { display: flex; gap: 20px; } footer a { text-decoration: none; } 
     </div>
     <div class="term reveal" aria-label="Terminal showing the install and sign-in">
       <div class="bar"><i></i><i></i><i></i><span>zsh — 80×24</span></div>
-<pre><span class="c">~</span> curl -fsSL https://agent-ping.com/install.sh | sh
+<pre><span class="c">~</span> curl -fsSL https://agent-checklist.com/install.sh | sh
 <span class="d">Downloading agentping for darwin/arm64...</span>
 <span class="c">✓</span> Installed agentping to ~/.local/bin/agentping
-Open https://agent-ping.com/activate and enter this code:
+Open https://agent-checklist.com/activate and enter this code:
 
     <span class="k">WDJB-MJHT</span>
 
@@ -677,19 +677,19 @@ Open https://agent-ping.com/activate and enter this code:
   <div class="wrap">
     <div class="eyebrow"><svg class="ico"><use href="#i-devices"/></svg>Where alerts go</div>
     <h2>Your phone first. Your inbox if you want.</h2>
-    <p class="sub">Push to the Agent Ping app on iPhone and Android, the Mac and Windows app, and email when you'd rather have a record.</p>
+    <p class="sub">Push to the Agent Checklist app on iPhone and Android, the Mac and Windows app, and email when you'd rather have a record.</p>
     <div class="channels">
       <div class="card reveal"><div class="tile"><svg class="ico"><use href="#i-mail"/></svg></div>
         <h3>Email</h3><p>Clean, scannable alerts from alerts@agent-ping.com, with one-click unsubscribe.</p>
         <div class="mail" aria-hidden="true">
-          <div class="from"><img src="/app-icon.png" alt=""><div><b>Agent Ping</b><small>alerts@agent-ping.com · to me</small></div></div>
+          <div class="from"><img src="/app-icon.png" alt=""><div><b>Agent Checklist</b><small>alerts@agent-ping.com · to me</small></div></div>
           <div class="m"><span class="badge ok">✅ Finished</span><h4>Fix the login redirect loop</h4>
             <dl><dt>Computer</dt><dd>MacBook-Pro</dd><dt>Project</dt><dd>web</dd><dt>App</dt><dd>Claude Code in iTerm</dd><dt>Took</dt><dd>12m 22s</dd></dl>
             <span class="open">Open session</span></div>
         </div></div>
       <div class="side">
         <div class="card reveal"><div class="tile"><svg class="ico"><use href="#i-phone"/></svg></div>
-          <h3>iPhone &amp; Android</h3><p>Push notifications from the Agent Ping app, with a history of recent alerts. Tap one for the summary, swipe to archive.</p>
+          <h3>iPhone &amp; Android</h3><p>Push notifications from the Agent Checklist app, with a history of recent alerts. Tap one for the summary, swipe to archive.</p>
           <div class="getapp">
             <a class="btn ghost" href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338"><svg class="ico solid"><use href="#i-apple"/></svg>App Store</a>
             <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.agentping.app"><svg class="ico solid"><use href="#i-play"/></svg>Google Play</a>
@@ -764,8 +764,8 @@ Open https://agent-ping.com/activate and enter this code:
     <details><summary>Does the checklist or session naming cost extra, or need an API key?</summary>
       <p>No. Both run on the Claude Code (or Codex) already on the computer the session ran on, under your own account and
         on your default model, so they use the plan you already pay for and nothing else. The conversation is read there
-        and never sent to Agent Ping. A computer with neither tool installed still sends alerts; it just doesn't sort or name
-        sessions. Read more in the <a href="https://docs.agent-ping.com/checklist">checklist docs</a>.</p></details>
+        and never sent to Agent Checklist. A computer with neither tool installed still sends alerts; it just doesn't sort or name
+        sessions. Read more in the <a href="https://docs.agent-checklist.com/checklist">checklist docs</a>.</p></details>
     <details><summary>Is there a desktop app?</summary>
       <p>Yes, for macOS and Windows: your alerts in a window, with a count in the menu bar or tray. Download it for
         <a href="/dl/agent-ping-desktop-macos.zip" download>Mac</a> or <a href="/dl/agent-ping-desktop-windows-x64-setup.exe" download>Windows</a>, or say yes when the install command
@@ -792,10 +792,10 @@ Open https://agent-ping.com/activate and enter this code:
     <p class="sub" style="margin:0 auto">Install the CLI, approve the computer, and walk away.</p>
     <div class="installer" data-installer>
       <div class="tabs" role="tablist" aria-label="Your operating system">
-        <button role="tab" aria-selected="true" data-cmd="curl -fsSL https://agent-ping.com/install.sh | sh" data-prompt="$">macOS &amp; Linux</button>
-        <button role="tab" aria-selected="false" data-cmd="irm https://agent-ping.com/install.ps1 | iex" data-prompt="PS&gt;">Windows</button>
+        <button role="tab" aria-selected="true" data-cmd="curl -fsSL https://agent-checklist.com/install.sh | sh" data-prompt="$">macOS &amp; Linux</button>
+        <button role="tab" aria-selected="false" data-cmd="irm https://agent-checklist.com/install.ps1 | iex" data-prompt="PS&gt;">Windows</button>
       </div>
-      <div class="cmd"><span class="p">$</span><code>curl -fsSL https://agent-ping.com/install.sh | sh</code>
+      <div class="cmd"><span class="p">$</span><code>curl -fsSL https://agent-checklist.com/install.sh | sh</code>
         <button class="copy" type="button" aria-label="Copy the install command">
           <svg class="ico cp"><use href="#i-copy"/></svg><svg class="ico ok"><use href="#i-check"/></svg></button></div>
     </div>
@@ -804,9 +804,9 @@ Open https://agent-ping.com/activate and enter this code:
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
+    <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Checklist</a>
     <span>Works with Claude Code, Codex, Gemini CLI, opencode, Cursor, builds, tests and scripts · Open source</span>
-    <div class="links"><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a><a href="/billing">Billing</a><a href="/privacy">Privacy</a><a href="/support">Support</a></div>
+    <div class="links"><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="https://docs.agent-checklist.com">Docs</a><a href="https://github.com/Froredion/agent-checklist">GitHub</a><a href="/billing">Billing</a><a href="/privacy">Privacy</a><a href="/support">Support</a></div>
   </div>
 </footer>
 

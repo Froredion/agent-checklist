@@ -4,46 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Code notifications on Windows</title>
-<meta name="description" content="How to get a Windows toast and a phone push when Claude Code finishes or needs permission on Windows. One PowerShell command with Agent Ping, or a hand-written hook.">
-<link rel="canonical" href="https://agent-ping.com/claude-code-notifications-windows">
+<meta name="description" content="How to get a Windows toast and a phone push when Claude Code finishes or needs permission on Windows. One PowerShell command with Agent Checklist, or a hand-written hook.">
+<link rel="canonical" href="https://agent-checklist.com/claude-code-notifications-windows">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/page.css">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Agent Ping">
-<meta property="og:url" content="https://agent-ping.com/claude-code-notifications-windows">
+<meta property="og:site_name" content="Agent Checklist">
+<meta property="og:url" content="https://agent-checklist.com/claude-code-notifications-windows">
 <meta property="og:title" content="Claude Code notifications on Windows">
-<meta property="og:description" content="How to get a Windows toast and a phone push when Claude Code finishes or needs permission on Windows. One PowerShell command with Agent Ping, or a hand-written hook.">
-<meta property="og:image" content="https://agent-ping.com/og.png">
+<meta property="og:description" content="How to get a Windows toast and a phone push when Claude Code finishes or needs permission on Windows. One PowerShell command with Agent Checklist, or a hand-written hook.">
+<meta property="og:image" content="https://agent-checklist.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Built by apps/web/pages/build.py from pages/claude-code-notifications-windows.html. Edit that file, not this one. -->
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
-  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a></nav>
+  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Checklist</a>
+  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-checklist.com">Docs</a><a href="https://github.com/Froredion/agent-checklist">GitHub</a></nav>
 </header>
 <main>
 <h1>Claude Code notifications on Windows</h1>
-<p class="lede">Claude Code's built-in notifications don't show in Windows Terminal. Install Agent Ping from PowerShell and you get a Windows notification and a phone push whenever Claude Code finishes or stops for a permission prompt, a question or a plan. Free for one computer and one phone.</p>
-<pre><code>irm https://agent-ping.com/install.ps1 | iex</code></pre>
+<p class="lede">Claude Code's built-in notifications don't show in Windows Terminal. Install Agent Checklist from PowerShell and you get a Windows notification and a phone push whenever Claude Code finishes or stops for a permission prompt, a question or a plan. Free for one computer and one phone.</p>
+<pre><code>irm https://agent-checklist.com/install.ps1 | iex</code></pre>
 <p>The installer adds the hooks to <code>%USERPROFILE%\.claude\settings.json</code>, keeping any you already have, and starts a background watcher at login that catches the prompts hooks miss. It sets up Codex, Gemini CLI, opencode and Cursor the same way if they're installed.</p>
 
 <h2>What you get on Windows</h2>
 <ul>
   <li>A Windows notification for every finished session and every prompt waiting on you. Clicking it goes back to the session.</li>
-  <li>The Agent Ping desktop app for Windows, if you want it: your alerts in a window with a count in the tray (<code>agentping desktop-app install</code>).</li>
+  <li>The Agent Checklist desktop app for Windows, if you want it: your alerts in a window with a count in the tray (<code>agentping desktop-app install</code>).</li>
   <li>A push on your iPhone or Android phone, so you hear about it when you've left the desk.</li>
-  <li>Running Claude Code inside WSL? Install the Linux version inside WSL with <code>curl -fsSL https://agent-ping.com/install.sh | sh</code>; phone alerts work the same.</li>
+  <li>Running Claude Code inside WSL? Install the Linux version inside WSL with <code>curl -fsSL https://agent-checklist.com/install.sh | sh</code>; phone alerts work the same.</li>
 </ul>
 
 <h2>Without installing anything</h2>
 <p>Claude Code can ring the terminal bell (<code>/config</code>, notification channel), and a <code>Notification</code> hook can run PowerShell to show a message box. Both only work while you're at the computer, and you write and maintain them yourself. <a href="/claude-code-notifications">More on the hook approach.</a></p>
 
-<p>See <a href="/pricing">pricing</a> and the <a href="https://docs.agent-ping.com/cli">CLI reference</a>.</p>
+<p>See <a href="/pricing">pricing</a> and the <a href="https://docs.agent-checklist.com/cli">CLI reference</a>.</p>
 <p class="updated">Last updated 2026-12-03.</p>
 </main>
 <footer class="site">
-  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
+  <a href="/">Agent Checklist</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-checklist.com">Docs</a><a href="/privacy">Privacy</a>
 </footer>
 </body>
 </html>

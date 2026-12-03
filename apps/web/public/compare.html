@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Code and Codex notification tools compared: Agent Ping, ntfy, Pushover, Pushary, Happy, Omnara</title>
-<meta name="description" content="An honest comparison of ways to get notified when Claude Code, Codex or another coding agent finishes or needs you: Agent Ping, ntfy, Pushover, Pushary, Happy, Omnara, Claude Code Remote Control and hand-written hooks. Prices, setup and who each one is for.">
-<link rel="canonical" href="https://agent-ping.com/compare">
+<title>Claude Code and Codex notification tools compared: Agent Checklist, ntfy, Pushover, Pushary, Happy, Omnara</title>
+<meta name="description" content="An honest comparison of ways to get notified when Claude Code, Codex or another coding agent finishes or needs you: Agent Checklist, ntfy, Pushover, Pushary, Happy, Omnara, Claude Code Remote Control and hand-written hooks. Prices, setup and who each one is for.">
+<link rel="canonical" href="https://agent-checklist.com/compare">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/page.css">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Agent Ping">
-<meta property="og:url" content="https://agent-ping.com/compare">
-<meta property="og:title" content="Claude Code and Codex notification tools compared: Agent Ping, ntfy, Pushover, Pushary, Happy, Omnara">
-<meta property="og:description" content="An honest comparison of ways to get notified when Claude Code, Codex or another coding agent finishes or needs you: Agent Ping, ntfy, Pushover, Pushary, Happy, Omnara, Claude Code Remote Control and hand-written hooks. Prices, setup and who each one is for.">
-<meta property="og:image" content="https://agent-ping.com/og.png">
+<meta property="og:site_name" content="Agent Checklist">
+<meta property="og:url" content="https://agent-checklist.com/compare">
+<meta property="og:title" content="Claude Code and Codex notification tools compared: Agent Checklist, ntfy, Pushover, Pushary, Happy, Omnara">
+<meta property="og:description" content="An honest comparison of ways to get notified when Claude Code, Codex or another coding agent finishes or needs you: Agent Checklist, ntfy, Pushover, Pushary, Happy, Omnara, Claude Code Remote Control and hand-written hooks. Prices, setup and who each one is for.">
+<meta property="og:image" content="https://agent-checklist.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Built by apps/web/pages/build.py from pages/compare.html. Edit that file, not this one. -->
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
-  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a></nav>
+  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Checklist</a>
+  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-checklist.com">Docs</a><a href="https://github.com/Froredion/agent-checklist">GitHub</a></nav>
 </header>
 <main>
 <h1>Coding agent notification tools compared</h1>
-<p class="lede">If you want a ping on your phone when Claude Code, Codex, Gemini CLI, opencode or Cursor finishes or needs you, with one install and no scripting, use Agent Ping (free for one computer). If you want to chat with the agent from your phone, look at Happy, Omnara or Claude Code's own Remote Control. If you want a free do-it-yourself hook, use ntfy.</p>
-<p>We make Agent Ping, so read this with that in mind. Competitor details come from their own sites and app store listings as of the date at the bottom; check them before you decide.</p>
+<p class="lede">If you want a ping on your phone when Claude Code, Codex, Gemini CLI, opencode or Cursor finishes or needs you, with one install and no scripting, use Agent Checklist (free for one computer). If you want to chat with the agent from your phone, look at Happy, Omnara or Claude Code's own Remote Control. If you want a free do-it-yourself hook, use ntfy.</p>
+<p>We make Agent Checklist, so read this with that in mind. Competitor details come from their own sites and app store listings as of the date at the bottom; check them before you decide.</p>
 
 <h2>At a glance</h2>
 <table>
   <tr><th>Tool</th><th>What it is</th><th>Agents</th><th>Price</th></tr>
-  <tr><td><strong>Agent Ping</strong></td><td>Alerts when a session finishes, fails or needs you, plus a checklist of every session. One CLI install sets up the hooks.</td><td>Claude Code, Codex, Gemini CLI, opencode, Cursor, any command</td><td>Free: 1 computer + 1 phone, 250 alerts/day. $6/person/month for unlimited.</td></tr>
+  <tr><td><strong>Agent Checklist</strong></td><td>Alerts when a session finishes, fails or needs you, plus a checklist of every session. One CLI install sets up the hooks.</td><td>Claude Code, Codex, Gemini CLI, opencode, Cursor, any command</td><td>Free: 1 computer + 1 phone, 250 alerts/day. $6/person/month for unlimited.</td></tr>
   <tr><td><a href="https://ntfy.sh">ntfy</a></td><td>General push service: send a message with <code>curl</code>, get it in the ntfy app. Open source, self-hostable.</td><td>Any, via a hook you write</td><td>Free on ntfy.sh; paid plans for higher limits</td></tr>
   <tr><td><a href="https://pushover.net/pricing">Pushover</a></td><td>General push service with an API.</td><td>Any, via a hook you write</td><td>$4.99 once per platform after a 30-day trial; teams $5/user/month</td></tr>
   <tr><td><a href="https://pushary.com/pricing">Pushary</a></td><td>Push alerts for AI agents with one-tap approval from the phone.</td><td>Claude Code, Codex, Cursor and others</td><td>$9.99/month for 5,000 notifications after a trial</td></tr>
@@ -40,23 +40,23 @@
   <tr><td>Hand-written hooks</td><td>A <code>Stop</code>/<code>Notification</code> hook running <code>osascript</code>, <code>notify-send</code> or <code>curl</code>.</td><td>Whatever you configure</td><td>Free</td></tr>
 </table>
 
-<h2>Agent Ping vs ntfy</h2>
-<p>ntfy is a great general-purpose pipe, and a Claude Code hook that curls ntfy.sh is the most common do-it-yourself setup. Pick ntfy if you want no account, want to self-host, or already use it for other alerts. Pick Agent Ping if you want it set up for every agent on every computer with one command, alerts that say which computer, project and session they're from, alerts that clear themselves when you answer at the keyboard, prompts that hooks miss, and a checklist of what each session is doing. Anyone who knows an ntfy.sh topic name can read it, so use a long random one. <a href="/claude-code-notifications">Both setups, side by side.</a></p>
+<h2>Agent Checklist vs ntfy</h2>
+<p>ntfy is a great general-purpose pipe, and a Claude Code hook that curls ntfy.sh is the most common do-it-yourself setup. Pick ntfy if you want no account, want to self-host, or already use it for other alerts. Pick Agent Checklist if you want it set up for every agent on every computer with one command, alerts that say which computer, project and session they're from, alerts that clear themselves when you answer at the keyboard, prompts that hooks miss, and a checklist of what each session is doing. Anyone who knows an ntfy.sh topic name can read it, so use a long random one. <a href="/claude-code-notifications">Both setups, side by side.</a></p>
 
-<h2>Agent Ping vs Pushover</h2>
-<p>Pushover is a paid-once push API that's been around for years, good when you send alerts from many scripts and services. For coding agents you still write and maintain the hooks yourself. Agent Ping is free for one computer and one phone and does the agent setup for you; a seat is $6 a month.</p>
+<h2>Agent Checklist vs Pushover</h2>
+<p>Pushover is a paid-once push API that's been around for years, good when you send alerts from many scripts and services. For coding agents you still write and maintain the hooks yourself. Agent Checklist is free for one computer and one phone and does the agent setup for you; a seat is $6 a month.</p>
 
-<h2>Agent Ping vs Pushary</h2>
-<p>Both send agent alerts to your phone with a one-command setup. Pushary lets you approve a permission request from the phone in one tap and covers more agent frameworks; Agent Ping opens the session for you to answer (for example through Claude Code Remote Control) rather than approving blind. Agent Ping has a free plan with 250 alerts a day and is $6 a month per person after that, adds a checklist and session names, and is open source. Pushary is $9.99 a month for 5,000 notifications.</p>
+<h2>Agent Checklist vs Pushary</h2>
+<p>Both send agent alerts to your phone with a one-command setup. Pushary lets you approve a permission request from the phone in one tap and covers more agent frameworks; Agent Checklist opens the session for you to answer (for example through Claude Code Remote Control) rather than approving blind. Agent Checklist has a free plan with 250 alerts a day and is $6 a month per person after that, adds a checklist and session names, and is open source. Pushary is $9.99 a month for 5,000 notifications.</p>
 
-<h2>Agent Ping vs Happy and Omnara</h2>
-<p>Happy and Omnara are for driving the agent from your phone: you start sessions through them and chat on the go. Agent Ping doesn't wrap your agent; you keep running <code>claude</code> or <code>codex</code> as usual, and it tells you when to look. They work together: point Agent Ping's alert links at Happy or another phone app with <code>agentping config set session-link</code> (<a href="https://docs.agent-ping.com/remote-link">how</a>).</p>
+<h2>Agent Checklist vs Happy and Omnara</h2>
+<p>Happy and Omnara are for driving the agent from your phone: you start sessions through them and chat on the go. Agent Checklist doesn't wrap your agent; you keep running <code>claude</code> or <code>codex</code> as usual, and it tells you when to look. They work together: point Agent Checklist's alert links at Happy or another phone app with <code>agentping config set session-link</code> (<a href="https://docs.agent-checklist.com/remote-link">how</a>).</p>
 
-<h2>Agent Ping vs Claude Code Remote Control</h2>
-<p>Remote Control lets you continue one Claude Code session from the Claude app. It doesn't watch your other sessions, other computers, or Codex and the other agents. Agent Ping alerts link straight to a session's Remote Control address, so the two fit together: Agent Ping tells you which session needs you, Remote Control lets you answer it. You can even <a href="https://docs.agent-ping.com/start-a-session">start a Remote Control session from the Agent Ping app</a>.</p>
+<h2>Agent Checklist vs Claude Code Remote Control</h2>
+<p>Remote Control lets you continue one Claude Code session from the Claude app. It doesn't watch your other sessions, other computers, or Codex and the other agents. Agent Checklist alerts link straight to a session's Remote Control address, so the two fit together: Agent Checklist tells you which session needs you, Remote Control lets you answer it. You can even <a href="https://docs.agent-checklist.com/start-a-session">start a Remote Control session from the Agent Checklist app</a>.</p>
 
 <h2>Is paying worth it?</h2>
-<p>For one computer and one agent, no: Agent Ping's free plan, ntfy or a hand-written hook all work. Paying makes sense when you run agents on several computers, want email alerts or long history, or need seats for a team. Agent Ping's seat is $6 per person per month or $60 a year; see <a href="/pricing">pricing</a>.</p>
+<p>For one computer and one agent, no: Agent Checklist's free plan, ntfy or a hand-written hook all work. Paying makes sense when you run agents on several computers, want email alerts or long history, or need seats for a team. Agent Checklist's seat is $6 per person per month or $60 a year; see <a href="/pricing">pricing</a>.</p>
 
 <h2>More comparisons and guides</h2>
 <p>Comparisons: <a href="/ntfy-alternatives">Alternatives to ntfy for Claude Code</a>, <a href="/pushover-alternatives">Pushover alternatives for scripts and coding agents</a>, <a href="/pushary-alternatives">Pushary alternatives</a>, <a href="/happy-alternatives">Alternatives to Happy for Claude Code</a>, <a href="/ntfy-vs-pushover-claude-code">ntfy vs Pushover for Claude Code hooks</a>, <a href="/happy-vs-omnara">Happy vs Omnara</a>, <a href="/claude-code-remote-control-vs-push-notifications">Claude Code Remote Control vs push notifications</a>.</p>
@@ -64,7 +64,7 @@
 <p class="updated">Last updated 2026-12-03.</p>
 </main>
 <footer class="site">
-  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
+  <a href="/">Agent Checklist</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-checklist.com">Docs</a><a href="/privacy">Privacy</a>
 </footer>
 </body>
 </html>

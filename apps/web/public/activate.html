@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect a machine · Agent Ping</title>
+<title>Connect a machine · Agent Checklist</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!-- The CLI's device-code login (docs/PLAN.md §5) sends people here: sign in with an emailed code, then approve. -->
@@ -46,7 +46,7 @@ button:disabled { opacity: .6; cursor: default; }
 </style>
 </head>
 <body>
-<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Checklist</a>
 
 <main class="card">
   <div id="error" class="error" role="alert" hidden></div>
@@ -128,7 +128,7 @@ async function resume() {
 const ERRORS = {
   invalid_or_expired_code: "That code doesn't match a waiting machine, or it expired. Run agentping login again for a new one.",
   machine_limit_reached: "Without a seat an account gets 1 computer, and you have one connected already. Remove it under "
-    + "Computers in the app's Settings, or get a seat at agent-ping.com/billing.",
+    + "Computers in the app's Settings, or get a seat at agent-checklist.com/billing.",
   too_many_attempts: "Too many wrong codes. Wait ten minutes, then try again.",
   otp_expired: "That sign-in code is wrong or has expired. Check the latest email, or send a new code.",
   over_email_send_rate_limit: "Too many codes sent. Wait a minute, then try again.",

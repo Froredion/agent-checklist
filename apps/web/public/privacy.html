@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy · Agent Ping</title>
-<meta name="description" content="What Agent Ping collects, why, and how to delete it.">
+<title>Privacy · Agent Checklist</title>
+<meta name="description" content="What Agent Checklist collects, why, and how to delete it.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!-- Linked from the iOS app's Settings and from App Store Connect. -->
 <style>
@@ -29,11 +29,11 @@ a { color: var(--accent); }
 </head>
 <body>
 <main>
-<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Ping</a>
+<a class="brand" href="/"><img src="/favicon.svg" alt="">Agent Checklist</a>
 <h1>Privacy</h1>
 <p class="updated">Last updated November 4, 2026</p>
 
-<p>Agent Ping tells you when a coding session on your computer (Claude Code, Codex, Gemini CLI, opencode, Cursor or another command) finishes, needs
+<p>Agent Checklist tells you when a coding session on your computer (Claude Code, Codex, Gemini CLI, opencode, Cursor or another command) finishes, needs
 you, or fails. This page lists what it collects to do that. We don't sell data, show ads, or track you across other
 apps or websites.</p>
 
@@ -60,13 +60,13 @@ you archive them. Checklist items are deleted 4 days after you check them off, o
 your account.</p>
 
 <h2>Who processes it</h2>
-<p>Agent Ping runs on <strong>Supabase</strong> (database and sign-in, hosted in the EU) and <strong>Cloudflare</strong>
+<p>Agent Checklist runs on <strong>Supabase</strong> (database and sign-in, hosted in the EU) and <strong>Cloudflare</strong>
 (servers and email). Push notifications go through <strong>Expo</strong> and <strong>Apple</strong> or
 <strong>Google</strong>. They process data only to provide those services.</p>
-<p>To sort your sessions into the checklist, the Agent Ping program on your computer asks the AI coding tool you already
+<p>To sort your sessions into the checklist, the Agent Checklist program on your computer asks the AI coding tool you already
 use there (Claude Code, Codex, Gemini CLI, opencode or Cursor), under your own account with it: it reads a new session's name, short summary and
 conversation (what you asked and what the assistant answered, without tool output, from the session's log on that computer)
-and that project's open checklist items. The conversation is read on your computer and never sent to Agent Ping. Agent Ping itself sends nothing to an AI company. Turn it off with
+and that project's open checklist items. The conversation is read on your computer and never sent to Agent Checklist. Agent Checklist itself sends nothing to an AI company. Turn it off with
 <code>agentping config set checklist-ai off</code>. The same tool also names each session from its conversation; the name
 goes on that session's alerts and, for Claude Code and Codex, into the tool's own list of sessions. Turn that off with
 <code>agentping config set session-names off</code>.</p>

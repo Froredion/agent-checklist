@@ -4,35 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get a phone notification when Claude Code finishes or needs permission</title>
-<meta name="description" content="How to get a push notification on your iPhone or Android when Claude Code finishes a task, fails, or stops for a permission prompt, question or plan approval. One command with Agent Ping, or a hand-written hook with ntfy.">
-<link rel="canonical" href="https://agent-ping.com/claude-code-notifications">
+<meta name="description" content="How to get a push notification on your iPhone or Android when Claude Code finishes a task, fails, or stops for a permission prompt, question or plan approval. One command with Agent Checklist, or a hand-written hook with ntfy.">
+<link rel="canonical" href="https://agent-checklist.com/claude-code-notifications">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/page.css">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Agent Ping">
-<meta property="og:url" content="https://agent-ping.com/claude-code-notifications">
+<meta property="og:site_name" content="Agent Checklist">
+<meta property="og:url" content="https://agent-checklist.com/claude-code-notifications">
 <meta property="og:title" content="Get a phone notification when Claude Code finishes or needs permission">
-<meta property="og:description" content="How to get a push notification on your iPhone or Android when Claude Code finishes a task, fails, or stops for a permission prompt, question or plan approval. One command with Agent Ping, or a hand-written hook with ntfy.">
-<meta property="og:image" content="https://agent-ping.com/og.png">
+<meta property="og:description" content="How to get a push notification on your iPhone or Android when Claude Code finishes a task, fails, or stops for a permission prompt, question or plan approval. One command with Agent Checklist, or a hand-written hook with ntfy.">
+<meta property="og:image" content="https://agent-checklist.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Built by apps/web/pages/build.py from pages/claude-code-notifications.html. Edit that file, not this one. -->
 </head>
 <body>
 <header class="site">
-  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
-  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a></nav>
+  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Checklist</a>
+  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-checklist.com">Docs</a><a href="https://github.com/Froredion/agent-checklist">GitHub</a></nav>
 </header>
 <main>
 <h1>Get a phone notification when Claude Code finishes or needs you</h1>
-<p class="lede">Install Agent Ping with one command and your phone buzzes whenever a Claude Code session finishes, fails, or stops for a permission prompt, a question or a plan to approve. It's free for one computer and one phone.</p>
+<p class="lede">Install Agent Checklist with one command and your phone buzzes whenever a Claude Code session finishes, fails, or stops for a permission prompt, a question or a plan to approve. It's free for one computer and one phone.</p>
 
-<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
-<p>On Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+<pre><code>curl -fsSL https://agent-checklist.com/install.sh | sh</code></pre>
+<p>On Windows (PowerShell): <code>irm https://agent-checklist.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
 
 <h2>What the installer does</h2>
 <ol>
   <li>Installs the <code>agentping</code> CLI and checks the download's checksum.</li>
-  <li>Asks you to approve the computer: enter a short code at agent-ping.com/activate, or tap the push on your phone. Each computer gets its own token, which you can revoke.</li>
+  <li>Asks you to approve the computer: enter a short code at agent-checklist.com/activate, or tap the push on your phone. Each computer gets its own token, which you can revoke.</li>
   <li>Adds hooks to <code>~/.claude/settings.json</code>, plus a background watcher that catches the prompts Claude Code's hooks miss. It does the same for Codex, Gemini CLI, opencode and Cursor if they're installed.</li>
   <li>Sends a test alert.</li>
 </ol>
@@ -61,9 +61,9 @@
 }</code></pre>
 <p>This works, and it's the right choice for one machine and one agent. What you give up: anyone who guesses the topic can read it, every alert says the same thing (no project or session name), alerts you've already answered still arrive, some prompts don't fire the <code>Notification</code> hook, and you redo it on every computer and for every other agent.</p>
 
-<h2>Agent Ping vs a hand-written hook</h2>
+<h2>Agent Checklist vs a hand-written hook</h2>
 <table>
-  <tr><th></th><th>Agent Ping</th><th>Hook + ntfy</th></tr>
+  <tr><th></th><th>Agent Checklist</th><th>Hook + ntfy</th></tr>
   <tr><td>Setup</td><td>One command per computer</td><td>Edit settings.json per computer and per agent</td></tr>
   <tr><td>Says which session</td><td>Computer, project, session name, how long it took</td><td>Whatever you script</td></tr>
   <tr><td>Questions and plan approvals</td><td>Yes, plus a watcher for prompts hooks miss</td><td>Only what the Notification hook fires on</td></tr>
@@ -79,13 +79,13 @@
 <h3>Does my code leave my machine?</h3>
 <p>No. An alert carries the computer's name, the project folder's name, the tool, how long it took, the session's title and what it's waiting on (for example the question, or up to 200 characters of the command it wants to run). <code>agentping config set alert-details off</code> sends neither text.</p>
 <h3>Can I reply from my phone?</h3>
-<p>Alerts can open the session: with Claude Code Remote Control they link straight to it in the Claude app. See <a href="https://docs.agent-ping.com/remote-link">Chat from your phone</a>. You can also <a href="https://docs.agent-ping.com/start-a-session">start a new session</a> on one of your computers from the Agent Ping app.</p>
+<p>Alerts can open the session: with Claude Code Remote Control they link straight to it in the Claude app. See <a href="https://docs.agent-checklist.com/remote-link">Chat from your phone</a>. You can also <a href="https://docs.agent-checklist.com/start-a-session">start a new session</a> on one of your computers from the Agent Checklist app.</p>
 <h3>Is it free?</h3>
 <p>Yes for one computer and one phone, with 250 alerts a day and no time limit. See <a href="/pricing">pricing</a>.</p>
 <p class="updated">Last updated 2026-12-03.</p>
 </main>
 <footer class="site">
-  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
+  <a href="/">Agent Checklist</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-checklist.com">Docs</a><a href="/privacy">Privacy</a>
 </footer>
 </body>
 </html>
