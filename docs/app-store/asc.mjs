@@ -51,7 +51,7 @@ ALSO IN THE APP
 • Manage your connected computers
 • Optional email alerts
 
-Free for one computer and one phone, with 1,000 alerts a month. Agent Ping needs the agentping tool on your computer; the app on its own doesn't run or control your agents.`,
+Free for one computer and one phone, with 250 alerts a day. Agent Ping needs the agentping tool on your computer; the app on its own doesn't run or control your agents.`,
   keywords: 'claude code,codex,ai agent,coding agent,notification,alert,push,cli,terminal,developer,llm',
   supportUrl: 'https://agent-ping.com/support',
   marketingUrl: 'https://agent-ping.com',

@@ -99,12 +99,12 @@ function noteLine(e: SessionEvent): string | undefined {
   return `📝 ${e.session_note.length > 80 ? `${e.session_note.slice(0, 79)}…` : e.session_note}`;
 }
 
-// Without a seat, the last few of the month's free alerts say how many are left (docs/PLAN.md §10). Not where to get
+// Without a seat, the last few of the day's free alerts say how many are left (docs/PLAN.md §10). Not where to get
 // a seat: they go to phones, whose apps may say alerts are paused but not where to pay. null: a seat, or a test alert.
 export function freeAlertNotice(left: number | null | undefined): string | undefined {
   if (left === null || left === undefined || left > 10) return undefined;
-  if (left === 0) return "That was your last free alert this month.";
-  return `${left} free alert${left === 1 ? "" : "s"} left this month.`;
+  if (left === 0) return "That was your last free alert today.";
+  return `${left} free alert${left === 1 ? "" : "s"} left today.`;
 }
 
 export function formatDuration(s: number): string {

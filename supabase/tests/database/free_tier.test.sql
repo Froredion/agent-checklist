@@ -1,4 +1,5 @@
--- The free tier: 1 computer, 1 phone, 1,000 alerts a month without a seat (migration 20261112000000, docs/PLAN.md §10).
+-- The free tier: 1 computer, 1 phone, 250 alerts a day without a seat (migrations 20261112000000, 20261203010000,
+-- docs/PLAN.md §10).
 -- Run with: npx supabase test db
 begin;
 select plan(17);
@@ -18,11 +19,11 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000007a1","role":"authenticated"}', true);
 
 -- What the app and the billing page show ------------------------------------------------------------------------
-select is(public.my_billing() ->> 'free_limit', '1000', '1,000 free alerts');
-select is(public.my_billing() ->> 'free_used', '0', 'none used yet this month');
+select is(public.my_billing() ->> 'free_limit', '250', '250 free alerts');
+select is(public.my_billing() ->> 'free_used', '0', 'none used yet today');
 select is((public.my_billing() ->> 'free_resets_at')::timestamptz,
-          (date_trunc('month', now() at time zone 'utc') + interval '1 month') at time zone 'utc',
-          'they start again on the first of next month (UTC)');
+          (date_trunc('day', now() at time zone 'utc') + interval '1 day') at time zone 'utc',
+          'they start again at the next midnight (UTC)');
 select is(public.my_billing() ->> 'machine_limit', '1', 'one computer');
 select is(public.my_billing() ->> 'phone_limit', '1', 'one phone');
 

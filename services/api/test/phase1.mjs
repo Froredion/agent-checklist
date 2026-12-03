@@ -721,22 +721,22 @@ try {
     { p_token: "ExponentPushToken[e2e-phone-3]", p_name: "Phone 3" }, sb.PUBLISHABLE_KEY ?? sb.ANON_KEY,
     session.json.access_token);
   assert.equal(thirdPhone.json?.message, "channel_limit_reached", "Free has one phone: " + JSON.stringify(thirdPhone.json));
-  // This month's count (migration 20261112000000): 1,000 a month, so 997 used leaves 3.
-  const month = new Date().toISOString().slice(0, 8) + "01";
+  // Today's count (migration 20261203010000): 250 a day (UTC), so 247 used leaves 3.
+  const freeDay = new Date().toISOString().slice(0, 10);
   const setFreeUsed = async (count) => {
     await admin("DELETE", `channel_usage?user_id=eq.${userId}&kind=eq.free_alerts`);
-    if (count) await admin("POST", "channel_usage", { user_id: userId, kind: "free_alerts", period: month, count });
+    if (count) await admin("POST", "channel_usage", { user_id: userId, kind: "free_alerts", period: freeDay, count });
   };
-  await setFreeUsed(997);
+  await setFreeUsed(247);
   const free1 = await call("POST", "/v1/events", { ...event, turn_id: "f1" }, token);
   assert.deepEqual([free1.json.emailed, free1.json.pushed], [0, 1], "free alerts go by push only: " + JSON.stringify(free1.json));
-  assert.match(pushes.at(-1).body, /\n2 free alerts left this month\.$/, "and count down near the end");
+  assert.match(pushes.at(-1).body, /\n2 free alerts left today\.$/, "and count down near the end");
   await call("POST", "/v1/events", { ...event, turn_id: "f2" }, token);
   await call("POST", "/v1/events", { ...event, turn_id: "f3" }, token);
-  assert.match(pushes.at(-1).body, /\nThat was your last free alert this month\.$/);
+  assert.match(pushes.at(-1).body, /\nThat was your last free alert today\.$/);
   const none = await call("POST", "/v1/events", { ...event, turn_id: "f4" }, token);
   assert.deepEqual([none.status, none.json.no_alerts_left, none.json.pushed], [202, true, undefined],
-    "after 1,000, nothing is sent: " + JSON.stringify(none.json));
+    "after 250, nothing is sent: " + JSON.stringify(none.json));
   const test = await call("POST", "/v1/events", { tool: "cmd", type: "finished", project: "pingback test",
                                                   session_label: "Test alert", turn_id: "f-test" }, token);
   assert.equal(test.json.pushed, 1, "a pingback test alert still works: " + JSON.stringify(test.json));

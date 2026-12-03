@@ -74,12 +74,12 @@ select is(pg_temp.sessions(pg_temp.ask('\xb1')), 'c1,n1',
 select public.ingest_event('\xb2', 'claude', 'finished', 'web', 'n1', null, 't2', 60);
 select is(pg_temp.sessions(pg_temp.ask('\xb1')), 'c1', 'an alert the session moved on from is no longer open');
 
--- Free: two computers from before the limit, then the month's alerts run out.
+-- Free: two computers from before the limit, then the day's alerts run out.
 select is(public.ingest_event('\xb5', 'claude', 'finished', 'web', 'free1', null, 't1', 60) ->> 'status', 'accepted', 'a free alert');
 insert into public.channel_usage (user_id, kind, period, count)
-  values ('00000000-0000-0000-0000-0000000000a3', 'free_alerts', date_trunc('month', now() at time zone 'utc')::date, 1000)
-  on conflict (user_id, kind, period) do update set count = 1000;
-select is(pg_temp.ask('\xb4') -> 'alerts', '[]', 'with the month''s free alerts used up, nothing shows');
+  values ('00000000-0000-0000-0000-0000000000a3', 'free_alerts', (now() at time zone 'utc')::date, 250)
+  on conflict (user_id, kind, period) do update set count = 250;
+select is(pg_temp.ask('\xb4') -> 'alerts', '[]', 'with the day''s free alerts used up, nothing shows');
 
 select * from finish();
 rollback;

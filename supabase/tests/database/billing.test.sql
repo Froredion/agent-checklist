@@ -24,12 +24,12 @@ select ok(not (public.ingest_event('\xf1', 'claude', 'finished', 'web', 's2', nu
           'without a seat, email channels are left out even when switched on');
 select ok(public.ingest_event('\xf1', 'claude', 'finished', 'web', 's3', null, 't3', 600) -> 'channels'
           @> '[{"kind": "expo"}]', 'but the phone still gets the alert');
-select is(public.ingest_event('\xf1', 'claude', 'finished', 'web', 's4', null, 't4', 600) ->> 'free_left', '1000',
+select is(public.ingest_event('\xf1', 'claude', 'finished', 'web', 's4', null, 't4', 600) ->> 'free_left', '250',
           'ingest reports the free alerts left without counting one');
 
 select is(public.claim_alerts(array(select id from public.events where turn_id in ('t2', 't3') order by turn_id))
-            -> 1 ->> 'free_left', '998', 'claiming two alerts counts two');
-select is(public.free_alerts_used('00000000-0000-0000-0000-0000000000f0'), 2, 'and stores this month''s count');
+            -> 1 ->> 'free_left', '248', 'claiming two alerts counts two');
+select is(public.free_alerts_used('00000000-0000-0000-0000-0000000000f0'), 2, 'and stores today''s count');
 
 update public.events set resolved_at = now() where turn_id = 't4';
 select is(public.claim_alerts(array(select id from public.events where turn_id = 't4')), '[]'::jsonb,
@@ -40,13 +40,13 @@ select public.ingest_event('\xf1', 'cmd', 'finished', 'pingback test', null, 'Te
 select is(public.claim_alerts(array(select id from public.events where turn_id = 'test1')) -> 0 -> 'free_left',
           'null'::jsonb, 'a pingback test alert is sent without counting');
 
-update public.channel_usage set count = 999
+update public.channel_usage set count = 249
   where user_id = '00000000-0000-0000-0000-0000000000f0' and kind = 'free_alerts';
 select public.ingest_event('\xf1', 'claude', 'finished', 'web', 's5', null, 't5', 600);
 select is(public.claim_alerts(array(select id from public.events where turn_id = 't5')) -> 0 ->> 'free_left', '0',
-          'the 1,000th alert this month is sent, with none left');
+          'the 250th alert today is sent, with none left');
 select is(public.ingest_event('\xf1', 'claude', 'finished', 'web', 's6', null, 't6', 600) ->> 'status',
-          'no_alerts_left', 'after 1,000, alerts are recorded but not sent');
+          'no_alerts_left', 'after 250, alerts are recorded but not sent');
 select ok(exists(select 1 from public.events where turn_id = 't6'), 'the app still lists it');
 select is(public.claim_alerts(array(select id from public.events where turn_id = 't6')), '[]'::jsonb,
           'and claiming it sends nothing');
@@ -70,7 +70,7 @@ begin
 end
 $$;
 select is(public.free_alerts_left('00000000-0000-0000-0000-000000000102',
-            (select id from public.machines where token_hash = '\x02')), 1000,
+            (select id from public.machines where token_hash = '\x02')), 250,
           'a second account on the same computer gets its free alerts');
 select is(public.free_alerts_left('00000000-0000-0000-0000-000000000103',
             (select id from public.machines where token_hash = '\x03')), 0,

@@ -120,7 +120,7 @@ export async function handleMachineEvent(req: Request, env: MachineEnv, token: s
 }
 
 // Of these deliveries, the ones to send now: alerts resolved meanwhile are dropped, and without a seat each one uses
-// a free alert (claim_alerts counts them), so one past the month's 1,000th is dropped too. The last few free ones say so.
+// a free alert (claim_alerts counts them), so one past the day's 250th is dropped too. The last few free ones say so.
 export async function claim(env: MachineEnv, deliveries: Delivery[]): Promise<Delivery[]> {
   if (deliveries.length === 0) return [];
   const claimed = await rpc<{ id: string; free_left: number | null }[]>(env, "claim_alerts",

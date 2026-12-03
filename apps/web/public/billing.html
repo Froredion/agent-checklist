@@ -175,18 +175,18 @@ async function render() {
   show("dash");
   $("signed-in").textContent = `Signed in as ${account.email}`;
   const left = Math.max(0, billing.free_limit - billing.free_used);
-  // "Dec 1": the first of next month (UTC), when the free alerts start again.
-  const resetDay = (b) => b.free_resets_at
-    ? new Date(b.free_resets_at).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
-    : "next month";
+  // When the free alerts start again: the next midnight UTC, shown in local time ("4:00 PM").
+  const resetAt = (b) => b.free_resets_at
+    ? new Date(b.free_resets_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+    : "tomorrow";
   $("plan").textContent = billing.has_seat
     ? billing.email_on
       ? "You have a paid seat: unlimited alerts by push and email."
       : "You have a paid seat: unlimited alerts by push. For email too, turn on “Also email me” in the app's Settings."
     : left > 0
-      ? `You're on Free: ${left.toLocaleString()} of ${billing.free_limit.toLocaleString()} alerts left this month, by push, `
+      ? `You're on Free: ${left.toLocaleString()} of ${billing.free_limit.toLocaleString()} alerts left today, by push, `
         + "on 1 computer and 1 phone. A seat lifts every limit and adds email."
-      : `You've used this month's free alerts, so new alerts aren't sent until ${resetDay(billing)}. `
+      : `You've used today's free alerts, so new alerts aren't sent until ${resetAt(billing)}. `
         + "Buy a seat, or ask your team's admin for one.";
   const list = $("orgs");
   const teamSeat = billing.orgs.find((o) => !o.personal && o.has_seat && o.paid);

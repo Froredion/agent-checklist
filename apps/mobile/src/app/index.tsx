@@ -12,7 +12,7 @@ import { ComputersBar } from '@/components/computers-bar';
 import { SwipeAction } from '@/components/swipe-action';
 import { Button, Notice } from '@/components/ui';
 import { ViewSwitch, type HomeView } from '@/components/view-switch';
-import { billingUrl, freeLeft, loadBilling, lowFreeAlerts, seatHint, type Billing } from '@/lib/billing';
+import { billingUrl, freeLeft, freePeriod, loadBilling, lowFreeAlerts, seatHint, type Billing } from '@/lib/billing';
 import {
   alertSections,
   alertTitle,
@@ -255,7 +255,7 @@ export default function Alerts() {
       {paused ? (
         <View style={styles.pushError}>
           <Notice tone="error">
-            You’ve used this month’s free alerts, so new ones show here but aren’t sent to this {deviceWord}.{' '}
+            You’ve used {billing ? freePeriod(billing) : 'today'}’s free alerts, so new ones show here but aren’t sent to this {deviceWord}.{' '}
             {billing && seatHint(billing, true)}
           </Notice>
           {isComputer && <Button title="Get a seat" onPress={() => openLink(billingUrl)} />}
@@ -265,7 +265,7 @@ export default function Alerts() {
         freeLeftCount <= lowFreeAlerts && (
           <View style={styles.pushError}>
             <Notice>
-              {freeLeftCount} free {freeLeftCount === 1 ? 'alert' : 'alerts'} left this month.{' '}
+              {freeLeftCount} free {freeLeftCount === 1 ? 'alert' : 'alerts'} left {billing ? freePeriod(billing) : 'today'}.{' '}
               {billing && seatHint(billing, false)}
             </Notice>
             {isComputer && <Button title="Get a seat" variant="plain" onPress={() => openLink(billingUrl)} />}

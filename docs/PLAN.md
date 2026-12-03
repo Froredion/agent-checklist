@@ -20,7 +20,7 @@ Open source. Hosted version is $6/mo (or $60/yr) to cover infra, with a usable f
 | F1 | **Name machines** | Defaults to hostname. Rename in the app (Settings → Computers), or `agentping login --name "Work VM"`; signing in again keeps a name set in the app. Shown in every message. |
 | F2 | **Authentication** | Humans: magic link / OAuth. Machines: scoped, revocable tokens via device-code flow. |
 | F3 | **One-liner install** | `curl … \| sh` (macOS/Linux), `irm … \| iex` (Windows). Logs in, registers machine, wires up hooks. |
-| F4 | **Billing** | Free: 1 computer, 1 phone, 1,000 push alerts a month; a $6/seat/mo through Stripe. Organizations buy seats and assign them; a person on their own is an organization of one (§10). |
+| F4 | **Billing** | Free: 1 computer, 1 phone, 250 push alerts a day; a $6/seat/mo through Stripe. Organizations buy seats and assign them; a person on their own is an organization of one (§10). |
 | F5 | **Notify on session events** | `finished`, `needs_input`, `failed`, with machine name, project, duration and **which session**: its title and a short id, since several sessions often run in one project on one machine. |
 | F6 | **Channels, phase 1–2** | Email (Cloudflare Email Service), WhatsApp (Meta Cloud API), iMessage (sent from the user's own Mac). |
 | F7 | **Channels, phase 4** | Native apps: iOS + Android (Expo push), macOS + Windows (Tauri), optional `agentping listen` for Linux. |
@@ -1425,7 +1425,7 @@ minimum and per-channel filters, maybe ~10 deliveries/user/day → ~300k/day, ~3
 
 Decided 2026-11-05: no time-limited trial. Changed 2026-11-12 (migration `20261112000000_free_tier.sql`): instead of
 200 free alerts for life, a **free tier that never runs out**, like Supabase's free plan: without a seat an account gets
-**1 computer, 1 phone and 1,000 push alerts a month**. A paid **seat** at **$6/user/mo** ($60/yr) lifts all three and
+**1 computer, 1 phone and 1,000 push alerts a month** (250 a day since 2026-12-03, below). A paid **seat** at **$6/user/mo** ($60/yr) lifts all three and
 adds email. Most customers will be organizations, so billing belongs to an org that buys seats and hands them out; a
 person paying for themselves is an org of one.
 
@@ -1435,17 +1435,23 @@ that sells seats is the second computer, the second phone, email and a team, not
 
 History, changed 2026-12-03 (migration `20261203000000_longer_history.sql`): Free keeps alerts **7 days** (was 24 hours),
 a seat **60 days** (was 30); archived alerts still go 7 days after archiving. An `events` row is ~1 KB with its indexes, so
-a free account at its 1,000-a-month cap holds ~230 rows (~0.25 MB), and a heavy seat (100 alerts a day) ~6,000 (~6 MB, a
+a free account at its 250-a-day cap holds ~1,750 rows (~1.75 MB), and a heavy seat (100 alerts a day) ~6,000 (~6 MB, a
 tenth of a cent a month at Supabase's $0.125/GB). Even a seat at the 600-an-hour rate limit for 60 days is under 1 GB
 (~$0.11 a month). The app's lists read at most 50/100 rows, so egress doesn't grow with retention.
+
+Free alerts by the day, changed 2026-12-03 (migration `20261203010000_free_alerts_daily.sql`): **250 a day** (UTC day)
+instead of 1,000 a month, the daily allowance ntfy.sh's free tier gives. That's up to ~7,500 a month, by push only:
+~$0.015 a month of Workers/DO/queue for a free user at the cap every day, and ~1.75 MB of history (7 days). 10,000 free
+users all at the cap would be ~$150 a month of requests and ~17 GB (~$1.20 over Supabase's included 8 GB); most use a
+small fraction. A day's cap also stops a runaway loop from using a month's allowance in an afternoon.
 
 ### Free tier
 - **What counts:** one alert sent = one use, however many channels it goes to. Counted by `claim_alerts`, which the
   Worker calls just before sending (after the hold), so alerts dropped during the hold (answered at the keyboard,
   §3), filtered by rules or rate limited don't count. Nor do `agentping test` alerts (tool `cmd`, project
   `agentping test`, or `pingback test` from the CLI before its rename) or sign-in and approval emails.
-- **Per calendar month (UTC):** `channel_usage` rows of kind `free_alerts` (`free_alerts_used`). They start again on
-  the first; `my_billing` returns `free_resets_at`. The old lifetime `free_alerts` table is no longer read or written;
+- **Per UTC day** (per calendar month before 2026-12-03): `channel_usage` rows of kind `free_alerts`, period = the date
+  (`free_alerts_used`). They start again at midnight UTC; `my_billing` returns `free_resets_at` and `free_period`. The old lifetime `free_alerts` table is no longer read or written;
   accounts that had used their 200 started again at 0 when the migration went in.
 - **Push only:** without a seat, `ingest_event` leaves email channels out and `set_email_alerts(true)` refuses
   (`email_needs_seat`). Email is ~99% of what a free user costs us, so free alerts cost about nothing.
@@ -1457,12 +1463,11 @@ tenth of a cent a month at Supabase's $0.125/GB). Even a seat at the 600-an-hour
   `channel_limit_reached`, and so does a removed phone coming back while another one has the place.
 - **Already over a limit** (accounts from before, or after losing a seat): nothing is turned off; the limits only stop
   adding more.
-- **At 1,000:** `ingest_event` answers `no_alerts_left`; the alert is still recorded (the app lists it) but nothing is
-  sent. The last 10 pushes say how many are left this month, the last one "That was your last free alert this
-  month." (they go to phones, so nothing about where to pay). The app shows a notice on the alerts list (from 20
-  left, and when used up, with the day they start again) and the plan in Settings; Settings also says when a free
+- **At 250:** `ingest_event` answers `no_alerts_left`; the alert is still recorded (the app lists it) but nothing is
+  sent. The last 10 pushes say how many are left today, the last one "That was your last free alert today." (they go to phones, so nothing about where to pay). The app shows a notice on the alerts list (from 20
+  left, and when used up, with when they start again) and the plan in Settings; Settings also says when a free
   account has its one computer or phone. On a computer (browser or desktop app) these have a "Get a seat" button or
-  mention to agent-ping.com/billing; on a phone it says only that alerts are paused until the first or until there's
+  mention to agent-ping.com/billing; on a phone it says only that alerts are paused until midnight UTC or until there's
   a seat, never where to pay, not even "use the desktop app" (App Store 3.1.3(f) allows a free companion app no
   calls to action; Play's payments policy is similar). On a computer the text follows the person: a team's owner or
   admin is told to give themselves one of its seats, a member to ask an admin or get one of their own (every account
@@ -1501,7 +1506,7 @@ tenth of a cent a month at Supabase's $0.125/GB). Even a seat at the 600-an-hour
 - **Deleting an account** is refused while it is the only owner of an org still being billed; orgs it leaves without
   an owner pass to the member who joined first.
 - **Leaving / removal:** the seat is freed for someone else; the user keeps their machines and goes back to free
-  alerts (what's left of this month's 1,000) and the free tier's 1 computer and 1 phone (nothing already connected is turned off). An org's alerts are never visible to admins; billing is the only shared thing.
+  alerts (what's left of today's 250) and the free tier's 1 computer and 1 phone (nothing already connected is turned off). An org's alerts are never visible to admins; billing is the only shared thing.
 - **Invoices:** monthly or yearly, one charge per org, Customer Portal for cards and invoices. Larger orgs can pay
   by invoice later (Stripe `send_invoice`).
 
@@ -1521,7 +1526,7 @@ tenth of a cent a month at Supabase's $0.125/GB). Even a seat at the 600-an-hour
 - **Self-hosting** is free and documented. Self-hosters bring their own Email Service domain; iMessage works
   anywhere since it's local.
 
-### What free alerts cost us (2026-11-05; 1,000 a month since 2026-11-12)
+### What free alerts cost us (2026-11-05; 1,000 a month since 2026-11-12, 250 a day since 2026-12-03)
 Per alert, the server does ~2 Worker requests (`/v1/events`, then usually `/v1/sessions/resolve`), ~2 Durable
 Object requests (hold alarm, resolve), 1–2 Supabase RPCs and one send per channel. Prices: Workers $0.30/M
 requests, DO $0.15/M requests (the 30s hold is an alarm, so almost no duration), Expo Push free, Supabase inside the
@@ -1603,7 +1608,7 @@ Tooling: npm workspaces (or pnpm) + Turborepo; GitHub Actions for CI and CLI rel
 
 1. Final name + domain (needed for the sender domain, WhatsApp display name and install URL).
 2. ~~After the 200 free alerts: stop everything, or keep a small free tier?~~ Decided 2026-11-12: a free tier of 1
-   computer, 1 phone and 1,000 push alerts a month (§10).
+   computer, 1 phone and 250 push alerts a day (§10).
 3. If iMessage self-messages don't alert (phase 2a), drop iMessage or ask for a second handle?
 4. Add Telegram/Discord as free, unlimited chat channels earlier than v2?
 5. `watch` daemon on by default or opt-in? (Plan: offered during install, default yes.)
