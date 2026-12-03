@@ -24,8 +24,10 @@ const LOCALE = 'en-US';
 
 const LISTING = {
   name: 'Agent Ping: Session Alerts', // "Agent Ping" alone was already taken on the App Store
-  versionString: '1.0.13', // must match the build's CFBundleShortVersionString (app.json expo.version)
-  whatsNew: `• Tapping a session on a checklist item opens it again, even long after its first alerts were cleared
+  versionString: '1.0.14', // must match the build's CFBundleShortVersionString (app.json expo.version)
+  whatsNew: `• More free alerts: 250 a day, and 7 days of history (60 with a seat)
+• Tapping a session on a checklist item opens the session itself
+• Alerts open at once instead of after a spinner
 • Fixes and improvements`,
   subtitle: 'Alerts for your coding agents',
   privacyPolicyUrl: 'https://agent-ping.com/privacy',

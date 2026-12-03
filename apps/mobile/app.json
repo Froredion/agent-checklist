@@ -2,7 +2,7 @@
   "expo": {
     "name": "Agent Ping",
     "slug": "agent-ping",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "orientation": "portrait",
     "icon": "./assets/ios-light.png",
     "userInterfaceStyle": "automatic",
@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.agentping.app",
-      "buildNumber": "27",
+      "buildNumber": "28",
       "appleTeamId": "K23SS8W4NZ",
       "associatedDomains": ["applinks:agent-ping.com"],
       "icon": {
