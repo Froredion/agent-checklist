@@ -1,8 +1,12 @@
-# Agent Ping
+# Agent Checklist
 
-Tells you when a Claude Code, Codex or other session finishes, fails or needs input: push to the iOS/Android app,
-email, desktop notifications and the desktop app. The product is **Agent Ping** and the CLI is `agentping`. "Pingback"
-survives only in internal names: the repo, the `pingback-api` Worker, its queues, the Go module and the Windows toast IDs.
+A checklist your coding-agent sessions fill in, session names, and alerts when a Claude Code, Codex or other session
+finishes, fails or needs input (push to the iOS/Android app, email, desktop notifications and the desktop app). The
+product is **Agent Checklist** (renamed from Agent Ping on 2026-12-03) at agent-checklist.com; the CLI stays `agentping`.
+"Agent Ping" survives in names installed software depends on: bundle IDs (`com.agentping.*`), the desktop app's bundle
+name, `agent-ping.com` for `/dl`, install scripts, universal links (`/activate`, `/add`) and the `@agent-ping.com`
+email senders, and the Workers (`agent-ping-web`, `agent-ping-docs`). "Pingback" survives in the `pingback-api` Worker,
+its queues, the Go module and the Windows toast IDs.
 
 Release status, deployment history and operations notes for the hosted service are kept in `CLAUDE.local.md`
 (gitignored), not here. Put anything about accounts, machines, keys or what is deployed where in that file.
@@ -18,8 +22,9 @@ Release status, deployment history and operations notes for the hosted service a
 - `cli/`: Go CLI (`go build -o agentping .`).
 - `apps/mobile`: Expo app (phones, and the web build the desktop app wraps). Follow `apps/mobile/AGENTS.md`.
 - `apps/desktop`: Tauri 2 around `apps/mobile`'s web build (`.web.ts` files swap out the phone-only parts).
-- `apps/web`: landing page, `/activate`, billing, install scripts (static assets on a Worker).
-- `apps/docs`: Nextra docs for docs.agent-ping.com, its own Worker.
+- `apps/web`: landing page, `/activate`, billing, install scripts (static assets on a Worker). Serves agent-checklist.com
+  and agent-ping.com; `worker.js` redirects agent-ping.com's pages but keeps what installed software uses (its `STAYS` list).
+- `apps/docs`: Nextra docs for docs.agent-checklist.com (docs.agent-ping.com redirects), its own Worker.
 
 ## Running and testing locally
 - Supabase: `npx supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta`,
