@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://agent-checklist.com"><img src="apps/web/public/og.png" alt="Agent Checklist: know when your coding agent is done" width="720"></a>
+<a href="https://agent-checklist.com"><img src="apps/web/public/og.png" alt="Agent Checklist: know what every agent is doing" width="720"></a>
 
 <h1>Agent Checklist</h1>
 
@@ -8,8 +8,8 @@
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache 2.0"></a>
-  <a href="https://github.com/Froredion/agent-ping/actions/workflows/cli-linux.yml"><img src="https://github.com/Froredion/agent-ping/actions/workflows/cli-linux.yml/badge.svg" alt="CLI on Linux"></a>
-  <a href="https://github.com/Froredion/agent-ping/actions/workflows/cli-windows.yml"><img src="https://github.com/Froredion/agent-ping/actions/workflows/cli-windows.yml/badge.svg" alt="CLI on Windows"></a>
+  <a href="https://github.com/Froredion/agent-checklist/actions/workflows/cli-linux.yml"><img src="https://github.com/Froredion/agent-checklist/actions/workflows/cli-linux.yml/badge.svg" alt="CLI on Linux"></a>
+  <a href="https://github.com/Froredion/agent-checklist/actions/workflows/cli-windows.yml"><img src="https://github.com/Froredion/agent-checklist/actions/workflows/cli-windows.yml/badge.svg" alt="CLI on Windows"></a>
 </p>
 
 <p>
@@ -35,6 +35,12 @@ agent is calling.
 | ✅ | **Finished** | The turn is over, ready for you to review |
 | ⏳ | **Needs you** | A permission prompt, a question or a plan is waiting on you |
 | ❌ | **Failed** | A command run through `agentping run` exited non-zero |
+
+<p align="center">
+  Watch it: <a href="apps/web/public/video/checklist-landscape.mp4">the checklist</a> ·
+  <a href="apps/web/public/video/names-landscape.mp4">session names</a> ·
+  <a href="apps/web/public/video/demo-landscape.mp4">alerts</a> (20 s each)
+</p>
 
 <p align="center">
   <img src="docs/app-store/screenshots/iphone-6.9/1-alerts.png" alt="The alerts list in the phone app" width="260">
