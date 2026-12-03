@@ -1,18 +1,18 @@
-# Agent Ping docs
+# Agent Checklist docs
 
-> Agent Ping sends a push to your phone (iPhone, Android), desktop (Mac, Windows) or email when Claude Code, Codex, Gemini CLI, opencode, Cursor or any shell command finishes, fails or needs your input, and keeps a checklist of what each session is working on. Free for one computer and one phone (250 alerts a day); $6 per person per month for unlimited. Product site: https://agent-ping.com
+> Agent Checklist sends a push to your phone (iPhone, Android), desktop (Mac, Windows) or email when Claude Code, Codex, Gemini CLI, opencode, Cursor or any shell command finishes, fails or needs your input, and keeps a checklist of what each session is working on. Free for one computer and one phone (250 alerts a day); $6 per person per month for unlimited. Product site: https://agent-checklist.com
 
-Install: `curl -fsSL https://agent-ping.com/install.sh | sh` (Windows: `irm https://agent-ping.com/install.ps1 | iex`), approve the computer (a human step, or `agentping login --pair CODE`), done.
+Install: `curl -fsSL https://agent-checklist.com/install.sh | sh` (Windows: `irm https://agent-checklist.com/install.ps1 | iex`), approve the computer (a human step, or `agentping login --pair CODE`), done.
 
 ## Docs
-- [Get started](https://docs.agent-ping.com/): install, apps, supported agents and what each gets
-- [CLI reference](https://docs.agent-ping.com/cli): every command, settings, what the installer changes, installing with a coding agent
-- [The checklist](https://docs.agent-ping.com/checklist): the per-project list of what sessions are working on
-- [Chat from your phone](https://docs.agent-ping.com/remote-link): make alerts open the session (Claude Code Remote Control, web UIs, phone apps, SSH)
-- [Start a session from your phone](https://docs.agent-ping.com/start-a-session)
+- [Get started](https://docs.agent-checklist.com/): install, apps, supported agents and what each gets
+- [CLI reference](https://docs.agent-checklist.com/cli): every command, settings, what the installer changes, installing with a coding agent
+- [The checklist](https://docs.agent-checklist.com/checklist): the per-project list of what sessions are working on
+- [Chat from your phone](https://docs.agent-checklist.com/remote-link): make alerts open the session (Claude Code Remote Control, web UIs, phone apps, SSH)
+- [Start a session from your phone](https://docs.agent-checklist.com/start-a-session)
 
 ## Product pages
-- [Pricing](https://agent-ping.com/pricing)
-- [Claude Code notifications](https://agent-ping.com/claude-code-notifications)
-- [Codex, Gemini CLI, opencode and Cursor notifications](https://agent-ping.com/codex-notifications)
-- [Compared with ntfy, Pushover, Pushary, Happy, Omnara and Remote Control](https://agent-ping.com/compare)
+- [Pricing](https://agent-checklist.com/pricing)
+- [Claude Code notifications](https://agent-checklist.com/claude-code-notifications)
+- [Codex, Gemini CLI, opencode and Cursor notifications](https://agent-checklist.com/codex-notifications)
+- [Compared with ntfy, Pushover, Pushary, Happy, Omnara and Remote Control](https://agent-checklist.com/compare)

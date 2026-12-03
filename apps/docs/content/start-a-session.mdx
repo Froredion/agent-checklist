@@ -1,13 +1,13 @@
 ---
 title: Start a session from your phone
-description: Start a Claude Code session on one of your computers from the Agent Ping app, then follow it in the Claude app.
+description: Start a Claude Code session on one of your computers from the Agent Checklist app, then follow it in the Claude app.
 ---
 
 import { Callout, Steps, Tabs } from "nextra/components";
 
 # Start a session from your phone
 
-Away from your desk with an idea? Pick a computer and a folder in the Agent Ping app, type a prompt, and Claude Code
+Away from your desk with an idea? Pick a computer and a folder in the Agent Checklist app, type a prompt, and Claude Code
 starts working on it there. The session runs with [Remote Control](/remote-link#claude-code-remote-control) on, so you can
 follow it and reply in the Claude app or at `claude.ai/code`. Its alerts reach you like any other session's.
 
@@ -15,7 +15,7 @@ It's off on every computer until you turn it on, at that computer.
 
 ## What you need
 
-- Agent Ping installed on the computer ([Get started](/)), with `agentping watch` running. The installer sets that up;
+- Agent Checklist installed on the computer ([Get started](/)), with `agentping watch` running. The installer sets that up;
   it's what picks up your prompt.
 - Claude Code installed and signed in there, on a plan that has Remote Control: Pro, Max, Ultra, Team or Enterprise.
   API keys, Bedrock, Google Cloud and Microsoft Foundry don't work.
@@ -29,7 +29,7 @@ It's off on every computer until you turn it on, at that computer.
 
 <Tabs items={["Desktop app", "Terminal"]}>
   <Tabs.Tab>
-    Open **Settings** in the Agent Ping desktop app and find **Control of this computer**. Switch on **Start sessions
+    Open **Settings** in the Agent Checklist desktop app and find **Control of this computer**. Switch on **Start sessions
     from your phone** and confirm.
   </Tabs.Tab>
   <Tabs.Tab>
@@ -130,7 +130,7 @@ agentping config set remote-computer-use off
 ## Who can start a session
 
 <Callout type="warning">
-  Anyone who can sign in to your Agent Ping account can start sessions on a computer that has this on, with your files,
+  Anyone who can sign in to your Agent Checklist account can start sessions on a computer that has this on, with your files,
   your Claude account and, unless you turn it off, control of the screen. Keep this off on computers where that's too
   much, and keep your account's email secure.
 </Callout>
@@ -161,7 +161,7 @@ The app shows why. The usual reasons:
 | None of your computers takes prompts yet | Turn it on at the computer, as above. |
 | No folders yet | Add a folder at the computer. |
 | *Computer* hasn't started it | The computer is asleep, offline, or `agentping watch` isn't running. Run `agentping doctor` there. |
-| Claude Code asks whether to trust this folder | Agent Ping couldn't answer for you (Claude Code has never run on this computer, or its settings file couldn't be changed). Open `claude` in that folder once at the computer and answer yes. |
+| Claude Code asks whether to trust this folder | Agent Checklist couldn't answer for you (Claude Code has never run on this computer, or its settings file couldn't be changed). Open `claude` in that folder once at the computer and answer yes. |
 | Claude Code isn't signed in on this computer | Run `claude` there and sign in with `/login`. |
 | Remote Control isn't available for this Claude account | Use a plan that has Remote Control, or ask your Team or Enterprise Owner to turn it on. |
 | Claude Code isn't installed on this computer | Install it, then check that `claude` runs in a new terminal. |

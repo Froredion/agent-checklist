@@ -1,6 +1,6 @@
 ---
 title: CLI reference
-description: Every agentping command and flag, what the installer changes, and how a coding agent can install Agent Ping without help.
+description: Every agentping command and flag, what the installer changes, and how a coding agent can install Agent Checklist without help.
 ---
 
 # CLI reference
@@ -12,7 +12,7 @@ description: Every agentping command and flag, what the installer changes, and h
 
 | Command | What it does |
 |---|---|
-| `agentping login [--name NAME] [--email EMAIL] [--pair CODE]` | Connects this computer. It prints a short code and waits while you approve it at [agent-ping.com/activate](https://agent-ping.com/activate) or from the push on your phone, then saves a token for this computer. `--pair CODE` uses a code from a link in the app instead, and needs no approval. |
+| `agentping login [--name NAME] [--email EMAIL] [--pair CODE]` | Connects this computer. It prints a short code and waits while you approve it at [agent-checklist.com/activate](https://agent-checklist.com/activate) or from the push on your phone, then saves a token for this computer. `--pair CODE` uses a code from a link in the app instead, and needs no approval. |
 | `agentping install [--no-test] [--no-watch]` | Adds the hooks to every coding agent it finds, starts `agentping watch` in the background and sends a test alert. Run it again after installing another agent. |
 | `agentping uninstall` | Removes the hooks, stops `agentping watch` and removes the desktop app. |
 | `agentping desktop-app [install\|uninstall\|status]` | The Mac and Windows app: your alerts in a window, with a count in the menu bar or tray. |
@@ -62,8 +62,8 @@ manage the service; plain `agentping watch` runs in the foreground.
 
 An agent can do every step except one: approving the computer, which needs you.
 
-1. `curl -fsSL https://agent-ping.com/install.sh | sh` (Windows: `irm https://agent-ping.com/install.ps1 | iex`)
-2. `agentping login` prints a code and waits. **You** approve it at agent-ping.com/activate or on your phone. To skip
+1. `curl -fsSL https://agent-checklist.com/install.sh | sh` (Windows: `irm https://agent-checklist.com/install.ps1 | iex`)
+2. `agentping login` prints a code and waits. **You** approve it at agent-checklist.com/activate or on your phone. To skip
    this, get a pairing link from the app and have the agent run `agentping login --pair CODE`.
 3. `agentping install` adds the hooks and sends a test alert.
 4. `agentping doctor` confirms everything works.

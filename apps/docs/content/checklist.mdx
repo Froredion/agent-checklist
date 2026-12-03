@@ -1,6 +1,6 @@
 ---
 title: The checklist
-description: Agent Ping keeps a checklist of what your sessions are working on, one list per project, sorted by the AI tool on your own computer.
+description: Agent Checklist keeps a checklist of what your sessions are working on, one list per project, sorted by the AI tool on your own computer.
 ---
 
 import { Callout } from "nextra/components";
@@ -8,7 +8,7 @@ import { Callout } from "nextra/components";
 # The checklist
 
 When you run many sessions at once, it's easy to lose track of what each one is for. The checklist is the first thing
-the Agent Ping app shows: one list per project of what your sessions are working on. Each item is one feature, fix or
+the Agent Checklist app shows: one list per project of what your sessions are working on. Each item is one feature, fix or
 piece of work, with every session that worked on it.
 
 ## How items get there
@@ -29,10 +29,10 @@ to be the same work, worded differently, are combined into the oldest one. Check
 
 The sorting is done on the computer the session ran on, with the coding agent you already use there (Claude Code, Codex, Gemini CLI, opencode or Cursor), under your
 own account and on your default model. It takes a few seconds, after the alert has gone out. The conversation is read
-there and never sent to Agent Ping; Agent Ping needs no API key for it and sends nothing to an AI company itself.
+there and never sent to Agent Checklist; Agent Checklist needs no API key for it and sends nothing to an AI company itself.
 
 <Callout>
-  A computer with an older version of Agent Ping, or with neither Claude Code nor Codex, puts nothing on the checklist.
+  A computer with an older version of Agent Checklist, or with neither Claude Code nor Codex, puts nothing on the checklist.
   Update it with `agentping update`.
 </Callout>
 
@@ -47,13 +47,13 @@ agentping checklist add "Add dark mode to settings" --description "A switch in S
 ```
 
 Run inside a Claude Code, Codex, Gemini CLI or opencode session, `add` also puts that session on the item, so its alerts show there. The
-easiest way is to ask the session itself, for example "add this to the Agent Ping checklist": `agentping checklist --help`
+easiest way is to ask the session itself, for example "add this to the checklist": `agentping checklist --help`
 tells it what to do, and it checks the list first so it joins an existing item rather than adding the same work twice.
 
 - An open item of the project with the same title is reused, not duplicated.
 - A session that's already on another item stays there; add `--move` if it has moved on to the new work.
 - `--project NAME` puts the item in another project, and `--no-session` adds the item without the session. A session
-  Agent Ping already knows always stays in its own project.
+  Agent Checklist already knows always stays in its own project.
 - `--json` prints the result for scripts.
 
 Like the AI, this can't mark anything done. That's only you, in the app.

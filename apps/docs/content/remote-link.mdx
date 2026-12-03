@@ -1,16 +1,16 @@
 ---
 title: Chat from your phone
-description: Reply to your coding agent from your phone, and make Agent Ping alerts open the session, however you connect.
+description: Reply to your coding agent from your phone, and make Agent Checklist alerts open the session, however you connect.
 ---
 
 import { Callout, Steps } from "nextra/components";
 
 # Chat from your phone
 
-Agent Ping tells you a session finished or needs you. To reply from your phone, you also need a way to reach that
+Agent Checklist tells you a session finished or needs you. To reply from your phone, you also need a way to reach that
 session, and there are several. Pick the one you use, or want to:
 
-| How you connect | Alerts link to | Setup in Agent Ping |
+| How you connect | Alerts link to | Setup in Agent Checklist |
 | --- | --- | --- |
 | [Claude Code Remote Control](#claude-code-remote-control) | That session | None |
 | [Codex in the ChatGPT app](#codex-in-the-chatgpt-app) | Nothing yet, so open the app yourself | None |
@@ -27,7 +27,7 @@ Alerts reach you whichever you choose. The link only decides what **Open session
 
 ## Claude Code Remote Control
 
-Remote Control gives a session a `claude.ai/code` address that opens on your phone. Agent Ping adds it to the session's
+Remote Control gives a session a `claude.ai/code` address that opens on your phone. Agent Checklist adds it to the session's
 alerts by itself. The session keeps running on your computer, so the computer has to stay awake and online, and the
 `claude` process has to keep running.
 
@@ -83,13 +83,13 @@ so try it before you count on it.
 ## A web UI you host
 
 Tools like [CloudCLI](https://github.com/siteboon/claudecodeui), [CCMobile](https://github.com/musingfox/cc-mobile) and
-your own panel serve your sessions as a web page. Tell Agent Ping how to build a session's address:
+your own panel serve your sessions as a web page. Tell Agent Checklist how to build a session's address:
 
 ```bash
 agentping config set session-link "https://viewer.example/s/{session_id}"
 ```
 
-Agent Ping fills in `{session_id}`, `{project}` and `{tool}`.
+Agent Checklist fills in `{session_id}`, `{project}` and `{tool}`.
 
 `{session_id}` is Claude Code's or Codex's own ID for the session, so the viewer has to find a session by that ID, even
 if its own URLs use a different one. If it can't, [link to one page](#ssh-or-one-fixed-page) instead. Keep the viewer
@@ -136,7 +136,7 @@ Every alert from that computer then opens the same page. Your phone needs an app
 ## Open links in an app on your computer
 
 An alert's link is a web address, so it opens on your phone and from email. On a computer, a click on an alert's
-notification, or **Open session** in the Agent Ping desktop app, opens that address in your browser. If you have a
+notification, or **Open session** in the Agent Checklist desktop app, opens that address in your browser. If you have a
 desktop app that shows the same pages and takes links of its own, send them there instead:
 
 ```bash

@@ -1,13 +1,13 @@
 ---
 title: Get started
-description: Install Agent Ping and get pinged when your coding agent finishes, fails or needs you.
+description: Install Agent Checklist and get pinged when your coding agent finishes, fails or needs you.
 ---
 
 import { Tabs } from "nextra/components";
 
 # Get started
 
-Agent Ping tells you when Claude Code, Codex, Gemini CLI, opencode, Cursor or any shell command finishes, fails or needs
+Agent Checklist tells you when Claude Code, Codex, Gemini CLI, opencode, Cursor or any shell command finishes, fails or needs
 you.
 
 ## Install
@@ -17,19 +17,19 @@ Run this on every computer you use:
 <Tabs items={["macOS and Linux", "Windows"]}>
   <Tabs.Tab>
     ```bash
-    curl -fsSL https://agent-ping.com/install.sh | sh
+    curl -fsSL https://agent-checklist.com/install.sh | sh
     ```
   </Tabs.Tab>
   <Tabs.Tab>
     ```powershell
-    irm https://agent-ping.com/install.ps1 | iex
+    irm https://agent-checklist.com/install.ps1 | iex
     ```
   </Tabs.Tab>
 </Tabs>
 
 The installer checks the download's checksum, installs `agentping`, asks you to approve the computer with a short code,
 adds the hooks and sends a test alert. It also starts `agentping watch` as a background service, so there's nothing to keep running.
-Your own hooks are kept: Agent Ping merges its entries in and saves the original file as `<file>.agentping.bak`.
+Your own hooks are kept: Agent Checklist merges its entries in and saves the original file as `<file>.agentping.bak`.
 Every command is in the [CLI reference](/cli), including how a coding agent can install it for you.
 
 ## Get the apps
@@ -56,7 +56,7 @@ The installer connects every one it finds on the computer. Install another one l
 | **Cursor** (`cursor-agent` and the editor's agent) | ✓ | not yet: Cursor has no hook for it | ✓ | hooks in `~/.cursor/hooks.json` |
 
 - **Gemini CLI** runs hooks only in folders you've trusted (it asks the first time you open one). In a folder you
-  haven't trusted, nothing reaches Agent Ping.
+  haven't trusted, nothing reaches Agent Checklist.
 - **Cursor** doesn't run its stop hook for `cursor-agent -p`, so headless runs don't alert. Interactive chats and the
   editor's agent do.
 - The checklist's AI runs on the session's own tool when it can, else on another one on the same computer.
