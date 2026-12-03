@@ -1,0 +1,21 @@
+title: How to monitor multiple Claude Code sessions from your phone
+description: See every Claude Code and Codex session across your computers from your phone: which are running, which finished, which need you. Agent Ping's app shows alerts and a checklist of each session's work.
+updated: 2026-12-03
+---
+<h1>Monitor multiple Claude Code sessions from your phone</h1>
+<p class="lede">Agent Ping's phone app shows every Claude Code, Codex, Gemini CLI, opencode and Cursor session on all your computers: which are running, which finished, and which are waiting on you. You get a push when one needs you, and a checklist of what each one is working on.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+<p>Run the install on each computer or VM you use. Free covers one computer and one phone; a seat ($6/month) covers any number.</p>
+
+<h2>What you see on the phone</h2>
+<ul>
+  <li><strong>Alerts</strong>: finished, failed and needs you, each with the computer, project and session name. Filter by computer or project.</li>
+  <li><strong>Checklist</strong>: one list per project of the work in progress. Items show "Running" while a session is mid-turn and "Looks done" when it seems finished. It's written by the coding agent already on your computer, with no API key and no extra cost.</li>
+  <li><strong>Session names</strong>: each session is named for what it's doing, not the first words of your first prompt.</li>
+</ul>
+
+<h2>Monitoring vs controlling</h2>
+<p>Agent Ping watches and tells you when to look. To type replies from the phone, open the session from the alert in Claude Code Remote Control (the Claude app), or use a remote client like Happy. They work together: <a href="https://docs.agent-ping.com/remote-link">linking alerts to your session</a>. You can also <a href="https://docs.agent-ping.com/start-a-session">start a new Claude Code session</a> on one of your computers from the app.</p>
+
+<p>See also: <a href="/which-agent-session-is-waiting">which session is waiting on me</a>, <a href="/compare">compare tools</a>.</p>

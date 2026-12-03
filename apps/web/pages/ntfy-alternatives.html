@@ -1,0 +1,25 @@
+title: Alternatives to ntfy for Claude Code notifications
+description: ntfy is the usual do-it-yourself way to get Claude Code alerts on your phone. Here are the alternatives, from Pushover and Telegram bots to agent-specific tools like Agent Ping and Pushary, and when each one is better.
+updated: 2026-12-03
+---
+<h1>Alternatives to ntfy for Claude Code notifications</h1>
+<p class="lede">ntfy is free, open source and easy to curl from a hook, which is why most Claude Code notification guides use it. People look elsewhere when they want alerts that say which session they're from, cover approval prompts reliably, clear themselves, or work for several agents and computers without hand-written scripts.</p>
+<p>We make Agent Ping, so read this with that in mind. Details about other tools come from their own sites as of the date at the bottom; check them before you decide.</p>
+
+<table>
+  <tr><th>Alternative</th><th>Best when</th><th>Price</th></tr>
+  <tr><td><strong>Agent Ping</strong></td><td>You want one install that sets up Claude Code, Codex, Gemini CLI, opencode and Cursor, names the session in each alert, clears alerts you already answered, and keeps a checklist of every session</td><td>Free for 1 computer + 1 phone, 250 alerts/day; $6/person/month</td></tr>
+  <tr><td><a href="https://pushover.net">Pushover</a></td><td>You send alerts from many scripts and services and want a stable paid API</td><td>$4.99 once per platform</td></tr>
+  <tr><td><a href="https://pushary.com">Pushary</a></td><td>You want to approve permission requests with one tap from the phone</td><td>$9.99/month</td></tr>
+  <tr><td>Telegram bot</td><td>You live in Telegram; a hook curls the Bot API</td><td>Free</td></tr>
+  <tr><td>Slack or Discord webhook</td><td>A team wants alerts in a shared channel</td><td>Free</td></tr>
+  <tr><td>Claude Code Remote Control</td><td>You want to continue one session in the Claude app</td><td>Included with a Claude subscription</td></tr>
+</table>
+
+<h2>When to stay with ntfy</h2>
+<p>One computer, one agent, and you're happy writing the hook: ntfy is hard to beat. It's also the pick if you want to self-host everything.</p>
+
+<h2>Moving from ntfy to Agent Ping</h2>
+<p>Run the installer; it adds its own hooks next to yours and leaves your ntfy hook in place, so delete that one from <code>~/.claude/settings.json</code> when you're ready.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>More: <a href="/compare">full comparison</a>, <a href="/ntfy-vs-pushover-claude-code">ntfy vs Pushover</a>.</p>

@@ -1,0 +1,32 @@
+title: Gemini CLI notification when a task is complete
+description: How to get a phone or desktop notification when Gemini CLI finishes a task or waits for approval: one install with Agent Ping, or an AfterAgent hook in ~/.gemini/settings.json that you write yourself.
+updated: 2026-12-03
+---
+<h1>Get a notification when Gemini CLI finishes</h1>
+<p class="lede">Agent Ping pushes to your iPhone, Android phone, Mac or Windows desktop when a Gemini CLI session finishes its turn or stops for a tool approval. One command adds the hooks to <code>~/.gemini/settings.json</code>. Free for one computer and one phone.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+
+<h2>What you get</h2>
+<table>
+  <tr><th>Alert</th><th>When</th><th>Gemini CLI hook</th></tr>
+  <tr><td>✅ Finished</td><td>The agent's turn is over</td><td><code>AfterAgent</code></td></tr>
+  <tr><td>⏳ Needs you</td><td>A tool call waits for your approval</td><td><code>Notification</code></td></tr>
+  <tr><td>Cleared</td><td>You answered at the computer, so the alert is dropped or removed from your phone</td><td><code>BeforeAgent</code>, <code>AfterTool</code></td></tr>
+</table>
+<p>Each alert names the computer, the project folder and the session, so it's clear which terminal to go back to. Agent Ping adds its entries next to any hooks you already have and keeps a backup of the file the first time it changes it.</p>
+
+<h2>One thing to know: trusted folders</h2>
+<p>Gemini CLI runs hooks from <code>settings.json</code> only in folders you've trusted (it asks the first time you open a folder). In a folder you haven't trusted, no hook runs, so no notification arrives from any tool, Agent Ping included.</p>
+
+<h2>Doing it by hand</h2>
+<p>Gemini CLI's hooks have the same shape as Claude Code's. A free version with <a href="https://ntfy.sh">ntfy</a>: subscribe to a long random topic in the ntfy app, then add to <code>~/.gemini/settings.json</code>:</p>
+<pre><code>{
+  "hooks": {
+    "AfterAgent": [{ "hooks": [{ "type": "command",
+      "command": "curl -s -d 'Gemini CLI finished' ntfy.sh/YOUR-RANDOM-TOPIC" }] }]
+  }
+}</code></pre>
+<p>That's enough for one computer. It doesn't say which project finished, doesn't clear when you've already answered, and you repeat it on every machine and for every other agent you use.</p>
+
+<p>Using Codex, opencode or Cursor too? The same install covers them: <a href="/codex-notifications">Codex, opencode and Cursor notifications</a>.</p>

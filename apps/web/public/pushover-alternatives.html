@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pushover alternatives for developer alerts from scripts and AI coding agents</title>
+<meta name="description" content="Alternatives to Pushover for push notifications from scripts, cron jobs and coding agents like Claude Code and Codex: ntfy, Gotify, Telegram bots, Agent Ping and Pushary, with prices and trade-offs.">
+<link rel="canonical" href="https://agent-ping.com/pushover-alternatives">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/page.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Agent Ping">
+<meta property="og:url" content="https://agent-ping.com/pushover-alternatives">
+<meta property="og:title" content="Pushover alternatives for developer alerts from scripts and AI coding agents">
+<meta property="og:description" content="Alternatives to Pushover for push notifications from scripts, cron jobs and coding agents like Claude Code and Codex: ntfy, Gotify, Telegram bots, Agent Ping and Pushary, with prices and trade-offs.">
+<meta property="og:image" content="https://agent-ping.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Built by apps/web/pages/build.py from pages/pushover-alternatives.html. Edit that file, not this one. -->
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
+  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a></nav>
+</header>
+<main>
+<h1>Pushover alternatives for scripts and coding agents</h1>
+<p class="lede">Pushover is a dependable push API you pay for once per platform. The alternatives split into general pipes you script yourself (ntfy, Gotify, Telegram) and tools built for coding agents that set up the hooks for you (Agent Ping, Pushary).</p>
+<p>We make Agent Ping, so read this with that in mind. Details about other tools come from their own sites as of the date at the bottom; check them before you decide.</p>
+
+<h2>General push services</h2>
+<table>
+  <tr><th>Tool</th><th>What it is</th><th>Price</th></tr>
+  <tr><td><a href="https://ntfy.sh">ntfy</a></td><td>HTTP pub/sub: <code>curl -d "msg" ntfy.sh/topic</code>. Open source, self-hostable, iOS and Android apps.</td><td>Free on ntfy.sh; paid tiers for higher limits</td></tr>
+  <tr><td><a href="https://gotify.net">Gotify</a></td><td>Self-hosted push server with an Android app.</td><td>Free, open source</td></tr>
+  <tr><td>Telegram bot</td><td>Create a bot and post to the Bot API from scripts.</td><td>Free</td></tr>
+  <tr><td>Slack/Discord webhook</td><td>Post to a channel; good for teams.</td><td>Free</td></tr>
+</table>
+
+<h2>Built for coding agents</h2>
+<table>
+  <tr><th>Tool</th><th>What it is</th><th>Price</th></tr>
+  <tr><td><strong>Agent Ping</strong></td><td>One install adds hooks for Claude Code, Codex, Gemini CLI, opencode and Cursor. Alerts name the computer, project and session, clear when you answer, and cover approvals and questions. <code>agentping run -- &lt;command&gt;</code> covers any script.</td><td>Free for 1 computer + 1 phone, 250 alerts/day; $6/person/month</td></tr>
+  <tr><td><a href="https://pushary.com">Pushary</a></td><td>Agent alerts with one-tap approvals from the phone.</td><td>$9.99/month for 5,000 notifications</td></tr>
+</table>
+
+<h2>Which to pick</h2>
+<p>Alerts from cron jobs, servers and home automation: stay with Pushover, or use ntfy or Gotify if you want free or self-hosted. Alerts from coding agents: a tool that knows the agents saves writing and maintaining hooks on every machine, and tells you which session is calling.</p>
+<p>More: <a href="/compare">compare agent notification tools</a>, <a href="/notify-when-command-finishes">notify when a long command finishes</a>.</p>
+<p class="updated">Last updated 2026-12-03.</p>
+</main>
+<footer class="site">
+  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
+</footer>
+</body>
+</html>

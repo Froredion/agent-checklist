@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursor agent notifications on your phone when it finishes</title>
+<meta name="description" content="Get a push notification on your phone or desktop when Cursor&#x27;s agent or cursor-agent CLI finishes a turn. Agent Ping sets up Cursor&#x27;s stop hook in ~/.cursor/hooks.json with one command, free for one computer and one phone.">
+<link rel="canonical" href="https://agent-ping.com/cursor-notifications">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/page.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Agent Ping">
+<meta property="og:url" content="https://agent-ping.com/cursor-notifications">
+<meta property="og:title" content="Cursor agent notifications on your phone when it finishes">
+<meta property="og:description" content="Get a push notification on your phone or desktop when Cursor&#x27;s agent or cursor-agent CLI finishes a turn. Agent Ping sets up Cursor&#x27;s stop hook in ~/.cursor/hooks.json with one command, free for one computer and one phone.">
+<meta property="og:image" content="https://agent-ping.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Built by apps/web/pages/build.py from pages/cursor-notifications.html. Edit that file, not this one. -->
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
+  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a></nav>
+</header>
+<main>
+<h1>Cursor agent notifications on your phone</h1>
+<p class="lede">Agent Ping sends a push to your phone, Mac or Windows desktop when Cursor's agent finishes a turn, in the editor or in the <code>cursor-agent</code> CLI. One install command adds the hook to <code>~/.cursor/hooks.json</code>. Free for one computer and one phone.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+
+<h2>What works with Cursor, and what doesn't yet</h2>
+<table>
+  <tr><th></th><th>Cursor</th></tr>
+  <tr><td>Finished (completed, aborted or error)</td><td>Yes, from Cursor's <code>stop</code> hook</td></tr>
+  <tr><td>Needs your approval</td><td>Not yet: Cursor has no hook that fires while it waits for approval</td></tr>
+  <tr><td>Headless <code>cursor-agent -p</code></td><td>No alert: Cursor doesn't run its stop hook there. Wrap it instead: <code>agentping run -- cursor-agent -p "..."</code></td></tr>
+  <tr><td>Clears when you're back</td><td>Yes, when you send the next prompt</td></tr>
+</table>
+<p>Cursor also runs Claude Code's hooks by default. Agent Ping recognises that, so a Cursor turn alerts once, as Cursor, not twice.</p>
+
+<h2>Doing it by hand</h2>
+<p>Cursor's hooks file is plain JSON. A free version with <a href="https://ntfy.sh">ntfy</a>:</p>
+<pre><code>{
+  "version": 1,
+  "hooks": {
+    "stop": [{ "command": "curl -s -d 'Cursor agent finished' ntfy.sh/YOUR-RANDOM-TOPIC" }]
+  }
+}</code></pre>
+<p>Use a long random topic: anyone who knows it can read it.</p>
+
+<p>Running Claude Code, Codex or Gemini CLI as well? One install covers all of them: <a href="/claude-code-notifications">Claude Code</a>, <a href="/codex-notifications">Codex, Gemini CLI and opencode</a>.</p>
+<p class="updated">Last updated 2026-12-03.</p>
+</main>
+<footer class="site">
+  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
+</footer>
+</body>
+</html>

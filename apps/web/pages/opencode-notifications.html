@@ -1,0 +1,30 @@
+title: opencode notifications when a session finishes or asks permission
+description: Get a phone or desktop notification when an opencode session goes idle or asks for permission. Agent Ping installs an opencode plugin with one command; free for one computer and one phone.
+updated: 2026-12-03
+---
+<h1>opencode notifications on your phone</h1>
+<p class="lede">Agent Ping pushes to your iPhone, Android phone, Mac or Windows desktop when an opencode session finishes, asks for a permission, or asks you a question. One install command adds a plugin at <code>~/.config/opencode/plugins/agentping.js</code>. Free for one computer and one phone.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+
+<h2>What you get</h2>
+<table>
+  <tr><th>Alert</th><th>opencode event</th></tr>
+  <tr><td>✅ Finished</td><td><code>session.idle</code></td></tr>
+  <tr><td>⏳ Needs you: a permission</td><td><code>permission.asked</code></td></tr>
+  <tr><td>⏳ Needs you: a question</td><td>the question tool</td></tr>
+  <tr><td>Cleared</td><td><code>permission.replied</code>, or you answered at the computer</td></tr>
+</table>
+<p>Each alert names the computer, the project and the session. If you're already back at the keyboard and answer first, the alert is dropped or cleared from your phone.</p>
+
+<h2>Doing it by hand</h2>
+<p>opencode loads JavaScript plugins from <code>~/.config/opencode/plugins/</code>. A minimal one that posts to a free <a href="https://ntfy.sh">ntfy</a> topic:</p>
+<pre><code>export const Notify = async () => ({
+  event: async ({ event }) => {
+    if (event.type === "session.idle")
+      await fetch("https://ntfy.sh/YOUR-RANDOM-TOPIC", { method: "POST", body: "opencode finished" });
+  },
+});</code></pre>
+<p>It works for one machine. It won't name the project, won't clear itself, and needs copying to every computer.</p>
+
+<p>See also: <a href="/codex-notifications">Codex, Gemini CLI and Cursor</a>, <a href="/claude-code-notifications">Claude Code</a>, <a href="/compare">how Agent Ping compares</a>.</p>

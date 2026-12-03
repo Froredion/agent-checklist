@@ -1,0 +1,22 @@
+title: Stop missing Claude Code permission prompts when you're away from your desk
+description: Claude Code sits waiting for you to approve a command while you're away. Get a push on your phone the moment it asks for permission, a question or a plan approval, and open the session from the alert.
+updated: 2026-12-03
+---
+<h1>Stop missing Claude Code's permission prompts</h1>
+<p class="lede">Claude Code stops and waits whenever it needs permission to run a command, has a question, or wants you to approve a plan. If you're not at the desk, it just sits there. Agent Ping pushes "needs you" to your phone at that moment, with what it's asking.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+
+<h2>What the alert says</h2>
+<p>The alert names the computer, the project and the session (for example "MacBook-Pro needs you · api · Claude Code in iTerm") and carries the question, or up to 200 characters of the command it wants to run, so you can tell whether it's urgent. Turn the text off with <code>agentping config set alert-details off</code>.</p>
+
+<h2>Answering from the phone</h2>
+<p>Agent Ping doesn't approve commands blind from a notification. The alert opens the session instead: with Claude Code Remote Control it opens straight in the Claude app, where you see the context and answer. <a href="https://docs.agent-ping.com/remote-link">How to set it up</a>.</p>
+
+<h2>Why the built-in Notification hook isn't enough</h2>
+<p>Claude Code's <code>Notification</code> hook doesn't fire for every kind of wait, and the Claude desktop app doesn't run it at all. Agent Ping uses the <code>PermissionRequest</code> hook for approvals, questions and plans, and a watcher reads the session log to catch any it missed. When you answer at the keyboard first, the alert is dropped or removed from your phone.</p>
+
+<h2>Should you just skip permissions?</h2>
+<p>Running with <code>--dangerously-skip-permissions</code> means no prompts to miss, but also nothing stops a bad command. Narrower allow rules in <code>settings.json</code> (for example allowing your test command) cut the prompts down; an alert covers the rest.</p>
+
+<p>Free for one computer and one phone, 250 alerts a day: <a href="/pricing">pricing</a>.</p>

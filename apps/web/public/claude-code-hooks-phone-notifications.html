@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to set up Claude Code hooks to send a notification to your phone</title>
+<meta name="description" content="Step-by-step: Claude Code Stop and Notification hooks that push to your phone with ntfy, Pushover or Agent Ping. Includes the settings.json to paste and what each option misses.">
+<link rel="canonical" href="https://agent-ping.com/claude-code-hooks-phone-notifications">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/page.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Agent Ping">
+<meta property="og:url" content="https://agent-ping.com/claude-code-hooks-phone-notifications">
+<meta property="og:title" content="How to set up Claude Code hooks to send a notification to your phone">
+<meta property="og:description" content="Step-by-step: Claude Code Stop and Notification hooks that push to your phone with ntfy, Pushover or Agent Ping. Includes the settings.json to paste and what each option misses.">
+<meta property="og:image" content="https://agent-ping.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Built by apps/web/pages/build.py from pages/claude-code-hooks-phone-notifications.html. Edit that file, not this one. -->
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="/"><img src="/app-icon.png" alt="">Agent Ping</a>
+  <nav><a href="/pricing">Pricing</a><a href="/compare">Compare</a><a href="https://docs.agent-ping.com">Docs</a><a href="https://github.com/Froredion/agent-ping">GitHub</a></nav>
+</header>
+<main>
+<h1>How to set up Claude Code hooks to send a notification to your phone</h1>
+<p class="lede">Claude Code runs a command at certain moments: <code>Stop</code> when its turn ends, <code>Notification</code> and <code>PermissionRequest</code> when it waits for you. Point those at a push service and your phone buzzes. Here are three ways, from hand-written to one command.</p>
+
+<h2>Option 1: ntfy (free, no account)</h2>
+<ol>
+  <li>Install the ntfy app and subscribe to a long random topic, for example <code>claude-7f3k9q2x</code>.</li>
+  <li>Add to <code>~/.claude/settings.json</code>:</li>
+</ol>
+<pre><code>{
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command",
+      "command": "curl -s -d 'Claude Code finished' ntfy.sh/claude-7f3k9q2x" }] }],
+    "Notification": [{ "hooks": [{ "type": "command",
+      "command": "curl -s -d 'Claude Code needs you' ntfy.sh/claude-7f3k9q2x" }] }]
+  }
+}</code></pre>
+<p>Anyone who knows the topic can read it, so keep it random, or self-host ntfy.</p>
+
+<h2>Option 2: Pushover (paid once)</h2>
+<p>Same hooks, but the command posts to Pushover's API with your app token and user key:</p>
+<pre><code>curl -s -F token=APP_TOKEN -F user=USER_KEY -F message='Claude Code finished' https://api.pushover.net/1/messages.json</code></pre>
+<p>Pushover is $4.99 once per platform after a 30-day trial.</p>
+
+<h2>Option 3: Agent Ping (one command)</h2>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+<p>The installer writes these hooks for you, including <code>PermissionRequest</code> for approvals, questions and plans, and adds a watcher for prompts the hooks miss.</p>
+
+<h2>What hand-written hooks miss</h2>
+<table>
+  <tr><th></th><th>ntfy / Pushover hook</th><th>Agent Ping</th></tr>
+  <tr><td>Says which project and session</td><td>Only if you script it (the hook gets JSON on stdin with the session id and folder)</td><td>Yes: computer, project, session name</td></tr>
+  <tr><td>Questions and plan approvals</td><td>Only what <code>Notification</code> fires on</td><td>Yes, plus a log watcher</td></tr>
+  <tr><td>Alert you already answered</td><td>Still arrives</td><td>Dropped, or cleared from your phone</td></tr>
+  <tr><td>Codex, Gemini CLI, opencode, Cursor</td><td>Separate setup each</td><td>Same install</td></tr>
+  <tr><td>Price</td><td>Free / $4.99 once</td><td>Free for 1 computer + 1 phone; $6/month for more</td></tr>
+</table>
+<p>Testing your hook: run <code>claude</code>, ask for something trivial, and wait for the turn to end. If nothing arrives, run the hook's command by hand in a terminal first.</p>
+<p>More: <a href="/claude-code-notifications">Claude Code notifications</a>, <a href="/claude-code-permission-notifications">alerts for permission prompts</a>.</p>
+<p class="updated">Last updated 2026-12-03.</p>
+</main>
+<footer class="site">
+  <a href="/">Agent Ping</a><a href="/pricing">Pricing</a><a href="/claude-code-notifications">Claude Code notifications</a><a href="/codex-notifications">Codex notifications</a><a href="/compare">Compare tools</a><a href="/team-agent-alerts">Teams</a><a href="/claude-code-notifications-windows">Windows</a><a href="https://docs.agent-ping.com">Docs</a><a href="/privacy">Privacy</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+title: Claude Code over SSH on a remote Linux VM: get a ping on your iPhone when it stops
+description: Running Claude Code on a remote server or VM over SSH? Install Agent Ping on the VM and your iPhone or Android phone gets a push when a session finishes or needs permission, even after you close the SSH window.
+updated: 2026-12-03
+---
+<h1>Claude Code on a remote VM over SSH: get a ping on your phone</h1>
+<p class="lede">Install Agent Ping on the server itself. Its hooks run where Claude Code runs, so the VM sends the alert straight to your phone. Your laptop doesn't need to be open, connected, or forwarding anything.</p>
+
+<h2>Setup</h2>
+<ol>
+  <li>SSH into the VM and run <code>curl -fsSL https://agent-ping.com/install.sh | sh</code>.</li>
+  <li>It prints a short code and a link. Approve it at agent-ping.com/activate from any browser, or tap the approval push on your phone. No browser is needed on the VM.</li>
+  <li>Start Claude Code inside <code>tmux</code> or <code>screen</code> so it keeps running after you disconnect.</li>
+</ol>
+<p>The installer adds the hooks to the VM's <code>~/.claude/settings.json</code> and starts a small watcher as a systemd user service, which catches prompts Claude Code's hooks miss. Each VM shows up by its own name in the app, so "build-box needs you · api" tells you which one.</p>
+
+<h2>Why a desktop notification doesn't work here</h2>
+<p>Hooks that call <code>osascript</code> or <code>notify-send</code> run on the VM, which has no screen you're looking at. The terminal bell over SSH only helps if the window is open in front of you. A push service is the way to reach you, and Agent Ping or ntfy both work from a headless server.</p>
+
+<h2>The do-it-yourself version</h2>
+<p>A <code>Stop</code> hook on the VM that runs <code>curl -d "done" ntfy.sh/YOUR-RANDOM-TOPIC</code> works too, as long as the VM can reach ntfy.sh. Copy it to every VM, and use a long random topic, since anyone who knows the name can read it. <a href="/claude-code-hooks-phone-notifications">The full hook setup</a>.</p>
+
+<h2>Answering from the phone</h2>
+<p>If the session runs with Claude Code Remote Control, the alert opens it in the Claude app so you can reply. <a href="https://docs.agent-ping.com/remote-link">How to link alerts to your session</a>.</p>
+
+<p>Free for one computer (or one VM) and one phone. Several VMs need a seat,  a month: <a href="/pricing">pricing</a>.</p>

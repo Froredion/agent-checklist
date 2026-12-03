@@ -1,0 +1,23 @@
+title: ntfy vs Pushover for Claude Code hooks
+description: ntfy or Pushover for Claude Code notification hooks? Price, setup, privacy and reliability compared, with the settings.json for each, and a third option that writes the hooks for you.
+updated: 2026-12-03
+---
+<h1>ntfy vs Pushover for Claude Code hooks</h1>
+<p class="lede">Both work well from a Claude Code <code>Stop</code> or <code>Notification</code> hook. ntfy is free and needs no account; Pushover costs $4.99 once per platform and gives you a private, authenticated API. If you'd rather not write hooks at all, Agent Ping sets them up for you.</p>
+<p>We make Agent Ping, so read this with that in mind. Details about other tools come from their own sites as of the date at the bottom; check them before you decide.</p>
+
+<table>
+  <tr><th></th><th>ntfy</th><th>Pushover</th></tr>
+  <tr><td>Price</td><td>Free on ntfy.sh; paid tiers for higher limits; free to self-host</td><td>$4.99 once per platform after a 30-day trial</td></tr>
+  <tr><td>Account</td><td>None needed</td><td>Required; you get a user key and app token</td></tr>
+  <tr><td>Privacy</td><td>Anyone who knows the topic name can read it (use a random one, or access control when self-hosting)</td><td>Messages go only to your devices</td></tr>
+  <tr><td>Self-hosting</td><td>Yes, open source</td><td>No</td></tr>
+  <tr><td>Hook command</td><td><code>curl -d 'done' ntfy.sh/TOPIC</code></td><td><code>curl -F token=… -F user=… -F message='done' https://api.pushover.net/1/messages.json</code></td></tr>
+</table>
+
+<h2>Which to pick</h2>
+<p>Pick ntfy if you want free, no account, or self-hosting. Pick Pushover if you want a private channel without running a server and don't mind paying once.</p>
+
+<h2>What neither does for you</h2>
+<p>With either, you write the hook, and the alert says what you scripted. It won't say which of your sessions finished unless you parse the hook's JSON, won't clear when you've already answered, and you repeat the setup on every computer and for every agent. <a href="/claude-code-notifications">Agent Ping</a> does that part: one install, alerts that name the computer, project and session, and Codex, Gemini CLI, opencode and Cursor covered too. Free for one computer and one phone.</p>
+<p>Step-by-step for all three: <a href="/claude-code-hooks-phone-notifications">Claude Code hooks to your phone</a>.</p>

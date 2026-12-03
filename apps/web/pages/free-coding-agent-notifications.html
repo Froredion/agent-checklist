@@ -1,0 +1,23 @@
+title: Free app that pings you when your coding agent needs input
+description: Free ways to get a phone notification when Claude Code, Codex, Gemini CLI or Cursor finishes or needs your input, on iPhone and Android: Agent Ping's free plan, ntfy and hand-written hooks, and when paying is worth it.
+updated: 2026-12-03
+---
+<h1>A free app that pings you when your coding agent needs you</h1>
+<p class="lede">Agent Ping is free for one computer and one phone, with 250 alerts a day, no card and no time limit. It pings your iPhone or Android when Claude Code, Codex, Gemini CLI, opencode or Cursor finishes, fails or needs your input.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>Windows (PowerShell): <code>irm https://agent-ping.com/install.ps1 | iex</code>. Then get the app for <a href="https://apps.apple.com/app/agent-ping-session-alerts/id6830579338">iPhone</a> or <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Android</a> and sign in with the same email.</p>
+
+<h2>The free options</h2>
+<table>
+  <tr><th>Option</th><th>Cost</th><th>Needs you alerts</th><th>Setup</th></tr>
+  <tr><td><strong>Agent Ping Free</strong></td><td>$0: 1 computer, 1 phone, 250 alerts/day, 7 days of history</td><td>Approvals, questions, plans (Claude Code); approvals in Codex and Gemini CLI; permissions and questions in opencode</td><td>One command</td></tr>
+  <tr><td><a href="https://ntfy.sh">ntfy</a> + a hook</td><td>Free</td><td>What your hook catches</td><td>Write a hook per agent and per computer</td></tr>
+  <tr><td>Desktop-only hook (<code>osascript</code>, <code>notify-send</code>)</td><td>Free</td><td>What your hook catches</td><td>Write a hook; only helps at the desk</td></tr>
+  <tr><td>Claude Code Remote Control</td><td>With a paid Claude plan</td><td>In the Claude app</td><td>Built in, Claude Code only</td></tr>
+</table>
+
+<h2>Codex on Android, free</h2>
+<p>Install the CLI where Codex runs, then <a href="https://play.google.com/store/apps/details?id=com.agentping.app">Agent Ping from Google Play</a>. Same free plan.</p>
+
+<h2>Is paying worth it?</h2>
+<p>Not for one computer. Pay when you run agents on several computers or VMs, want email alerts or 60 days of history, or need seats for a team. A seat is $6 a month or $60 a year. The cheapest paid alternatives: Pushover at $4.99 once per platform (you write the hooks), Pushary at $9.99 a month. <a href="/pricing">Agent Ping pricing</a>.</p>

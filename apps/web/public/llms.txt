@@ -25,6 +25,21 @@
 - [Which agent session is waiting on me](https://agent-ping.com/which-agent-session-is-waiting): names, alerts and a checklist across many sessions
 - [Alerts for a team](https://agent-ping.com/team-agent-alerts)
 - [Notify when a long command finishes](https://agent-ping.com/notify-when-command-finishes)
+- [Gemini CLI notifications](https://agent-ping.com/gemini-cli-notifications): when Gemini CLI finishes or waits for approval
+- [Cursor agent notifications](https://agent-ping.com/cursor-notifications): when Cursor's agent or cursor-agent finishes
+- [opencode notifications](https://agent-ping.com/opencode-notifications): when an opencode session goes idle or asks permission
+- [Claude Code over SSH on a remote VM](https://agent-ping.com/claude-code-ssh-notifications): a ping on your iPhone when a session on a server stops
+- [Claude Code hooks to your phone](https://agent-ping.com/claude-code-hooks-phone-notifications): step-by-step settings.json for ntfy, Pushover and Agent Ping
+- [Claude Code permission prompts](https://agent-ping.com/claude-code-permission-notifications): stop missing approvals while away from your desk
+- [Monitor many Claude Code sessions from your phone](https://agent-ping.com/monitor-claude-code-from-phone)
+- [Free coding agent notifications](https://agent-ping.com/free-coding-agent-notifications): free options and when paying is worth it
+- [Alternatives to ntfy for Claude Code](https://agent-ping.com/ntfy-alternatives)
+- [Pushover alternatives for scripts and coding agents](https://agent-ping.com/pushover-alternatives)
+- [Pushary alternatives](https://agent-ping.com/pushary-alternatives)
+- [Alternatives to Happy for Claude Code](https://agent-ping.com/happy-alternatives)
+- [ntfy vs Pushover for Claude Code hooks](https://agent-ping.com/ntfy-vs-pushover-claude-code)
+- [Happy vs Omnara](https://agent-ping.com/happy-vs-omnara)
+- [Claude Code Remote Control vs push notifications](https://agent-ping.com/claude-code-remote-control-vs-push-notifications)
 - [Compare](https://agent-ping.com/compare): Agent Ping vs ntfy, Pushover, Happy, Omnara, Claude Code Remote Control and hand-written hooks
 - [CLI reference](https://docs.agent-ping.com/cli)
 - [Docs](https://docs.agent-ping.com): install, supported agents, checklist, chat from your phone, start a session from your phone

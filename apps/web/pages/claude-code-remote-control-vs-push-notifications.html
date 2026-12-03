@@ -1,0 +1,21 @@
+title: Claude Code Remote Control vs a hook that sends push notifications
+description: Should you use Claude Code's built-in Remote Control or a hook that pushes to your phone? What each does, where each falls short, and how Agent Ping combines them.
+updated: 2026-12-03
+---
+<h1>Claude Code Remote Control vs push notification hooks</h1>
+<p class="lede">They solve different halves of the problem. Remote Control lets you continue a session from the Claude app. A notification hook tells you <em>when</em> a session needs you. Most people who run more than one session want both.</p>
+<p>We make Agent Ping, so read this with that in mind. Details about other tools come from their own sites as of the date at the bottom; check them before you decide.</p>
+
+<table>
+  <tr><th></th><th>Remote Control</th><th>Push notification hook</th></tr>
+  <tr><td>What it does</td><td>Continue a local Claude Code session in the Claude app on your phone or browser</td><td>Sends a push when a session finishes or waits for you</td></tr>
+  <tr><td>Setup</td><td><code>/remote-control</code> in the session, or <code>claude remote-control</code>; needs a Claude subscription</td><td>A <code>Stop</code>/<code>Notification</code> hook to ntfy, Pushover or Agent Ping</td></tr>
+  <tr><td>Reply from the phone</td><td>Yes</td><td>No, it only tells you</td></tr>
+  <tr><td>Covers</td><td>Sessions you turned it on for, Claude Code only</td><td>Every session the hook runs in; other agents with their own hooks</td></tr>
+  <tr><td>Many sessions, many computers</td><td>One session per link</td><td>Depends on the hook; Agent Ping names computer, project and session</td></tr>
+</table>
+
+<h2>Using them together</h2>
+<p>Agent Ping reads each session's Remote Control address and puts it in the alert. Tap the alert and the session opens in the Claude app, ready to answer. Sessions without Remote Control still alert. From the Agent Ping app you can also start a new Remote Control session on one of your computers. <a href="https://docs.agent-ping.com/remote-link">How it works</a>.</p>
+<pre><code>curl -fsSL https://agent-ping.com/install.sh | sh</code></pre>
+<p>More: <a href="/compare">compare tools</a>, <a href="/claude-code-permission-notifications">alerts for permission prompts</a>.</p>
