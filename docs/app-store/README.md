@@ -14,7 +14,7 @@ the same things as App Store review, more lightly.
 - **Reviewer sign-in**: `review@agent-ping.com` signs in with a password typed in the code field, and no code is emailed
   (`REVIEW_EMAIL` in `src/app/sign-in.tsx`). Everyone else signs in by emailed code as before.
 - **Demo data**: `seed-review-account.sql` gives that account a demo computer and four alerts, and Pro so they're kept
-  30 days. Run it again before each submission.
+  60 days. Run it again before each submission.
 - **Privacy** and **Support** pages: https://agent-ping.com/privacy and https://agent-ping.com/support, linked from
   Settings and the landing page.
 - `ITSAppUsesNonExemptEncryption = false` (only HTTPS and the OS's own crypto), so no export-compliance question per build.

@@ -12,7 +12,7 @@ begin
     raise exception 'Create review@agent-ping.com under Authentication > Users first';
   end if;
 
-  -- A comped seat (Pro) keeps alerts 30 days instead of 24 hours, so the demo alerts outlast a slow review, and
+  -- A comped seat (Pro) keeps alerts 60 days instead of 7, so the demo alerts outlast a slow review, and
   -- shows the reviewer the email switch working.
   update public.orgs set status = 'comped', seats = 1, updated_at = now()
    where personal and id in (select org_id from public.org_members where user_id = v_uid);

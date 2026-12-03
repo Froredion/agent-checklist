@@ -172,7 +172,7 @@ No user data goes in R2. GitHub Releases works as a fallback mirror.
    everything else and only held what fit in the newest 50, so a handled "needs you" looked deleted. Now the list holds
    open alerts only, and the Archive screen shows the newest 100 of both kinds, the latest to leave the list first:
    ones the user archived (`archived_at`, deleted 7 days later, restorable) and ones handled at the computer or replaced
-   by a newer alert (`resolved_at`, kept as long as history is: 24h free, 30d with a seat). The app only changes what it
+   by a newer alert (`resolved_at`, kept as long as history is: 7 days free, 60 with a seat). The app only changes what it
    reads: resolving doesn't set `archived_at`, so a handled alert keeps its full history time, and `agentping watch`'s
    "cleared" check (an archive) is untouched. A handled alert has no Restore or Archive, and Clear all leaves them alone.
 
@@ -608,7 +608,7 @@ Each item gathers every session working on one thing: a feature, a fix, a piece 
 - **Order:** open items oldest first (after any the person ranked, see Item priority), checked ones at the bottom (oldest first too). Projects are alphabetical (2026-11-24,
   user's call: ordering by the oldest open item made projects jump whenever one was checked off), unless dragged.
 - **Removal:** `purge_old_events` deletes items checked over 4 days ago, with their sessions. Unchecking within the 4
-  days keeps them. Open items stay until checked. Items outlive their alerts (Free keeps alerts 24 hours). The person
+  days keeps them. Open items stay until checked. Items outlive their alerts (Free keeps alerts 7 days). The person
   can remove checked items at once (2026-11-23, user's call): Remove on a checked row or "Remove now" on its page, or
   "Remove N checked items" under the list (`remove_checked_items`, migration `20261123040000`; open items can't go this way).
 - **Undo** (2026-11-24): Cmd+Z / Ctrl+Z on the web and in the desktop app undoes the last check, uncheck, Remove or
@@ -647,7 +647,7 @@ Each item gathers every session working on one thing: a feature, a fix, a piece 
   archived ones are behind "Show N handled or archived", marked as such (2026-11-24, user's report: every turn of a
   session leaves a handled alert, so the page looked full of duplicates; JS only). Open alerts archive there as on the
   list (swipe, hold, hover; "Archive N open alerts" under them) and archived ones restore. Then
-  its sessions; and Check off / Not done yet. Alerts are deleted on their own schedule (24 hours on Free, 30 days with a
+  its sessions; and Check off / Not done yet. Alerts are deleted on their own schedule (7 days on Free, 60 days with a
   seat), so an old item can have sessions and no alerts left; the page says so. The home screen stays the `index` route, so notifications, the
   desktop badge, setup and pending approvals work as before.
 - **A newer alert on an item replaces older "finished" ones from other sessions** (user's ask, 2026-11-24, migration
@@ -1224,7 +1224,7 @@ Implemented in `supabase/migrations/`. Summary:
 | `org_invites` | Pending invites by email, hashed secret, 14-day expiry | None: the Worker creates them; `accept_org_invite`, `cancel_org_invite` |
 | `free_alerts` | Lifetime count from the old 200 free alerts; unused since 2026-11-12 (the monthly count is in `channel_usage`, kind `free_alerts`) | None |
 | `rules` | Min duration, hold before sending, quiet hours, muted projects | Read/update own |
-| `events` | History with app/tab, `resolved_at` and a copy of the session's note; 24h on Free, 30d on Pro; archived ones deleted after 7 days | Read own, archive own |
+| `events` | History with app/tab, `resolved_at` and a copy of the session's note; 7 days on Free, 60 with a seat; archived ones deleted after 7 days | Read own, archive own |
 | `session_notes` | The user's note on a session (machine + tool + session id), §3 | None: `set_session_note` RPC, read via `events` |
 | `sign_ins` | What each app said about its sign-in (one per `auth.sessions` row): kind, name, `machine_key`, push channel, §6 | None: `register_sign_in`, `my_sign_ins`, `end_sign_in`, `end_other_sign_ins` |
 | `device_codes` | Device-code login | None (RPCs only) |
@@ -1416,7 +1416,7 @@ minimum and per-channel filters, maybe ~10 deliveries/user/day → ~300k/day, ~3
   are hard to use without it; `PINGBACK_SESSION_LABEL=off` (later a CLI/dashboard setting) turns it off. iMessage can be built
   entirely locally.
 - **Stored with the alert (2026-11-03):** the session label and, when the machine sends one, the summary (≤ 200
-  chars) are kept on `events` so the app's detail page can show them. Retention is the plan's (24h Free, 30d Pro);
+  chars) are kept on `events` so the app's detail page can show them. Retention is the plan's (7 days Free, 60 with a seat);
   archived alerts are deleted 7 days after archiving. `purge_old_events` runs hourly from the Worker's cron trigger.
 
 ---
@@ -1432,6 +1432,12 @@ person paying for themselves is an org of one.
 Why it changed: at ~1,500 alerts a month for a heavy user, 200 alerts lasted a couple of days and stopped right as
 someone came to rely on them, which is a time trial in disguise. Push alerts cost about nothing (below), so the limit
 that sells seats is the second computer, the second phone, email and a team, not a countdown.
+
+History, changed 2026-12-03 (migration `20261203000000_longer_history.sql`): Free keeps alerts **7 days** (was 24 hours),
+a seat **60 days** (was 30); archived alerts still go 7 days after archiving. An `events` row is ~1 KB with its indexes, so
+a free account at its 1,000-a-month cap holds ~230 rows (~0.25 MB), and a heavy seat (100 alerts a day) ~6,000 (~6 MB, a
+tenth of a cent a month at Supabase's $0.125/GB). Even a seat at the 600-an-hour rate limit for 60 days is under 1 GB
+(~$0.11 a month). The app's lists read at most 50/100 rows, so egress doesn't grow with retention.
 
 ### Free tier
 - **What counts:** one alert sent = one use, however many channels it goes to. Counted by `claim_alerts`, which the

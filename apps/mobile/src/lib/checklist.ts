@@ -54,7 +54,7 @@ export type ChecklistItem = {
    * from before it). */
   running_since?: string | null;
   sessions: ChecklistSession[];
-  /** Alerts still kept from its sessions (Free keeps alerts 24 hours, a seat 30 days). */
+  /** Alerts still kept from its sessions (Free keeps alerts 7 days, a seat 60 days). */
   alerts: number;
 };
 

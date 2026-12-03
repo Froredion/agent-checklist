@@ -345,7 +345,7 @@ export default function ItemScreen() {
   const suggestion = item && !attention ? doneSuggestion(item) : null;
   const running = item && !item.checked_at ? runningText(item.running_since, now) : null;
   // A session row opens the session itself when it has a link (as an alert card's Open does), else its newest kept
-  // alert. Alerts go after 30 days, archived ones after ARCHIVE_DAYS, so on a long-lived item there may be neither:
+  // alert. Alerts go after 60 days, archived ones after ARCHIVE_DAYS, so on a long-lived item there may be neither:
   // say so rather than do nothing.
   function openSession(s: ChecklistSession) {
     if (s.link && openable(s.link)) return openSessionLink(s.link).catch(() => setError("Couldn't open the session."));
@@ -506,7 +506,7 @@ export default function ItemScreen() {
             <Text style={[styles.sectionTitle, { color: c.secondary }]}>ALERTS</Text>
             {alerts.length === 0 ? (
               <Text style={[styles.note, { color: c.secondary }]}>
-                No alerts kept for this item. Alerts are deleted after 24 hours on Free and 30 days with a seat; the
+                No alerts kept for this item. Alerts are deleted after 7 days on Free and 60 days with a seat; the
                 item and its sessions stay until you mark it done.
               </Text>
             ) : (
