@@ -198,6 +198,13 @@ func firstShowing(ev *Event) bool {
 func startDetached(cmd *exec.Cmd) {
 	detach(cmd)
 	if cmd.Start() == nil {
-		_ = cmd.Process.Release()
+		reapLater(cmd)
 	}
+}
+
+// reapLater waits for a started child in the background instead of releasing it. Release doesn't reap on Unix, so in
+// a long-lived process (agentping watch) every notification, flush or osascript it started stayed a zombie until the
+// watcher exited: 152 in two and a half hours on a Mac. In a short-lived hook the goroutine just dies with the process.
+func reapLater(cmd *exec.Cmd) {
+	go func() { _ = cmd.Wait() }()
 }

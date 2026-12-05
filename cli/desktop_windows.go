@@ -246,7 +246,7 @@ func runPowerShell(script string, env ...string) {
 var startPowerShell = func(cmd *exec.Cmd) {
 	hideConsole(cmd)
 	if cmd.Start() == nil {
-		_ = cmd.Process.Release()
+		reapLater(cmd)
 	}
 }
 

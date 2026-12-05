@@ -109,7 +109,7 @@ var startFlush = func() {
 	cmd := exec.Command(exe, "flush")
 	detach(cmd)
 	if cmd.Start() == nil {
-		_ = cmd.Process.Release()
+		reapLater(cmd)
 	}
 }
 

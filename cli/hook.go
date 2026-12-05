@@ -128,7 +128,7 @@ func runChained(argv []string, payload string) {
 	}
 	cmd := chainedCommand(argv, payload)
 	if cmd.Start() == nil {
-		_ = cmd.Process.Release()
+		reapLater(cmd)
 	}
 }
 

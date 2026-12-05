@@ -229,7 +229,8 @@ func startWatcherFrom(exe string) error {
 	if err := cmd.Start(); err != nil {
 		return err
 	}
-	return cmd.Process.Release()
+	reapLater(cmd)
+	return nil
 }
 
 func openWatchLog() (*os.File, error) {
