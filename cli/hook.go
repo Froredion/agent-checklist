@@ -95,9 +95,7 @@ func runHook(args []string) {
 			return
 		}
 		if ev := claudeEvent(cfg, args[1], input, time.Now()); ev != nil {
-			markPending(ev.SessionID)
-			queueAndFlush("/v1/events", ev)
-			notifyDesktop(cfg, ev, currentPlace())
+			sendHookEvent(cfg, ev)
 		}
 	case "codex":
 		// Codex's hooks.json hooks (`hook codex needs_input|resolve`) get JSON on stdin; its notify gets it as the
@@ -107,15 +105,11 @@ func runHook(args []string) {
 			codexResolve(readHookInput())
 		case "needs_input":
 			if ev := codexNeedsInput(readHookInput(), time.Now()); ev != nil {
-				markPending(ev.SessionID)
-				queueAndFlush("/v1/events", ev)
-				notifyDesktop(cfg, ev, currentPlace())
+				sendHookEvent(cfg, ev)
 			}
 		default:
 			if ev := codexEvent([]byte(args[len(args)-1])); ev != nil {
-				markPending(ev.SessionID) // so the next prompt clears it, as for Claude
-				queueAndFlush("/v1/events", ev)
-				notifyDesktop(cfg, ev, currentPlace())
+				sendHookEvent(cfg, ev) // marks it pending so the next prompt clears it, as for Claude
 			}
 		}
 	}
@@ -133,8 +127,15 @@ func runChained(argv []string, payload string) {
 }
 
 // sendHookEvent sends an alert from a hook, marks the session as alerted (so the person coming back clears it) and shows
-// it on this computer.
+// it on this computer. A session another agent started (generated.go) sends nothing, and the watcher is told to leave it.
 func sendHookEvent(cfg Config, ev *Event) {
+	if startedByAnotherSession(ev.SessionID) {
+		return
+	}
+	if hookFromStartedSession() {
+		markStarted(ev.SessionID)
+		return
+	}
 	markPending(ev.SessionID)
 	queueAndFlush("/v1/events", ev)
 	notifyDesktop(cfg, ev, currentPlace())

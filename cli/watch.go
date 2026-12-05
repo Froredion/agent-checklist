@@ -89,6 +89,7 @@ func runWatcher() error {
 		go autoUpdateLoop(updated)
 	}
 
+	pruneStartedMarkers(time.Now())
 	w := newWatcher(time.Now())
 	w.live = startLive() // live updates (live.go)
 	var lastFlush time.Time
@@ -411,7 +412,8 @@ func (w *watcher) scan(now time.Time, files []watchFile) bool {
 			st.Size, st.Mod, st.Session = f.size, f.mod.UnixNano(), turn.sessionID
 			changed = true
 		}
-		if turn.turn == "" || turn.skip {
+		// A session another agent started: its hook found that out and sent nothing (generated.go).
+		if turn.turn == "" || turn.skip || startedByAnotherSession(turn.sessionID) {
 			continue
 		}
 		// A new prompt or an answered question: the user is back at this session, so its alert is handled.

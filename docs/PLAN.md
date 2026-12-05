@@ -1127,7 +1127,11 @@ What the independent re-run caught in those fixes, each now with its own test:
 - `isOurs` looks at what the command runs. Anywhere in the line, it deleted `grep pingback-notify /var/log/app.log`.
 - A hook on a network path is written with forward slashes: Git Bash collapses `\\` before bash sees it, even single quoted.
 - Codex notify skips subagent and SDK threads, as the watcher does. `codex exec` still alerts through notify, like `claude -p`
-  through Stop; the watcher leaves both alone.
+  through Stop; the watcher leaves both alone. Not when another agent started it (2026-12-06, `cli/generated.go`): a session
+  fanning work out to `claude -p` sent 77 alerts in five minutes. The child inherits the parent's environment and entrypoint,
+  so the hook looks at the process tree instead: another claude/codex/gemini/opencode above the session's own, with a
+  process in between (the parent's shell; npm's `node codex.js` right above native codex is the same session), means no
+  alert, and a marker in `started/` tells the watcher to skip it too.
 
 Known and left (2026-11-06): the watcher's port is per machine, so a second Windows account on one PC sees the first's
 watcher as its own, and any local program can stop it (an AF_UNIX socket in `configDir()` would fix both). A turn ending any
