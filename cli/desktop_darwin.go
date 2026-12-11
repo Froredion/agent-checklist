@@ -120,7 +120,7 @@ func unzip(data []byte, dir string) error {
 	return nil
 }
 
-func showDesktop(a desktopAlert) {
+func showDesktopNow(a desktopAlert) {
 	exe, err := ensureNotifier()
 	if err != nil {
 		// No click action, but at least it shows.
@@ -133,7 +133,7 @@ func showDesktop(a desktopAlert) {
 	startDetached(exec.Command(exe, "post", string(b)))
 }
 
-func removeDesktop(id string) {
+func removeDesktopNow(id string) {
 	if _, err := os.Stat(notifierExe()); err == nil {
 		startDetached(exec.Command(notifierExe(), "remove", id))
 	}

@@ -168,7 +168,7 @@ const removeScript = `
 [Windows.UI.Notifications.ToastNotificationManager]::History.Remove($env:PB_TAG, $env:PB_GROUP, $env:PB_AUMID)
 `
 
-func showDesktop(a desktopAlert) {
+func showDesktopNow(a desktopAlert) {
 	if desktopStatus() == "" || !handlerIsThisExe() {
 		// Not registered yet (install never ran): register on the way. Without it Windows drops the toast.
 		// Registered from another path (the exe moved): without this a click silently does nothing.
@@ -217,7 +217,7 @@ func handlerIsThisExe() bool {
 	return err == nil && strings.Contains(strings.ToLower(v), strings.ToLower(`"`+exe+`"`))
 }
 
-func removeDesktop(id string) {
+func removeDesktopNow(id string) {
 	runPowerShell(removeScript, "PB_TAG="+id)
 }
 

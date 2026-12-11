@@ -9,13 +9,13 @@ import (
 
 // Linux and the rest: notify-send where it's installed. No click action yet.
 
-func showDesktop(a desktopAlert) {
+func showDesktopNow(a desktopAlert) {
 	if p, err := exec.LookPath("notify-send"); err == nil {
 		startDetached(exec.Command(p, "--app-name=Agent Checklist", a.Title, a.Subtitle+"\n"+a.Body))
 	}
 }
 
-func removeDesktop(string) {}
+func removeDesktopNow(string) {}
 
 func setupDesktop() (string, error) {
 	if _, err := exec.LookPath("notify-send"); err != nil {

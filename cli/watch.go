@@ -99,6 +99,8 @@ func runWatcher() error {
 			return restartAfterUpdate(ln, exe)
 		default:
 		}
+		// A hold the app that set it stopped refreshing ends here, and what it kept shows (hold.go).
+		checkHold(time.Now())
 		cfg := loadConfig()
 		if loadToken(cfg) != "" {
 			w.cfg = cfg

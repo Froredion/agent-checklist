@@ -58,6 +58,9 @@ Usage:
   agentping access [--request] [--json]
                                    What sessions started from the app can do here: Accessibility and Screen Recording on
                                    macOS (--request has macOS ask), run as administrator on Windows
+  agentping hold SECONDS|off|status
+                                   Hold notifications on this computer for up to an hour (an app calls it again to
+                                   keep holding); off shows the held ones at once, and so does the hold running out
   agentping update [--check]        Install the latest version now
   agentping logout                  Forget this computer's token
 
@@ -119,6 +122,8 @@ func main() {
 		err = configCommand(args)
 	case "app-link":
 		err = appLinkCommand(args)
+	case "hold":
+		err = holdCommand(args)
 	case "update":
 		err = updateCommand(args)
 	case "remote-session":

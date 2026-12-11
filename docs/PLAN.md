@@ -884,6 +884,18 @@ away when the session is resolved. The title is the push's without the computer'
   toast ever showed until a real PC showed it (§5).
 - **Linux**: `notify-send`, no click action.
 
+**Holding notifications (2026-12-11)**: another app on the computer can hold them back while the user shouldn't be
+interrupted (the SmartBreak Mac app while a flashcard or LeetCode problem is open) and have them shown together at a
+break. `agentping hold SECONDS` (at most 3600; quiet, since the app calls it every ~30 seconds with 90 to keep holding)
+writes the end as unix seconds to `hold-until` in the config folder; `agentping hold off` removes it and shows every
+held alert at once; `agentping hold` (or `hold status`) says whether it's held, until when and how many wait
+(`cli/hold.go`). Every notification goes through `showDesktop` (`hold.go`; the platform files have `showDesktopNow`),
+which while held saves the alert to `held/<id>.json` instead: one per session or other-computer alert, so a newer one
+replaces the older. `removeDesktop` (the user went back to the session, or the alert is gone elsewhere) deletes the held
+file too. A hold whose app stopped refreshing it ends by itself: `agentping watch` checks on every tick and shows what
+was held once it has run out, as does the next notification. Only notifications here wait; what goes to the server,
+the phone and email is unchanged.
+
 **Alerts from the account's other computers (2026-11-21)**: a computer's own notifications never leave it, so a
 session on another computer (a Mac mini, a VM) reached the phones and nothing else, and someone at their laptop only
 found out by picking up the phone. Now `agentping watch` asks `POST /v1/alerts/elsewhere` (`alerts_elsewhere`, migration
